@@ -1,0 +1,48 @@
+# Danh sách cập nhật
+
+Ghi lại những gì mới trong từng giai đoạn phát triển, mới nhất ở trên cùng.
+
+## [Chưa phát hành]
+- Đưa project lên GitHub, thêm README và danh sách cập nhật này.
+
+## Giai đoạn 7: Âm thanh, đánh bóng, cân bằng (đang làm)
+- **Hiệu ứng:** vùng phép có vòng bùa phát sáng, nhát chém hình cung, vệt mực, tia sét, vệt đuôi cho đạn; tắt được ở chất lượng Thấp.
+- **Giao diện mới:** phong cách mực tàu và ấn đỏ cho menu, cửa hàng, nhân vật, HUD, thẻ lên cấp dạng lá bùa, rương, màn tạm dừng và màn kết thúc. 82 biểu tượng SVG tự vẽ.
+- **Menu chính:** cảnh 3D riêng với nhân vật, đèn lồng, đình làng, tre và trăng.
+- **Mô hình 3D:** 7 nhân vật và các loại quái low-poly làm bằng Blender.
+- **Đồ hoạ:** môi trường đêm, phát sáng, sương mù, đèn lồng của nhân vật, đom đóm; chỉnh chất lượng Thấp/Vừa/Cao.
+- **Nội dung:** thêm 3 nhân vật, 14 vũ khí mới (pháo, roi, nỏ, quạt, sen, chuông gió, nến, bút lông, rồng, gậy, liềm...), các kỹ năng Nước thánh [C], Phân thân [V], Hoá rồng [Z], Bẫy [G] cùng tiến hoá tương ứng.
+- **Hệ phái và bộ vật phẩm:** 8 hệ cho vũ khí/kỹ năng (mốc 2/4/6), 7 bộ cho vật phẩm bị động (mốc 2/4); xem bằng Tab.
+- **Cân bằng:** đo DPS từng vũ khí, giảm hồi máu/hút máu/giáp, quái tăng máu nhanh hơn về cuối, tối đa 300 quái, đám đông đôi sau phút 10, trùm mạnh dần.
+- **Hiệu năng:** quái không va chạm vật lý với nhau, gộp ngọc kinh nghiệm, giảm giới hạn hiệu ứng; khung hình nhẹ hơn khoảng một nửa.
+- **Âm thanh:** hiệu ứng âm thanh và nhạc ngũ cung tự tổng hợp, thay được bằng file riêng trong `sounds/`; chuyển cảnh mờ dần, tiếng tim đập khi máu thấp.
+- Đạn dừng lại khi gặp tường; vật phá được trúng mọi loại vũ khí.
+
+## Giai đoạn 6: Tiến trình lâu dài
+- Chọn độ khó (ảnh hưởng máu, sát thương quái và vàng nhận được).
+- Mở khoá vũ khí/kỹ năng trong cửa hàng, thành tựu thưởng vàng, trang thống kê.
+- Màn kết thúc có bảng sát thương theo từng vũ khí.
+- Menu chính mới: chọn nhân vật, bộ sưu tập, 14 thành tựu, cài đặt, tạm dừng bằng Esc.
+
+## Giai đoạn 5: Hệ thống nâng cấp sâu
+- Chỉ số chung mọi vũ khí cùng dùng: vùng, hồi chiêu, số lượng, thời gian, tốc độ đạn, may mắn.
+- Giới hạn ô vũ khí và vật phẩm, vật phẩm có cấp.
+- Tiến hoá vũ khí qua rương.
+- Đổi / Bỏ qua / Loại bỏ thẻ (giới hạn lượt).
+- Độ hiếm cho thẻ, vật phẩm có đánh đổi, bộ thưởng theo nhãn vũ khí.
+- Vũ khí mới: Nón (bay vòng về), Gương (tia xoay); kỹ năng Phong ấn [F]; vật phẩm phản sát thương, né đòn.
+
+## Giai đoạn 4: Trùm và điều kiện thắng
+- Thắng khi sống đủ 12 phút.
+- Trùm "Ma Chúa" xuất hiện mỗi 5 phút, có báo trước khi lao tới.
+- Rương rơi từ quái tinh anh và trùm, cho 1-3 nâng cấp.
+- Vàng và cửa hàng nâng cấp vĩnh viễn; vũ khí Trống đồng, Phi tiêu tre, Rắc vôi.
+
+## Giai đoạn 3.5: Thế giới sinh ngẫu nhiên
+- Hồ nước, bãi đá, chướng ngại vật và tường bao bản đồ.
+
+## Giai đoạn 1-3: Nền tảng
+- Di chuyển, camera nghiêng cố định, quái đuổi theo.
+- Tự động bắn, máu, kinh nghiệm, lên cấp chọn thẻ.
+- 3 loại quái, đợt quái và quái tinh anh, 4 vũ khí, 4 kỹ năng chủ động, vật phẩm bị động.
+- Bảng chỉnh thông số F1, màn hình chỉ số.
