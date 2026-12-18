@@ -45,6 +45,7 @@ func _physics_process(delta: float) -> void:
 		var dmg: float = damage * player.damage_mult
 		var scene := get_tree().current_scene
 		Fx.burst(scene, n["pos"] + Vector3(0, 0.4, 0), Color(0.85, 0.75, 0.5), 14, 0.15, 5.0, 0.4)
+		Sound.play(get_tree(), "net_tight", 0.1)
 		for e in n["caught"]:   # không gán kiểu: quái trong lưới có thể đã chết
 			if is_instance_valid(e):
 				player.deal_damage(e, dmg, self)
@@ -88,7 +89,7 @@ func _throw(i: int) -> void:
 	tw.chain().tween_callback(func() -> void:
 		n["landed"] = true
 		Fx.ring(get_tree().current_scene, target + Vector3(0, 0.1, 0), r, Color(0.85, 0.75, 0.5), 0.3))
-	Sound.play(get_tree(), "whip", 0.1)
+	Sound.play(get_tree(), "net", 0.1)
 
 # Tiến hóa: Lưới Trời Lồng Lộng
 func evolve() -> void:

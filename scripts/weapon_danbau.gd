@@ -8,7 +8,7 @@ var weapon_name := "Đàn bầu"
 var level := 1
 var max_level := 6
 
-var damage := 16.0
+var damage := 14.0
 var count := 1
 var length := 9.0
 var echo := 0.5          # tiếng vang = sát thương × hệ số này
@@ -53,6 +53,7 @@ func _physics_process(delta: float) -> void:
 		if ec["t"] > 0.0:
 			continue
 		var r: float = player.area(echo_r)
+		Sound.play(get_tree(), "danbau_echo", 0.2)
 		Fx.ring(get_tree().current_scene, ec["pos"], r, Color(0.7, 0.85, 1.0) if not evolved else Color(1.0, 0.8, 0.45), 0.3)
 		for e: Node3D in get_tree().get_nodes_in_group("enemy"):
 			var off: Vector3 = e.global_position - ec["pos"]
@@ -74,7 +75,7 @@ func _pluck(t: Node3D) -> void:
 		node.global_position = p + Vector3(0, 0.8, 0)
 		Fx.trail(node, Color(0.6, 0.85, 1.0) if not evolved else Color(1.0, 0.8, 0.4), 0.22, 22)
 		waves.append({"node": node, "from": p + Vector3(0, 0.8, 0), "dir": d, "side": Vector3(-d.z, 0, d.x) * (1.0 if k % 2 == 0 else -1.0), "dist": 0.0, "hits": {}})
-	Sound.play(get_tree(), "windbell", 0.15)
+	Sound.play(get_tree(), "danbau", 0.08)
 
 # Tiến hóa: Đàn Bầu Ngân Vạn Dặm
 func evolve() -> void:

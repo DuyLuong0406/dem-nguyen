@@ -101,6 +101,16 @@ const DEFS := {
 		{"wave": "noise", "notes": [[0, 0, 0.07]], "vol": 0.14, "lp": 0.35, "hp": 0.1, "delay": 0.02}],
 	"staff": [{"wave": "noise", "notes": [[0, 0, 0.2]], "vol": 0.18, "lp": 0.12, "at": 0.05},
 		{"wave": "sine", "notes": [[260, 180, 0.08]], "vol": 0.3, "decay": 0.03, "delay": 0.15}],
+	# --- Vũ khí mới ---
+	"danbau": [{"wave": "pluck", "notes": [[392, 392, 0.06]], "vol": 0.12, "decay": 0.03},
+		{"wave": "sine", "notes": [[392, 466, 0.22], [466, 392, 0.3]], "vol": 0.15, "vib": 0.035, "at": 0.01, "delay": 0.02}],   # đàn bầu: gảy rồi uốn cần, tiếng nhão luyến
+	"danbau_echo": [{"wave": "sine", "notes": [[784, 740, 0.35]], "vol": 0.06, "vib": 0.03, "decay": 0.15}],                     # ngân vang nhỏ
+	"net": [{"wave": "noise", "notes": [[0, 0, 0.3]], "vol": 0.18, "lp": 0.08, "at": 0.12},
+		{"wave": "pluck", "notes": [[130, 120, 0.1]], "vol": 0.14, "decay": 0.05, "delay": 0.32}],                                # vút lưới + phịch xuống
+	"net_tight": [{"wave": "noise", "notes": [[0, 0, 0.12]], "vol": 0.16, "lp": 0.2, "at": 0.01},
+		{"wave": "sine", "notes": [[180, 90, 0.12]], "vol": 0.25, "decay": 0.05}],                                             # dây siết
+	"flail": [{"wave": "fm", "notes": [[330, 300, 0.25]], "vol": 0.14, "decay": 0.06, "mod": 3.7, "idx": 3.0},
+		{"wave": "noise", "notes": [[0, 0, 0.05]], "vol": 0.14, "hp": 0.3, "decay": 0.02}],                                     # chùy sắt cạch
 	# --- Kỹ năng chủ động ---
 	"skill": [{"wave": "sine", "notes": [[2200, 2200, 0.04]], "vol": 0.2, "decay": 0.01},
 		{"wave": "sine", "notes": [[400, 900, 0.18]], "vol": 0.2, "vib": 0.01, "delay": 0.03}],      # song loan + sáo vút
@@ -131,6 +141,7 @@ const MIN_GAP := {"hit": 0.05, "kill": 0.06, "gem": 0.05, "shoot": 0.08, "coin":
 	"sword": 0.08, "sickle": 0.08, "whip": 0.08, "dart": 0.08, "firecracker": 0.08, "lightning": 0.1,
 	"lotus": 0.1, "lime": 0.1, "stamp": 0.1, "windbell": 0.15, "candle": 0.08, "brush": 0.1, "hat": 0.08,
 	"crossbow": 0.08, "staff": 0.1, "break": 0.06, "drum": 0.1, "fan": 0.1,
+	"danbau": 0.1, "danbau_echo": 0.08, "net": 0.15, "net_tight": 0.12, "flail": 0.09,
 	"enemy_shot": 0.12, "fuse": 0.2, "explode": 0.1, "splash": 0.15, "glass": 0.1}
 # Số bản cùng một âm được kêu một lúc (mặc định 3)
 const MAX_SAME := {"hit": 4, "kill": 4, "gem": 3, "coin": 3, "shoot": 2, "crit": 2, "brush": 2, "lightning": 2, "stamp": 2}

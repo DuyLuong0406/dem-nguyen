@@ -7,7 +7,7 @@ var weapon_name := "Gậy trúc"
 var level := 1
 var max_level := 5
 
-var damage := 32.0
+var damage := 28.0
 var radius := 3.0
 var interval := 2.0
 var push := 10.0
@@ -18,6 +18,7 @@ var combo := 0       # số nhát còn lại
 var combo_t := 0.0
 var dir := Vector3.FORWARD
 var stun := 0.6
+var spears := 1
 var stick: MeshInstance3D
 
 func _ready() -> void:
@@ -50,7 +51,7 @@ func _thrust(i: int) -> void:
 	var l: float = player.area(radius) * (1.3 + i * 0.35)
 	var dmg: float = damage * player.damage_mult * (1.0 + i * 0.25)
 	var col := Color(0.55, 0.95, 0.35) if not evolved else Color(1.0, 0.85, 0.35)
-	var n: int = 1 + int(player.amount_bonus) + (1 if evolved else 0)
+	var n: int = spears + int(player.amount_bonus) + (1 if evolved else 0)
 	for k in n:
 		var d := dir.rotated(Vector3.UP, (k - (n - 1) * 0.5) * 0.35)
 		var a0 := Vector3(p.x, 0.6, p.z)
@@ -92,18 +93,19 @@ func upgrade() -> void:
 	if level == max_level:
 		damage *= 1.8
 		interval *= 0.8
+		spears += 1
 		return
 	match level:
-		2: damage *= 1.35
+		2: damage *= 1.5
 		3: radius *= 1.2
 		4: interval *= 0.85
 
 func next_upgrade_desc() -> String:
 	match level + 1:
-		2: return "Sát thương +35%"
+		2: return "Sát thương +50%"
 		3: return "Đâm xa thêm 20%"
 		4: return "Đâm nhanh hơn 15%"
-	return "TỐI ĐA: sát thương +80%, đâm nhanh hơn 20%"
+	return "TỐI ĐA: sát thương +80%, đâm nhanh hơn 20%, thêm 1 mũi"
 
 func get_stats() -> Array:
 	return [

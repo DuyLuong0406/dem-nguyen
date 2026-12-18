@@ -7,11 +7,11 @@ var weapon_name := "Chuông gió"
 var level := 1
 var max_level := 6
 
-var damage := 26.0
-var targets := 3
+var damage := 55.0
+var targets := 4
 var reach := 8.0
 var hop := 4.0           # tầm nảy sang quái kế tiếp
-var interval := 1.8
+var interval := 1.5
 var evolved := false
 
 var timer := 0.0

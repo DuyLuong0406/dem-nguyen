@@ -57,6 +57,7 @@ func _physics_process(delta: float) -> void:
 			if off.length() < (0.95 if not evolved else 1.3) * e.size_mult and now > int(hit.get(e, 0)):
 				hit[e] = now + int(HIT_CD * 1000.0)
 				player.deal_damage(e, dmg * (1.0 + 0.5 * fling), self)
+				Sound.play(get_tree(), "flail", 0.12)
 				if is_instance_valid(e):
 					var out := e.global_position - p
 					out.y = 0.0
@@ -100,7 +101,7 @@ func upgrade() -> void:
 	level += 1
 	if level == max_level:
 		count += 1
-		damage *= 1.4
+		damage *= 1.25
 		return
 	match level:
 		2: damage *= 1.3
@@ -114,7 +115,7 @@ func next_upgrade_desc() -> String:
 		3: return "Xích dài thêm 20%"
 		4: return "Quay nhanh hơn 25%"
 		5: return "Sát thương +30%"
-	return "TỐI ĐA: thêm 1 quả chùy, sát thương +40%"
+	return "TỐI ĐA: thêm 1 quả chùy, sát thương +25%"
 
 func get_stats() -> Array:
 	return [

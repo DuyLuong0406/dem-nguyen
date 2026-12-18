@@ -7,7 +7,7 @@ var weapon_name := "Gạo muối"
 var level := 1
 var max_level := 5
 
-var damage := 15.0
+var damage := 14.0
 var radius := 4.2
 var arc := 70.0          # độ
 var interval := 1.7

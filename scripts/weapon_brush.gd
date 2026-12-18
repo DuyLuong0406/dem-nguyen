@@ -8,7 +8,7 @@ var weapon_name := "Bút lông thần"
 var level := 1
 var max_level := 6
 
-var damage := 20.0
+var damage := 16.0
 var strokes := 1
 var length := 7.0
 var width := 0.9
@@ -87,21 +87,21 @@ func upgrade() -> void:
 	level += 1
 	if level == max_level:
 		strokes += 1
-		damage *= 1.6
+		damage *= 1.5
 		return
 	match level:
-		2: damage *= 1.3
+		2: damage *= 1.2
 		3: length *= 1.25
 		4: strokes += 1
 		5: interval *= 0.85
 
 func next_upgrade_desc() -> String:
 	match level + 1:
-		2: return "Sát thương +30%"
+		2: return "Sát thương +20%"
 		3: return "Vòng ấn rộng thêm 25%"
 		4: return "Vẽ thêm 1 vòng ấn"
 		5: return "Vẽ nhanh hơn 15%"
-	return "TỐI ĐA: thêm 1 vòng ấn, sát thương +60%"
+	return "TỐI ĐA: thêm 1 vòng ấn, sát thương +50%"
 
 func get_stats() -> Array:
 	return [
