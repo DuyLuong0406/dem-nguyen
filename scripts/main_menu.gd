@@ -121,10 +121,40 @@ func _input(event: InputEvent) -> void:
 
 func _back() -> void:
 	SaveData.save()   # lưu cài đặt / nhân vật vừa chọn
+	if hub_back.is_valid() and not in_pause:   # trang con của Chuẩn bị / Sổ tay: quay về trang gom nhóm
+		var h := hub_back
+		hub_back = Callable()
+		h.call()
+		return
 	if in_pause:
 		_show_pause()
 	else:
 		_show_main()
+
+# ---------- Trang gom nhóm: Chuẩn bị, Sổ tay ----------
+
+var hub_back: Callable   # trang gom nhóm để nút Quay lại trở về
+
+func _hub(title: String, items: Array, self_fn: Callable) -> void:
+	hub_back = Callable()
+	_begin_page(true)
+	_page_title(title)
+	for item: Array in items:
+		var target: Callable = item[1]
+		content.add_child(_ink_item(item[0], func() -> void:
+			hub_back = self_fn
+			target.call(), 26))
+	_back_button()
+
+func _show_prepare() -> void:
+	_hub("Chuẩn bị", [["Chọn nhân vật", _show_characters], ["Chọn bản đồ", _show_maps], ["Cửa hàng", _open_shop]], _show_prepare)
+
+func _show_notebook() -> void:
+	_hub("Sổ tay", [["Bộ sưu tập", _show_collection], ["Thành tích", _show_achievements], ["Thống kê", _show_stats],
+		["Xem lại phần mở đầu", func() -> void:
+			hub_back = Callable()
+			_show_main()
+			preload("res://scripts/intro.gd").play_if_needed(main, true)]], _show_notebook)
 
 # ---------- Trang chính ----------
 
@@ -158,9 +188,8 @@ func _show_main() -> void:
 	col.add_child(gap)
 	var first: Button = null
 	for item: Array in [
-		["Bắt đầu", _on_play], ["Chọn nhân vật", _show_characters], ["Chọn bản đồ", _show_maps], ["Cửa hàng", _open_shop],
-		["Bộ sưu tập", _show_collection], ["Thành tích", _show_achievements], ["Hướng dẫn", _show_guide],
-		["Cài đặt", _show_settings], ["Thống kê", _show_stats], ["Thoát game", _quit],
+		["Bắt đầu", _on_play], ["Chuẩn bị", _show_prepare], ["Sổ tay", _show_notebook],
+		["Cài đặt", _show_settings], ["Thoát game", _quit],
 	]:
 		var b := _ink_item(item[0], item[1], 34 if first == null else 23)
 		col.add_child(b)
@@ -322,7 +351,7 @@ func _show_pause() -> void:
 	var gap2 := Control.new()
 	gap2.custom_minimum_size = Vector2(0, 8)
 	content.add_child(gap2)
-	for item: Array in [["Cài đặt", _show_settings], ["Hướng dẫn", _show_guide], ["Về menu chính", _to_main_menu], ["Thoát game", _quit]]:
+	for item: Array in [["Cài đặt", _show_settings], ["Về menu chính", _to_main_menu], ["Thoát game", _quit]]:
 		content.add_child(_ink_item(item[0], item[1], 22))
 
 func _to_main_menu() -> void:
@@ -340,7 +369,7 @@ func _open_shop() -> void:
 
 func _on_shop_closed() -> void:
 	page.show()
-	_show_main()
+	_back()
 
 # ---------- Chọn nhân vật ----------
 
@@ -601,60 +630,6 @@ func _progress_text(a: Dictionary) -> String:
 
 # ---------- Hướng dẫn ----------
 
-func _show_guide() -> void:
-	_begin_page(true)
-	_page_title("Hướng dẫn")
-	var list := _scroll_list(Vector2(760, 420))
-	var parts := [
-		["Điều khiển", [
-			"W A S D: di chuyển",
-			"Space / Q / E / R / F / C / V / Z / G / X / B: kỹ năng chủ động (khi đã nhặt)",
-			"Tab: xem chỉ số nhân vật",
-			"Esc: tạm dừng",
-		]],
-		["Mục tiêu", [
-			"Sống sót đến khi trời sáng (12 phút) để chiến thắng.",
-			"Mỗi 5 phút một trùm xuất hiện (mỗi lần một trùm khác). Thỉnh thoảng có đàn quái ùa tới từ một hướng.",
-		]],
-		["Ma quỷ", [
-			"Ma thường, Ma trơi, Trâu ma: cứ thế lao tới.",
-			"Ma lửa: đứng xa bắn cầu lửa, sáng rực lên ngay trước khi bắn.",
-			"Ma da: lặn xuống đất nước lướt tới, trồi lên sát bên rồi vồ. Thấy gợn nước thì tránh.",
-			"Cương thi: nhảy cóc từng cú rất nhanh, đứng im giữa các cú nhảy.",
-			"Quỷ bộc: sát bên thì châm ngòi rồi nổ; bị hạ cũng nổ. Ra khỏi vòng đỏ!",
-			"Ma gương: vỡ ra thành hai con nhỏ khi bị hạ.",
-			"Trùm Ma Chúa: gồng rồi lao thẳng theo vạch đỏ.",
-			"Trùm Thủy quái: phun nước theo vạch xanh, gọi Ma da, bắn vòng sóng tỏa tròn.",
-			"Trùm Hồ ly chín đuôi: quạt lửa đuôi, lướt ngang, gọi ảo ảnh biết bắn.",
-		]],
-		["Vũ khí và nâng cấp", [
-			"Vũ khí tự đánh, bạn chỉ cần chạy và né.",
-			"Hạ quái rơi ngọc kinh nghiệm. Lên cấp được chọn 1 trong 3 món.",
-			"Vũ khí và kỹ năng chủ động dùng chung ô vũ khí, món bị động dùng ô bị động.",
-			"Đổi lựa chọn / Bỏ qua / Loại món giúp bạn chọn đúng món mình cần.",
-			"Món hiếm (xanh, tím, vàng) mạnh hơn món thường. May mắn giúp gặp chúng nhiều hơn.",
-		]],
-		["Rương và tiến hóa", [
-			"Tinh anh và boss có thể rơi rương báu.",
-			"Vũ khí đạt cấp tối đa + có món bị động cặp đôi: mở rương sẽ tiến hóa vũ khí.",
-		]],
-		["Vàng và cửa hàng", [
-			"Vàng rơi từ chum vò, quái, rương. Hết trận vàng được cất vào ví.",
-			"Cửa hàng bán nâng cấp vĩnh viễn, kể cả thêm ô vũ khí và ô bị động (tối đa 10).",
-		]],
-		["Nhân vật và thành tích", [
-			"Đạt thành tích để mở khóa nhân vật mới, mỗi người có chỉ số và vũ khí khởi đầu riêng.",
-			"Bộ sưu tập ghi lại mọi món bạn từng nhặt.",
-		]],
-	]
-	for part: Array in parts:
-		_label_in(list, part[0], 20, GOLD)
-		for line: String in part[1]:
-			_wrap(_label_in(list, "•  " + line, 15, Color.WHITE))
-	content.add_child(_ink_item("🎬  Xem lại phần mở đầu", func() -> void:
-		preload("res://scripts/intro.gd").play_if_needed(main, true), 20))
-	_back_button()
-
 # ---------- Cài đặt ----------
 
 func _show_settings() -> void:
@@ -674,6 +649,10 @@ func _show_settings() -> void:
 	_section(left, "Hiệu ứng")
 	_check_row(left, "Hiệu ứng hạt", "particles")
 	_check_row(left, "Rung màn hình", "shake")
+	_section(left, "Dễ nhìn")
+	_slider_row(left, "Cỡ chữ giao diện", "ui_scale", 80, 150, 10, "%d%%")
+	_check_row(left, "Viền tối quanh quái", "outline")
+	_check_row(left, "Vòng sáng dưới chân", "player_ring")
 	_section(grid, "Đồ họa")
 	_check_row(grid, "Toàn màn hình", "fullscreen")
 	_check_row(grid, "VSync (chống xé hình)", "vsync")

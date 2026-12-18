@@ -13,6 +13,9 @@ const DEFAULTS := {
 	"scale": 100,          # độ phân giải 3D, %
 	"particles": true,     # hiệu ứng hạt / vòng sáng
 	"shake": true,         # rung màn hình
+	"ui_scale": 100,       # cỡ chữ / giao diện, %
+	"outline": true,       # viền tối quanh quái cho dễ nhìn
+	"player_ring": true,   # vòng sáng dưới chân người chơi
 }
 const FPS_OPTIONS := [0, 30, 60, 120, 144]
 const SHADOW_NAMES := ["Tắt", "Thấp", "Cao"]
@@ -38,10 +41,13 @@ static func apply(tree: SceneTree) -> void:
 	Engine.max_fps = int(get_value("fps"))
 	Fx.enabled = get_value("particles")
 	Fx.shake_enabled = get_value("shake")
+	load("res://scripts/enemy.gd").set_outline(get_value("outline"))
+	load("res://scripts/player.gd").ring_on = get_value("player_ring")
 	Fx.trails = int(get_value("quality")) >= 1   # Đồ họa Thấp: tắt vệt đuôi đạn
 	Fx.hit_flashes = int(get_value("quality")) >= 1
 	if tree == null:
 		return
+	tree.root.content_scale_factor = clampf(float(get_value("ui_scale")) / 100.0, 0.8, 1.5)
 	tree.root.scaling_3d_scale = clampf(float(get_value("scale")) / 100.0, 0.5, 1.0)
 	var shadows := int(get_value("shadows"))
 	RenderingServer.directional_shadow_atlas_set_size(2048 if shadows == 1 else 4096, true)

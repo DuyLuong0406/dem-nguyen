@@ -355,8 +355,16 @@ func _clear(container: Node) -> void:
 		child.queue_free()
 
 func _set_bar(bar: ProgressBar, current: float, maximum: float, text: String) -> void:
+	# Thanh chạy mượt; giảm thì nảy nhẹ cho cảm giác "đau"
+	var dropped := maximum == bar.max_value and current < bar.value - 0.5
 	bar.max_value = maximum
-	bar.value = current
+	var tw := bar.create_tween()
+	tw.tween_property(bar, "value", current, 0.25).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	if dropped:
+		bar.pivot_offset = bar.size * 0.5
+		var tw2 := bar.create_tween()
+		tw2.tween_property(bar, "scale", Vector2(1.04, 1.25), 0.06)
+		tw2.tween_property(bar, "scale", Vector2.ONE, 0.18).set_trans(Tween.TRANS_BACK)
 	(bar.get_node("Text") as Label).text = text
 
 func _fmt_time(seconds: float) -> String:

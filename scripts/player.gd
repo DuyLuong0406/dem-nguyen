@@ -444,7 +444,26 @@ var _dps_time: float = 0.0
 @onready var shoot_timer: Timer = $ShootTimer
 @onready var mesh: MeshInstance3D = $MeshInstance3D
 
+static var ring_on: bool = true   # vòng sáng dưới chân (Cài đặt > Dễ nhìn)
+var _ring: MeshInstance3D
+
+# Vòng sáng vàng mờ dưới chân để luôn thấy mình giữa đám quái
+func _make_ring() -> void:
+	var m := TorusMesh.new()
+	m.inner_radius = 0.62
+	m.outer_radius = 0.74
+	m.rings = 24
+	m.ring_segments = 4
+	_ring = MeshInstance3D.new()
+	_ring.mesh = m
+	_ring.material_override = Fx.glow_mat(Color(1.0, 0.8, 0.4), 1.2, 0.55, true)
+	_ring.scale = Vector3(1, 0.05, 1)
+	_ring.position.y = -0.92
+	_ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(_ring)
+
 func _ready() -> void:
+	_make_ring.call_deferred()
 	health = max_health
 	collision_mask = 1 | 2 | 4   # va chạm: thân quái, hồ nước, vật cản
 	normal_mask = collision_mask
@@ -474,6 +493,9 @@ func _physics_process(delta: float) -> void:
 		if velocity.length_squared() > 0.5:   # quay mặt theo hướng chạy
 			model.rotation.y = lerp_angle(model.rotation.y, atan2(last_move_dir.x, last_move_dir.z), minf(delta * 14.0, 1.0))
 	mesh.visible = blink_time <= 0.0 or int(blink_time * 25.0) % 2 == 0
+	if _ring != null:
+		_ring.visible = ring_on
+		_ring.rotation.y += delta * 0.8
 
 	var input_dir := Input.get_vector("move_left", "move_right", "move_up", "move_down")
 	if input_dir != Vector2.ZERO:

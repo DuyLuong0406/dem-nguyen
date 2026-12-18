@@ -27,6 +27,11 @@ var tint := Color(0.75, 0.7, 0.85)
 var is_elite: bool = false
 var flash_time: float = 0.0
 var squash: float = 0.0    # 1 = vừa trúng đòn: bẹp xuống rồi nảy lại
+static var weave: float = 0.45          # độ lượn khi đi (F1), 0 = lao thẳng
+var _weave_t: float = randf() * TAU
+var _weave_freq: float = randf_range(1.2, 2.6)
+var _flank: float = randf_range(-0.35, 0.35)   # mỗi con hơi lệch sang một bên để vây quanh
+var appear_depth: float = 0.6   # trồi từ sâu bao nhiêu (quái chui từ đất sâu hơn)
 var appear: float = 0.0    # 0 -> 1: trồi lên từ mặt đất lúc mới hiện ra
 var mesh_lift: float = 0.0
 var knock := Vector3.ZERO
@@ -126,6 +131,30 @@ static func model_mesh(type_name: String) -> Mesh:
 			n.free()
 		_models[kind] = m
 	return _models[kind]
+
+const OUTLINE_SHADER := """
+shader_type spatial;
+render_mode unshaded, cull_front;
+instance uniform float bob = 0.0;
+uniform float width = 0.045;
+void vertex() {
+	VERTEX += NORMAL * width;
+	VERTEX.y += sin(TIME * 3.0 + NODE_POSITION_WORLD.x * 1.7 + NODE_POSITION_WORLD.z) * bob;
+}
+void fragment() {
+	ALBEDO = vec3(0.02, 0.01, 0.03);
+}
+"""
+static var _outline_mat: ShaderMaterial
+
+# Viền tối (vỏ lộn ngược) cho quái nổi trên nền đất tối (Cài đặt > Dễ nhìn)
+static func set_outline(on: bool) -> void:
+	if on and _outline_mat == null:
+		var sh := Shader.new()
+		sh.code = OUTLINE_SHADER
+		_outline_mat = ShaderMaterial.new()
+		_outline_mat.shader = sh
+	shared_material().next_pass = _outline_mat if on else null
 
 static func shared_material() -> ShaderMaterial:
 	if _shared_mat == null:
@@ -287,6 +316,12 @@ func _physics_process(delta: float) -> void:
 	if is_boss and ai == "" and _boss_process(delta, dir):
 		return
 	var move_dir := dir.normalized()
+	# Đi lượn lắc lư chứ không lao thẳng hàng: mỗi con một nhịp, xa thì lượn rộng, gần thì lao thẳng vào
+	if weave > 0.0 and not is_boss:
+		var side := Vector3(-move_dir.z, 0.0, move_dir.x)
+		var far := clampf((dir.length() - 2.0) / 8.0, 0.0, 1.0)
+		_weave_t += delta * _weave_freq
+		move_dir = (move_dir + side * (sin(_weave_t) * weave + _flank) * far).normalized()
 	if steer_time > 0.0:
 		steer_time -= delta
 		move_dir = steer_dir
@@ -421,12 +456,52 @@ func _animate_body(delta: float) -> void:
 	var a := 1.0 + 2.70158 * t * t * t + 1.70158 * t * t
 	var k := sin(squash * PI) * 0.28
 	mesh.scale = Vector3(1.0 + k, 1.0 - k, 1.0 + k) * size_mult * maxf(a, 0.01)
-	mesh.position.y = mesh_lift - (1.0 - appear) * 0.6 - dive_depth
+	mesh.position.y = mesh_lift - (1.0 - appear) * appear_depth - dive_depth
 
 # Làn khói nhỏ khi quái vừa hiện ra (gọi trễ 1 khung để vị trí đã được đặt)
+static var spawn_fx_on: bool = true   # hiệu ứng xuất hiện riêng từng loại khi quái ra trong màn hình (F1)
+
 func _spawn_puff() -> void:
-	if is_inside_tree() and Fx.active < 15:
-		Fx.burst(get_tree().current_scene, global_position + Vector3(0, 0.3, 0), Color(0.55, 0.5, 0.65), 5, 0.22 * size_mult, 2.5, 0.45)
+	if not is_inside_tree():
+		return
+	var root := get_tree().current_scene
+	var pos := global_position
+	var cam := get_viewport().get_camera_3d()
+	var on_screen := cam != null and not cam.is_position_behind(pos) and get_viewport().get_visible_rect().grow(40).has_point(cam.unproject_position(pos))
+	if not spawn_fx_on or not on_screen or Fx.active > 40:
+		if Fx.active < 15:
+			Fx.burst(root, pos + Vector3(0, 0.3, 0), Color(0.55, 0.5, 0.65), 5, 0.22 * size_mult, 2.5, 0.45)
+		return
+	var sz := size_mult
+	# Quái chui từ đất thì trồi sâu hơn, quái bay thì chỉ phóng to
+	var kind: String = MODEL_OF.get(boss_name, "ghost")
+	var from_ground := kind in ["ghost", "jiangshi", "drowned", "buffalo"]
+	appear_depth = 1.4 * sz if from_ground else 0.0
+	appear = 0.0
+	match kind:
+		"ghost":   # khói tím bốc lên
+			Fx.burst(root, pos + Vector3(0, 0.2, 0), Color(0.6, 0.55, 0.8), 10, 0.3 * sz, 2.0, 0.6)
+			Fx.ring(root, pos + Vector3(0, 0.05, 0), 0.9 * sz, Color(0.5, 0.45, 0.7, 0.7), 0.4)
+		"wisp":    # lóe xanh
+			Fx.burst(root, pos + Vector3(0, 0.6, 0), Color(0.3, 1.0, 0.85), 12, 0.15, 4.5, 0.4)
+		"buffalo": # bụi đất tung
+			Fx.burst(root, pos + Vector3(0, 0.15, 0), Color(0.55, 0.45, 0.32), 16, 0.35 * sz, 3.5, 0.6)
+			Fx.ring(root, pos + Vector3(0, 0.05, 0), 1.6 * sz, Color(0.6, 0.5, 0.35, 0.8), 0.5)
+		"fireghost": # bùng lửa
+			Fx.burst(root, pos + Vector3(0, 0.5, 0), Color(1.0, 0.5, 0.15), 16, 0.22, 4.0, 0.45)
+		"drowned": # bắn nước
+			Fx.burst(root, pos + Vector3(0, 0.2, 0), Color(0.45, 0.7, 1.0), 16, 0.18, 4.5, 0.5)
+			Fx.ring(root, pos + Vector3(0, 0.05, 0), 1.1, Color(0.5, 0.8, 1.0, 0.8), 0.45)
+		"jiangshi": # đất mộ văng
+			Fx.burst(root, pos + Vector3(0, 0.2, 0), Color(0.35, 0.28, 0.2), 14, 0.2, 4.0, 0.55)
+		"bomber":  # khói đỏ
+			Fx.burst(root, pos + Vector3(0, 0.4, 0), Color(0.9, 0.25, 0.15), 12, 0.28, 2.5, 0.55)
+		"mirror":  # lấp lánh
+			Fx.burst(root, pos + Vector3(0, 0.8, 0), Color(0.85, 0.95, 1.0), 14, 0.1, 3.5, 0.5)
+		"fox":
+			Fx.burst(root, pos + Vector3(0, 0.6, 0), Color(1.0, 0.6, 0.3), 14, 0.2, 3.5, 0.5)
+		_:
+			Fx.burst(root, pos + Vector3(0, 0.3, 0), Color(0.55, 0.5, 0.65), 8, 0.25 * sz, 2.5, 0.5)
 
 func die() -> void:
 	if is_queued_for_deletion():

@@ -7,18 +7,12 @@ static var speed: float = 1.0   # tốc độ phim (F1), 2 = nhanh gấp đôi
 
 # Mỗi cảnh: thời lượng, camera từ/tới, điểm nhìn từ/tới, phụ đề
 const SHOTS := [
-	{"dur": 7.0, "from": Vector3(0, 22, 26), "to": Vector3(0.5, 4.5, 13), "look_a": Vector3(9, 13, -45), "look_b": Vector3(3, 1.8, -6),
-		"text": "Đêm Rằm tháng Bảy. Cửa âm phủ mở toang..."},
-	{"dur": 6.5, "from": Vector3(2.5, 2.4, -5), "to": Vector3(4.2, 2.2, -8.5), "look_a": Vector3(6.5, 2.2, -14), "look_b": Vector3(6.5, 2.0, -14),
-		"text": "Ngọn đèn giữ làng nơi sân đình bỗng chập chờn... rồi tắt lịm."},
-	{"dur": 8.0, "from": Vector3(-1.5, 2.6, 1), "to": Vector3(-1.0, 1.8, -3), "look_a": Vector3(-3, 1.0, -22), "look_b": Vector3(-2, 1.2, -14),
-		"text": "Sương tràn qua bãi tha ma. Từng bóng ma lũ lượt kéo về làng."},
-	{"dur": 7.0, "from": Vector3(3.6, 1.7, 4.2), "to": Vector3(3.0, 1.5, 2.9), "look_a": Vector3(2.3, 1.4, 1), "look_b": Vector3(2.3, 1.3, 1),
-		"text": "Chỉ còn người canh đêm, với ngọn đèn lồng trong tay."},
-	{"dur": 6.5, "from": Vector3(1.5, 1.4, 6), "to": Vector3(1.0, 1.8, 7.5), "look_a": Vector3(-3, 3.5, -12), "look_b": Vector3(-3, 4.5, -12),
-		"text": "Và từ rặng tre, Ma Chúa đã thức giấc..."},
-	{"dur": 8.0, "from": Vector3(2.6, 2.0, 5.5), "to": Vector3(2.0, 13, 21), "look_a": Vector3(2.3, 1.4, 0), "look_b": Vector3(1.5, 0, -6),
-		"text": ""},
+	{"dur": 7.0, "from": Vector3(0, 22, 26), "to": Vector3(0.5, 4.5, 13), "look_a": Vector3(9, 13, -45), "look_b": Vector3(3, 1.8, -6)},
+	{"dur": 6.5, "from": Vector3(2.5, 2.4, -5), "to": Vector3(4.2, 2.2, -8.5), "look_a": Vector3(6.5, 2.2, -14), "look_b": Vector3(6.5, 2.0, -14)},
+	{"dur": 8.0, "from": Vector3(-1.5, 2.6, 1), "to": Vector3(-1.0, 1.8, -3), "look_a": Vector3(-3, 1.0, -22), "look_b": Vector3(-2, 1.2, -14)},
+	{"dur": 7.0, "from": Vector3(3.6, 1.7, 4.2), "to": Vector3(3.0, 1.5, 2.9), "look_a": Vector3(2.3, 1.4, 1), "look_b": Vector3(2.3, 1.3, 1)},
+	{"dur": 6.5, "from": Vector3(1.5, 1.4, 6), "to": Vector3(1.0, 1.8, 7.5), "look_a": Vector3(-3, 3.5, -12), "look_b": Vector3(-3, 4.5, -12)},
+	{"dur": 8.0, "from": Vector3(2.6, 2.0, 5.5), "to": Vector3(2.0, 13, 21), "look_a": Vector3(2.3, 1.4, 0), "look_b": Vector3(1.5, 0, -6)},
 ]
 
 var main: Node
@@ -27,7 +21,6 @@ var t := 0.0
 var shot := 0
 var shot_t := 0.0
 var done := false
-var sub_label: Label
 var title_box: VBoxContainer
 var fade: ColorRect
 var ghosts: Array = []      # {node, start, delay}
@@ -37,6 +30,43 @@ var shrine_lamp: MeshInstance3D
 var env: Environment
 var events := {}            # việc đã làm trong cảnh (chỉ làm một lần)
 var shake := 0.0
+var embers: CPUParticles3D
+
+# Hạt bay lơ lửng (đom đóm, sương, tàn lửa)
+func _particles(pos: Vector3, box: Vector3, amount: int, col: Color, size: float, vel: Vector3, life: float) -> CPUParticles3D:
+	var p := CPUParticles3D.new()
+	p.position = pos
+	p.amount = amount
+	p.lifetime = life
+	p.preprocess = life
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	p.emission_box_extents = box
+	p.direction = vel.normalized() if vel.length() > 0 else Vector3.UP
+	p.spread = 60.0
+	p.initial_velocity_min = vel.length() * 0.5
+	p.initial_velocity_max = vel.length() * 1.2
+	p.gravity = Vector3.ZERO
+	var m := SphereMesh.new()
+	m.radius = size
+	m.height = size * 2.0
+	m.radial_segments = 6
+	m.rings = 3
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.albedo_color = col
+	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA if col.a < 1.0 else BaseMaterial3D.TRANSPARENCY_DISABLED
+	mat.emission_enabled = true
+	mat.emission = col
+	mat.emission_energy_multiplier = 2.5 if col.a >= 1.0 else 0.2
+	m.material = mat
+	p.mesh = m
+	var curve := Curve.new()
+	curve.add_point(Vector2(0, 0))
+	curve.add_point(Vector2(0.2, 1))
+	curve.add_point(Vector2(0.8, 1))
+	curve.add_point(Vector2(1, 0))
+	p.scale_amount_curve = curve
+	return p
 
 static func play_if_needed(m: Node, force: bool = false) -> void:
 	if not force and SaveData.get_setting("intro_seen", false):
@@ -67,20 +97,6 @@ func _ready() -> void:
 		b.custom_minimum_size.y = 70
 		if not top:
 			b.grow_vertical = Control.GROW_DIRECTION_BEGIN
-
-	sub_label = Label.new()
-	sub_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	sub_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	sub_label.add_theme_font_size_override("font_size", 24)
-	sub_label.add_theme_color_override("font_color", Color(1.0, 0.94, 0.82))
-	sub_label.add_theme_color_override("font_outline_color", Color.BLACK)
-	sub_label.add_theme_constant_override("outline_size", 6)
-	add_child(sub_label)
-	sub_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
-	sub_label.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	sub_label.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	sub_label.offset_bottom = -95
-	sub_label.custom_minimum_size.x = 900
 
 	title_box = VBoxContainer.new()
 	title_box.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -142,6 +158,11 @@ func _build_extras(w: Node3D) -> void:
 	shrine_light.position = shrine_lamp.position
 	w.add_child(shrine_light)
 
+	w.add_child(_particles(Vector3(0, 1.5, -6), Vector3(14, 2, 14), 60, Color(0.7, 1.0, 0.5), 0.05, Vector3(0, 0.15, 0), 5.0))   # đom đóm
+	w.add_child(_particles(Vector3(-3, 0.3, -18), Vector3(10, 0.3, 6), 40, Color(0.6, 0.7, 0.9, 0.35), 0.9, Vector3(0.4, 0.05, 0.5), 7.0))   # sương bò
+	embers = _particles(Vector3(0.45, 0.9, -0.2), Vector3(0.1, 0.1, 0.1), 30, Color(1.0, 0.55, 0.2), 0.04, Vector3(0, 1.0, 0), 1.6)
+	embers.emitting = false
+	scene.hero.add_child(embers)
 	var grave_path := "res://assets/models/props/grave.glb"
 	for i in 9:
 		if ResourceLoader.exists(grave_path):
@@ -214,11 +235,9 @@ func _process(delta: float) -> void:
 	if shake > 0.0:
 		shake = maxf(shake - delta * 1.5, 0.0)
 		cam.position += Vector3(randf_range(-1, 1), randf_range(-1, 1), 0) * shake * 0.25
-	cam.look_at((s["look_a"] as Vector3).lerp(s["look_b"], k))
-	# Phụ đề: hiện dần từng chữ, mờ ở cuối cảnh
-	var text: String = s["text"]
-	sub_label.text = text.substr(0, int(shot_t * 28.0))
-	sub_label.modulate.a = clampf((s["dur"] - shot_t) * 1.5, 0.0, 1.0)
+	# Rung nhẹ như quay tay
+	cam.position += Vector3(sin(t * 0.9) * 0.06, sin(t * 1.3) * 0.04, 0)
+	cam.look_at((s["look_a"] as Vector3).lerp(s["look_b"], k) + Vector3(sin(t * 0.7) * 0.05, cos(t * 0.6) * 0.04, 0))
 	_animate(delta)
 
 func _once(key: String) -> bool:
@@ -262,6 +281,7 @@ func _animate(delta: float) -> void:
 			scene.lantern_power = minf(scene.lantern_power + delta * 1.5, 1.0)
 			if _once("light"):
 				Sound.play(get_tree(), "levelup", 0.0)
+				embers.emitting = true
 		elif shot > 3:
 			scene.lantern_power = 1.0
 	# Cảnh 5: Ma Chúa trồi lên sau rặng tre, gầm vang
@@ -272,6 +292,7 @@ func _animate(delta: float) -> void:
 			shake = 1.0
 	# Cảnh 6: hiện tên game
 	if shot == 5:
+		scene.hero.position.z += delta * 0.9
 		title_box.modulate.a = clampf((shot_t - 3.0) / 1.5, 0.0, 1.0)
 		if _once("title"):
 			Sound.play(get_tree(), "gong", 0.0)

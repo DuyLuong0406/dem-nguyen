@@ -222,7 +222,6 @@ func start_run() -> void:
 	player.apply_character(SaveData.selected_character())
 	get_tree().paused = false
 	Sound.music(get_tree(), Maps.battle_track(get_tree()))
-	load("res://scripts/tutorial.gd").start_if_needed(self)
 
 # Menu tạm dừng / màn kết thúc: cất vàng rồi tải lại cảnh, hiện menu chính
 func go_to_main_menu() -> void:

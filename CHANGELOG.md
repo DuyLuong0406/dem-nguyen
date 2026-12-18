@@ -3,6 +3,11 @@
 Ghi lại những gì mới trong từng giai đoạn phát triển, mới nhất ở trên cùng.
 
 ## [Chưa phát hành]
+- **Menu gọn còn 5 nút:** Bắt đầu, Chuẩn bị (nhân vật, bản đồ, cửa hàng), Sổ tay (bộ sưu tập, thành tích, thống kê, xem lại phim mở đầu), Cài đặt, Thoát. Bỏ trang Hướng dẫn và các gợi ý trận đầu.
+- **Phim mở đầu không còn phụ đề:** camera rung nhẹ như quay tay, đom đóm, sương bò trên bãi tha ma, tàn lửa từ đèn lồng, người canh đêm bước tới ở cảnh cuối.
+- **Quái hiện hình theo từng loại** khi ra trong màn hình: ma thường trồi đất kèm khói, ma trơi lóe xanh, trâu ma tung bụi, ma lửa bùng lửa, ma da bắn nước, cương thi đất mộ văng, quỷ bộc khói đỏ, ma gương lấp lánh.
+- **Dễ nhìn hơn** (Cài đặt > Dễ nhìn): cỡ chữ giao diện 80-150%, viền tối quanh quái, vòng sáng dưới chân người chơi.
+- **Bớt máy móc:** quái đi lượn lắc lư và tản ra vây quanh thay vì lao thẳng hàng; thanh máu, kinh nghiệm chạy mượt và nảy nhẹ khi mất máu. Chỉnh độ lượn trong F1.
 - **Màn hình chờ khi mở game:** nền đen mực, chữ "Đêm Nguyên", đèn lồng đỏ đung đưa, thanh tải và mẹo chơi; mờ dần vào menu khi nhạc đã sẵn sàng.
 - **Màn tải trận:** bấm Bắt đầu hiện tên bản đồ, đèn lồng và 1 trong 16 mẹo chơi trong lúc tạo bản đồ; game chỉ chạy khi màn tải mờ hết.
 - **Phim mở đầu (~43 giây):** 6 cảnh quay bằng cảnh 3D, có viền điện ảnh, phụ đề hiện dần, tiếng động (đèn đình tắt, ma kéo về, người canh đêm thắp đèn, Ma Chúa gầm, rung màn hình) và tên game hiện cuối. Chỉ tự chạy lần đầu, bấm phím bất kỳ để bỏ qua, xem lại trong Hướng dẫn hoặc F1.

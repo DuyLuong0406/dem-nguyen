@@ -5,7 +5,6 @@ const SHOT_SCRIPT := preload("res://scripts/enemy_shot.gd")
 const EVENTS_SCRIPT := preload("res://scripts/events.gd")
 const RADAR_SCRIPT := preload("res://scripts/radar.gd")
 const PLAYER_SCRIPT := preload("res://scripts/player.gd")
-const TUTORIAL := preload("res://scripts/tutorial.gd")
 const INTRO := preload("res://scripts/intro.gd")
 const LOADING := preload("res://scripts/loading_screen.gd")
 const CHEST_SCRIPT := preload("res://scripts/chest.gd")
@@ -266,17 +265,12 @@ func _check(text: String, value: bool, on_toggle: Callable) -> void:
 func _build_player() -> void:
 	_heading("Nhân vật")
 	_check("Bất tử", player.god_mode, func(on): player.god_mode = on)
+	_stat_row("Quái đi lượn (0 = thẳng)", ENEMY_SCRIPT.weave, 0, 1.5, 0.05, func(v): ENEMY_SCRIPT.weave = v)
+	_check("Hiệu ứng quái xuất hiện", ENEMY_SCRIPT.spawn_fx_on, func(v): ENEMY_SCRIPT.spawn_fx_on = v)
 	_action("Xem phim mở đầu", func(): INTRO.play_if_needed(main, true))
 	_stat_row("Phim mở đầu: tốc độ", INTRO.speed, 0.25, 4, 0.25, func(v): INTRO.speed = v)
 	_stat_row("Màn chờ mở game: tối thiểu (giây)", LOADING.boot_min_time, 0, 8, 0.1, func(v): LOADING.boot_min_time = v)
 	_stat_row("Màn tải trận: tối thiểu (giây)", LOADING.run_min_time, 0, 8, 0.1, func(v): LOADING.run_min_time = v)
-	_action("Xem lại hướng dẫn chơi", func():
-		SaveData.set_setting("tutorial_done", false)
-		var old: Node = main.get_node_or_null("Tutorial")
-		if old:
-			old.free()
-		load("res://scripts/tutorial.gd").start_if_needed(main))
-	_stat_row("Hướng dẫn: mỗi gợi ý hiện (giây)", TUTORIAL.hint_time, 2, 20, 0.5, func(v): TUTORIAL.hint_time = v)
 	_action("Hồi đầy máu", _heal_full)
 
 	_add_row("Số cấp muốn cộng", _spin(level_amount, 1, 20, 1, func(v): level_amount = int(v)))
