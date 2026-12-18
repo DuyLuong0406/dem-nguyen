@@ -50,7 +50,7 @@ func _sweep() -> void:
 			player.deal_damage(e, dmg, self)
 			if is_instance_valid(e):
 				e.knockback(off.normalized() * push)
-	Sound.play(get_tree(), "hit", 0.2)
+	Sound.play(get_tree(), "staff", 0.1)
 
 # Tiến hóa: Gậy Tre Thánh Gióng
 func evolve() -> void:

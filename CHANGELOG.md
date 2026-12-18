@@ -3,6 +3,10 @@
 Ghi lại những gì mới trong từng giai đoạn phát triển, mới nhất ở trên cùng.
 
 ## [Chưa phát hành]
+- **Âm thanh dân gian:** làm lại toàn bộ tiếng bằng cách tự tổng hợp tiếng mõ, chiêng, trống cơm, chuông gió, xu đồng, đàn tranh, sáo trúc. Mỗi vũ khí và kỹ năng có tiếng riêng; thêm tiếng vỡ đồ, mua đồ, chọn nâng cấp; boss xuất hiện có chiêng lớn và trống dồn.
+- **Nhạc nền mới:** 3 bài (menu, trận, boss) có câu nhạc rõ ràng theo ngũ cung, với sáo, đàn bầu, đàn tranh, trống cơm, mõ và chiêng.
+- Giới hạn số âm kêu cùng lúc (mặc định 24) để không tụt FPS; mọi âm được tạo sẵn ở luồng phụ nên không khựng.
+- Menu F1 có mục Âm thanh: chỉnh âm lượng, số âm tối đa, tắt hiệu ứng âm, nghe thử từng tiếng và từng bài nhạc.
 - Đưa project lên GitHub, thêm README và danh sách cập nhật này.
 - **Cảnh vật mới:** 9 mô hình Blender cho bản đồ trong trận: cây thông, bụi tre, cây đa rễ rủ, tảng đá rêu, mộ đất có nhang, đụn rơm, đèn đá lửa ma, miếu nhỏ mái cong, giếng làng.
 - Lưỡi liềm có hình lưỡi cong và cán gỗ thật.

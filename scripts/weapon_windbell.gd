@@ -52,7 +52,7 @@ func _ring() -> void:
 		tw.tween_property(bell, "rotation:z", 0.5, 0.08)
 		tw.tween_property(bell, "rotation:z", -0.4, 0.12)
 		tw.tween_property(bell, "rotation:z", 0.0, 0.15)
-	Sound.play(get_tree(), "gem", 0.3)
+	Sound.play(get_tree(), "windbell", 0.1)
 
 # Tiến hóa: Chuông Gọi Hồn
 func evolve() -> void:

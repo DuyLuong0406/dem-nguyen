@@ -25,6 +25,7 @@ func _physics_process(delta: float) -> void:
 	_move_darts(delta)
 
 func _throw() -> void:
+	Sound.play(get_tree(), "dart", 0.12)
 	var base_dir: Vector3 = player.last_move_dir
 	var n := count + int(player.amount_bonus)
 	for i in n:

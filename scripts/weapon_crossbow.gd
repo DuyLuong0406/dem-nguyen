@@ -65,7 +65,7 @@ func _fire() -> void:
 		mi.global_position = player.global_position + Vector3(0, 0.8, 0)
 		mi.look_at(mi.global_position + dir, Vector3.UP)
 		bolts.append({"node": mi, "dir": dir, "left": bolt_range, "hit": {}})
-	Sound.play(get_tree(), "shoot", 0.2)
+	Sound.play(get_tree(), "crossbow", 0.1)
 
 # Tiến hóa: Nỏ Thần Kim Quy
 func evolve() -> void:

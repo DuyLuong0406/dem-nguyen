@@ -57,7 +57,7 @@ func _gust() -> void:
 		for i in 3:
 			var at := p + dir.rotated(Vector3.UP, (i - 1) * half_angle * 0.7) * r * 0.6
 			Fx.burst(scene, at + Vector3(0, 0.6, 0), Color(0.75, 1.0, 0.85), 5, 0.16, 5.0, 0.3)
-	Sound.play(get_tree(), "dodge", 0.2)
+	Sound.play(get_tree(), "fan", 0.1)
 
 # Tiến hóa: Quạt Tiên
 func evolve() -> void:

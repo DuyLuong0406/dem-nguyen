@@ -4,7 +4,7 @@ extends RefCounted
 # Gọi apply(tree) khi vào game và mỗi khi người chơi đổi một mục.
 
 const DEFAULTS := {
-	"master": 80, "music": 70, "sfx": 80,     # âm lượng 0-100 (game chưa có âm thanh, đã sẵn bus)
+	"master": 80, "music": 70, "sfx": 80,     # âm lượng 0-100
 	"fullscreen": false,
 	"vsync": true,
 	"fps": 0,              # 0 = không giới hạn

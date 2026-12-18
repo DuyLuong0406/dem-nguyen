@@ -70,6 +70,7 @@ func _light() -> void:
 		flames.append({"node": mi, "target": null, "left": player.dur(4.0)})
 
 func _boom(pos: Vector3) -> void:
+	Sound.play(get_tree(), "candle", 0.12)
 	var r: float = player.area(blast)
 	var dmg: float = damage * player.damage_mult
 	Fx.burst(get_tree().current_scene, pos, Color(0.55, 0.85, 1.0), 6, 0.14, 4.0, 0.3)

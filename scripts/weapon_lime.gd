@@ -26,6 +26,7 @@ func _physics_process(delta: float) -> void:
 	_update_zones(delta)
 
 func _spawn_zone() -> void:
+	Sound.play(get_tree(), "lime", 0.1)
 	var center: Vector3 = player.global_position
 	var target := center + Vector3(randf_range(-4, 4), 0, randf_range(-4, 4))
 	var enemies := get_tree().get_nodes_in_group("enemy")

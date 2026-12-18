@@ -763,6 +763,7 @@ func _on_banish_toggle() -> void:
 	_show_level_up()
 
 func _on_upgrade_chosen(id: String, rarity_mult: float = 1.0) -> void:
+	Sound.play(get_tree(), "pick", 0.0)
 	if banish_mode:
 		# Loại món: món này không bao giờ xuất hiện lại trong trận, rồi bốc lại lựa chọn mới
 		player.banish(id)

@@ -69,7 +69,7 @@ func _slam(pos: Vector3) -> void:
 	var r: float = player.area(radius)
 	Fx.burst(scene, pos + Vector3(0, 0.3, 0), Color(0.8, 0.6, 0.35), 12, 0.2, 6.0, 0.4)
 	Fx.shake(get_tree(), 0.15)
-	Sound.play(get_tree(), "kill")
+	Sound.play(get_tree(), "stamp")
 	var dmg: float = damage * player.damage_mult
 	for e: Node3D in get_tree().get_nodes_in_group("enemy"):
 		var off := e.global_position - pos

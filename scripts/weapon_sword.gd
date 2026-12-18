@@ -46,6 +46,7 @@ func _nearest_enemy(max_dist: float) -> Node3D:
 	return nearest
 
 func _slash(dir: Vector3) -> void:
+	Sound.play(get_tree(), "sword", 0.1)
 	var dmg: float = damage * player.damage_mult
 	var cos_half := cos(arc / 2.0)
 	var r: float = player.area(reach)

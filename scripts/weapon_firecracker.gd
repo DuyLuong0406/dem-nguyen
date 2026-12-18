@@ -64,7 +64,7 @@ func _explode(pos: Vector3) -> void:
 	Fx.burst(scene, pos + Vector3(0, 0.4, 0), Color(1.0, 0.75, 0.2), 14, 0.18, 7.0, 0.4)
 	Fx.hit(scene, pos + Vector3(0, 0.5, 0), Color(1.0, 0.7, 0.3))
 	Fx.ring(scene, pos + Vector3(0, 0.05, 0), r, Color(1.0, 0.3, 0.15), 0.3)
-	Sound.play(get_tree(), "hit")
+	Sound.play(get_tree(), "firecracker", 0.12)
 	var dmg: float = damage * player.damage_mult
 	for e: Node3D in get_tree().get_nodes_in_group("enemy"):
 		var off := e.global_position - pos

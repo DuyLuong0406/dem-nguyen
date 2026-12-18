@@ -27,6 +27,7 @@ func _physics_process(delta: float) -> void:
 func _lash(side: float) -> void:
 	if not is_inside_tree():
 		return
+	Sound.play(get_tree(), "whip", 0.1)
 	var fwd: Vector3 = player.last_move_dir
 	var right := Vector3(-fwd.z, 0, fwd.x) * side
 	var center: Vector3 = player.global_position

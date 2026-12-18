@@ -26,7 +26,8 @@
 - VFX pass: fx.gd soft additive glow particles + shaders (area runes, ring, slash arc, ink streak, bolt, trail, hit flash, pop_node). Zones (aura/lime/lotus/holywater/trap/shield/seal) use Fx.area; sword/staff slash arcs, sickle = procedural C-blade mesh + wood handle, whip/brush streaks, lightning/clone bolts, trails on talisman/crossbow/dart/candle/sickle/hat/dragon. Fx.trails/hit_flashes off on quality Thấp + F1. 300 enemies: +0.1 ms.
 - Asset batch 3: assets/blender/build_props.py -> assets/models/props/*.glb (pine, bamboo, banyan, rock, grave, haystack, lantern, shrine, well; vertex colors, origin at ground). world_gen._make_prop picks by weight (PROPS table, collision radius), vertex_color_is_srgb, old primitives as fallback.
 - Weapon models: assets/blender/build_weapons.py -> assets/models/weapons/*.glb (forward = Godot -Z). Models.make(kind, size, tint, glow) in scripts/models.gd (glow>0 = unshaded). Used by orbit, drum (pop above head), dart, crossbow, hat, mirror, firecracker, stamp, fan (swing), windbell (bell at side), urn, brush, staff, sword, lotus, dragon (look_at path). Fx.pop_model helper.
-- Next: more balance passes from Duy playtests; real audio assets.
+- Folk audio pass done: `sound.gd` FM/pluck synth (mõ, chiêng, trống, chuông gió, đàn tranh), per-weapon/skill SFX, voice cap (`Sound.max_voices`, `MAX_SAME`, `IMPORTANT` may steal), all SFX + music prebuilt in worker; music = structured pentatonic phrases with sáo/đàn bầu/đàn tranh/trống cơm/mõ/chiêng. F1 "Âm thanh" section.
+- Next: more balance passes from Duy playtests.
 
 ## Stages
 - 3.5b Gentle hills (optional; skipped for now — needs gravity and terrain snapping everywhere).

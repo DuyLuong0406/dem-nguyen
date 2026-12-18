@@ -21,6 +21,7 @@ func _physics_process(delta: float) -> void:
 	if timer >= player.cd(interval):
 		timer = 0.0
 		var n: int = strokes + int(player.amount_bonus)
+		Sound.play(get_tree(), "brush", 0.1)
 		for i in n:
 			_stroke(i)
 

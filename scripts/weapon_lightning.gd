@@ -31,6 +31,7 @@ func _physics_process(delta: float) -> void:
 		_hit(candidates[i].global_position)
 
 func _hit(pos: Vector3) -> void:
+	Sound.play(get_tree(), "lightning", 0.15)
 	var dmg: float = damage * player.damage_mult
 	var sr: float = player.area(splash_radius)
 	var r2 := sr * sr

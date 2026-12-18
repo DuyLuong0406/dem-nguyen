@@ -31,6 +31,7 @@ func _physics_process(delta: float) -> void:
 			player.deal_damage(e, dmg, self)
 			if is_instance_valid(e) and e.has_method("knockback"):
 				e.knockback(d.normalized() * push)
+	Sound.play(get_tree(), "drum", 0.05)
 	var scene := get_tree().current_scene
 	var bronze := Color(1.0, 0.45, 0.2) if evolved else Color(0.85, 0.6, 0.25)
 	Fx.ring(scene, Vector3(center.x, 0.05, center.z), r, bronze, 0.35)

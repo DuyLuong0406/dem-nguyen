@@ -3,6 +3,7 @@ extends CanvasLayer
 const ENEMY_SCRIPT := preload("res://scripts/enemy.gd")
 const CHEST_SCRIPT := preload("res://scripts/chest.gd")
 const BREAKABLE_SCRIPT := preload("res://scripts/breakable.gd")
+const SETTINGS := preload("res://scripts/settings.gd")
 
 # Các biến này cố ý không khai báo kiểu, vì menu đọc/ghi trực tiếp nhiều thứ của player/main/hud
 var player
@@ -22,6 +23,7 @@ var spawn_elite := false
 var xp_amount := 20
 var level_amount := 1
 var seed_input := 0
+var test_sound := "hit"
 # main.gd gọi hàm này TRƯỚC khi add_child
 func setup(p, m, h) -> void:
 	player = p
@@ -81,12 +83,14 @@ func _process(_delta: float) -> void:
 	if not info_label.visible or Engine.get_process_frames() % 10 != 0:
 		return
 	var god := "   |   BẤT TỬ" if player.god_mode else ""
-	info_label.text = "[F1] Menu debug   FPS: %d   Quái: %d   Đợt: %d   DPS: %.0f   Tốc độ: x%.2f%s" % [
+	info_label.text = "[F1] Menu debug   FPS: %d   Quái: %d   Đợt: %d   DPS: %.0f   Tốc độ: x%.2f   Âm: %d/%d%s" % [
 		Engine.get_frames_per_second(),
 		get_tree().get_nodes_in_group("enemy").size(),
 		main.wave,
 		player.dps,
 		Engine.time_scale,
+		Sound.active_voices(),
+		Sound.max_voices,
 		god,
 	]
 
@@ -140,6 +144,7 @@ func _rebuild() -> void:
 	_build_world_gen()
 	_build_enemy_info()
 	_build_game()
+	_build_sound()
 	await get_tree().process_frame
 	scroll.scroll_vertical = saved
 
@@ -452,6 +457,28 @@ func _build_game() -> void:
 	_check("Chớp sáng khi trúng đòn", Fx.hit_flashes, func(on): Fx.hit_flashes = on)
 	_check("Hiện thông tin FPS / số quái", info_label.visible, func(on): info_label.visible = on)
 	_action("Chơi lại ngay", _restart)
+
+# ---------- Mục: Âm thanh ----------
+
+func _build_sound() -> void:
+	_heading("Âm thanh")
+	_add_row("Âm lượng tổng (%)", _spin(SETTINGS.get_value("master"), 0, 100, 5, func(v): SETTINGS.set_value("master", int(v), get_tree())))
+	_add_row("Âm lượng nhạc nền (%)", _spin(SETTINGS.get_value("music"), 0, 100, 5, func(v): SETTINGS.set_value("music", int(v), get_tree())))
+	_add_row("Âm lượng hiệu ứng (%)", _spin(SETTINGS.get_value("sfx"), 0, 100, 5, func(v): SETTINGS.set_value("sfx", int(v), get_tree())))
+	_add_row("Số âm tối đa cùng lúc", _spin(Sound.max_voices, 4, Sound.MAX_POOL, 1, func(v): Sound.max_voices = int(v)))
+	_check("Tắt hết hiệu ứng âm (nhạc vẫn chạy)", Sound.muted, func(on): Sound.muted = on)
+	var opt := OptionButton.new()
+	var names: Array = Sound.DEFS.keys()
+	for i in names.size():
+		opt.add_item(names[i])
+		if names[i] == test_sound:
+			opt.select(i)
+	opt.item_selected.connect(func(i): test_sound = names[i])
+	_add_row("Nghe thử âm", opt)
+	_button_row([_button("Phát thử", func(): Sound.play(get_tree(), test_sound, 0.0)),
+		_button("Nhạc menu", func(): Sound.music(get_tree(), "menu")),
+		_button("Nhạc trận", func(): Sound.music(get_tree(), "battle")),
+		_button("Nhạc boss", func(): Sound.music(get_tree(), "boss"))])
 
 func _on_pause_toggled(on: bool) -> void:
 	pause_on_open = on

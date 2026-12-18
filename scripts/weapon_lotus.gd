@@ -43,6 +43,7 @@ func _physics_process(delta: float) -> void:
 			flowers.remove_at(i)
 
 func _plant() -> void:
+	Sound.play(get_tree(), "lotus", 0.1)
 	var near: Array = []
 	for e: Node3D in get_tree().get_nodes_in_group("enemy"):
 		if e.global_position.distance_to(player.global_position) < 9.0:

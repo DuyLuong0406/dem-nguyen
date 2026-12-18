@@ -11,6 +11,10 @@ var max_level := 5
 var base_cooldown := 10.0
 var cooldown_left := 0.0
 
+# Tiếng riêng cho từng kỹ năng (theo tên file), còn lại dùng tiếng "skill"
+const SKILL_SOUNDS := {"skill_nova": "nova", "skill_dash": "dash", "skill_holywater": "holywater",
+	"skill_dragonform": "dragonform", "skill_seal": "stamp"}
+
 func _ready() -> void:
 	if not InputMap.has_action(action_name):
 		InputMap.add_action(action_name)
@@ -29,7 +33,7 @@ func _physics_process(delta: float) -> void:
 		return
 	if cooldown_left <= 0.0 and Input.is_action_just_pressed(action_name):
 		cooldown_left = get_cooldown()
-		Sound.play(get_tree(), "skill")
+		Sound.play(get_tree(), SKILL_SOUNDS.get(get_script().resource_path.get_file().get_basename(), "skill"))
 		_activate()
 		player.synergy.on_active_used()
 

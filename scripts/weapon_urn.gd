@@ -52,7 +52,7 @@ func _open() -> void:
 		Fx.pop_model(get_tree().current_scene, jar, player.global_position + side * 1.1 + Vector3(0, 0.3, 0), 0.4 * rings + 0.5, 0.4, 1.0)
 	for i in rings:
 		waves.append({"center": player.global_position, "t": 0.0, "hit": {}, "delay": 0.001 + i * 0.35})
-	Sound.play(get_tree(), "skill", 0.2)
+	Sound.play(get_tree(), "urn", 0.1)
 
 # Tiến hóa: Hũ Thất Tinh
 func evolve() -> void:

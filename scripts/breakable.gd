@@ -93,4 +93,5 @@ func break_open() -> void:
 		PICKUP.drop(get_parent(), global_position, "gold", randi_range(2, 5))
 	elif roll < gold_chance + heal_chance:
 		PICKUP.drop(get_parent(), global_position, "heal", 20)
+	Sound.play(get_tree(), "break", 0.12)
 	queue_free()

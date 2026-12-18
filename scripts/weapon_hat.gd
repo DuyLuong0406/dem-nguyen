@@ -25,6 +25,7 @@ func _physics_process(delta: float) -> void:
 	_move(delta)
 
 func _throw() -> void:
+	Sound.play(get_tree(), "hat", 0.1)
 	var target: Node3D = player._find_nearest_enemy()
 	var base_dir: Vector3 = player.last_move_dir
 	if target != null:

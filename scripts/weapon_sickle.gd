@@ -47,6 +47,7 @@ func _physics_process(delta: float) -> void:
 			blades.remove_at(i)
 
 func _throw() -> void:
+	Sound.play(get_tree(), "sickle", 0.1)
 	var n: int = count + int(player.amount_bonus)
 	var base := randf() * TAU
 	for i in n:

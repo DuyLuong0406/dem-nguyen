@@ -243,6 +243,7 @@ func _on_select(id: String) -> void:
 
 func _on_buy(item: Dictionary) -> void:
 	if Shop.buy(item):
+		Sound.play(get_tree(), "buy", 0.0)
 		refresh()
 
 func _on_refund() -> void:
