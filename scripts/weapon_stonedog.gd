@@ -17,6 +17,10 @@ func _init() -> void:
 	color = Color(0.7, 0.7, 0.72)
 
 func _make_body(h: Node3D) -> void:
+	h.set_meta("base_scale", 1.3 if evolved else 1.0)
+	h.scale = Vector3.ONE * h.get_meta("base_scale")
+	if _model(h, "stone_dog", 1.0, Color(1.0, 0.85, 0.55) if evolved else Color.WHITE, 0.3 if evolved else 0.0):
+		return
 	var stone := Color(0.9, 0.75, 0.45) if evolved else Color(0.62, 0.62, 0.65)
 	_box(h, Vector3(0.5, 0.45, 0.9), Vector3(0, 0.4, 0), stone, 0.15)          # thân
 	_box(h, Vector3(0.45, 0.45, 0.4), Vector3(0, 0.75, 0.45), stone, 0.15)     # đầu

@@ -36,6 +36,20 @@ func _activate() -> void:
 	god.top_level = true
 	add_child(god)
 	var robe := Color(1.0, 0.8, 0.3) if evolved else Color(0.85, 0.55, 0.2)
+	var model := Models.make("earth_god", 1.0, Color(1.0, 0.9, 0.6) if evolved else Color.WHITE, 0.3 if evolved else 0.05)
+	if model != null:
+		god.add_child(model)
+	else:
+		_body_boxes(robe)
+	god.global_position = player.global_position + Vector3(1.5, 0, 0.5)
+	god.global_position.y = 0.0
+	god.scale = Vector3.ONE * (1.5 if evolved else 1.15)
+	god.rotation.y = PI   # quay mặt về phía camera
+	left = player.dur(stay) * player.summon_life
+	stomp_t = 0.3
+	Fx.burst(get_tree().current_scene, god.global_position + Vector3(0, 1, 0), Color(1.0, 0.8, 0.4), 16, 0.25, 4.0, 0.5)
+
+func _body_boxes(robe: Color) -> void:
 	var body := MeshInstance3D.new()
 	var sp := SphereMesh.new()
 	sp.radius = 0.75
@@ -47,12 +61,6 @@ func _activate() -> void:
 	_box(god, Vector3(0.6, 0.55, 0.55), Vector3(0, 1.75, 0), Color(1.0, 0.85, 0.7), 0.3)    # đầu
 	_box(god, Vector3(0.75, 0.12, 0.75), Vector3(0, 2.1, 0), Color(0.15, 0.12, 0.1), 0.1)  # mũ
 	_box(god, Vector3(0.5, 0.2, 0.1), Vector3(0, 1.6, 0.3), Color(1, 1, 1), 0.6)         # râu
-	god.global_position = player.global_position + Vector3(1.5, 0, 0.5)
-	god.global_position.y = 0.0
-	god.scale = Vector3.ONE * (1.5 if evolved else 1.15)
-	left = player.dur(stay) * player.summon_life
-	stomp_t = 0.3
-	Fx.burst(get_tree().current_scene, god.global_position + Vector3(0, 1, 0), Color(1.0, 0.8, 0.4), 16, 0.25, 4.0, 0.5)
 
 func _tick(delta: float) -> void:
 	if not is_instance_valid(god):

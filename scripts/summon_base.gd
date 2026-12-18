@@ -61,7 +61,7 @@ func _tick_minion(m: Dictionary, delta: float) -> void:
 	var dist := to.length()
 	if dist > reach * 0.8:
 		node.global_position += to / maxf(dist, 0.001) * minf(speed_move * delta, dist)
-		node.rotation.y = lerp_angle(node.rotation.y, atan2(to.x, to.z), minf(delta * 10.0, 1.0))
+		node.rotation.y = lerp_angle(node.rotation.y, atan2(-to.x, -to.z), minf(delta * 10.0, 1.0))
 	node.position.y = absf(sin(m["left"] * 9.0)) * 0.12   # nhún nhảy khi chạy
 	if tg != null and dist <= reach and m["cd"] <= 0.0:
 		m["cd"] = hit_cd
@@ -102,6 +102,14 @@ func _spawn(i: int) -> void:
 # Lớp con dựng hình lính
 func _make_body(_holder: Node3D) -> void:
 	pass
+
+# Gắn mô hình Blender (assets/models/weapons/<kind>.glb); trả false nếu chưa có để lớp con tự dựng khối
+func _model(h: Node3D, kind: String, size: float, tint: Color = Color.WHITE, glow: float = 0.0) -> bool:
+	var mi := Models.make(kind, size, tint, glow)
+	if mi == null:
+		return false
+	h.add_child(mi)
+	return true
 
 func _box(parent: Node3D, size: Vector3, pos: Vector3, col: Color, glow: float = 0.3) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()

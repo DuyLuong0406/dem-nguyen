@@ -3,6 +3,7 @@
 Ghi lại những gì mới trong từng giai đoạn phát triển, mới nhất ở trên cùng.
 
 ## [Chưa phát hành]
+- **Nhóm Triệu hồi có hình riêng:** 5 mô hình Blender mới (hình nhân giấy, chó đá, quạ, ông Địa, âm binh) và 7 biểu tượng vẽ tay thay emoji.
 - **Nhóm Triệu hồi mới** (tộc 🎎 Triệu hồi: lính mạnh hơn, sống lâu hơn, bậc 3 thêm 1 lính):
   - Vũ khí: Hình nhân giấy (tiến hóa Thiên Binh Giấy), Chó đá giữ cổng (cắn làm choáng, tiến hóa Nghê Đá Thần), Bầy quạ đen (bổ nhào mổ quái, tiến hóa Quạ Lửa).
   - Kỹ năng: Gọi Thần Đất [T] (ông Địa dậm đất làm choáng), Âm binh [Y] (hàng âm binh càn quét theo hướng chạy).

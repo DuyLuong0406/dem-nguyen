@@ -14,6 +14,8 @@ func _init() -> void:
 	color = Color(0.95, 0.93, 0.85)
 
 func _make_body(h: Node3D) -> void:
+	if _model(h, "paper_doll", 1.0, Color(1.0, 0.85, 0.45) if evolved else Color.WHITE, 0.5 if evolved else 0.1):
+		return
 	var paper := Color(1.0, 0.85, 0.35) if evolved else Color(0.95, 0.93, 0.85)
 	_box(h, Vector3(0.45, 0.6, 0.08), Vector3(0, 0.55, 0), paper, 0.25)          # thân
 	_box(h, Vector3(0.3, 0.3, 0.08), Vector3(0, 1.0, 0), paper, 0.25)            # đầu

@@ -18,6 +18,10 @@ func _init() -> void:
 	color = Color(0.35, 0.3, 0.45)
 
 func _make_body(h: Node3D) -> void:
+	if _model(h, "crow", 1.2, Color(1.0, 0.5, 0.2) if evolved else Color.WHITE, 0.8 if evolved else 0.0):
+		if evolved:
+			Fx.trail(h, Color(1.0, 0.5, 0.2), 0.18, 10)
+		return
 	var c := Color(1.0, 0.45, 0.15) if evolved else Color(0.12, 0.1, 0.16)
 	_box(h, Vector3(0.22, 0.2, 0.45), Vector3.ZERO, c, 0.8 if evolved else 0.1)            # thân
 	_box(h, Vector3(0.12, 0.06, 0.14), Vector3(0, 0, 0.28), Color(0.9, 0.7, 0.2), 0.4)    # mỏ
@@ -35,6 +39,8 @@ func _tick_minion(m: Dictionary, delta: float) -> void:
 	var wings := node.get_node_or_null("Wings") as Node3D
 	if wings:
 		wings.rotation.z = sin(t * 18.0 + idx) * 0.6
+	elif node.get_child_count() > 0:
+		(node.get_child(0) as Node3D).scale.x = 1.2 * (1.0 + sin(t * 18.0 + idx) * 0.25)   # vỗ cánh
 	var tg = m["target"]
 	var goal: Vector3
 	if m["cd"] <= 0.0 and (tg == null or not is_instance_valid(tg) or tg.health <= 0.0):

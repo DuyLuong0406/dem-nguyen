@@ -31,6 +31,15 @@ func _activate() -> void:
 		var s := Node3D.new()
 		s.top_level = true
 		add_child(s)
+		var model := Models.make("ghost_soldier", 1.1, col, 0.9)
+		if model != null:
+			model.transparency = 0.25
+			s.add_child(model)
+			s.global_position = player.global_position - dir * 1.5 + side * (i - (n - 1) * 0.5) * 1.1
+			s.global_position.y = 0.0
+			s.look_at(s.global_position + dir, Vector3.UP)
+			nodes.append(s)
+			continue
 		var body := MeshInstance3D.new()
 		var cap := CapsuleMesh.new()
 		cap.radius = 0.28
