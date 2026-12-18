@@ -11,7 +11,10 @@ def clear():
     bpy.ops.object.select_all(action="SELECT")
     bpy.ops.object.delete()
 
+REMAP = {}   # bản tiến hóa: đổi màu theo bảng này
+
 def paint(o, rgb, jitter=0.0):
+    rgb = REMAP.get(tuple(rgb), rgb)
     me = o.data
     attr = me.color_attributes.new(name="Col", type="BYTE_COLOR", domain="CORNER")
     for p in me.polygons:
@@ -72,9 +75,92 @@ def petal(parts, rgb, length, width, ang, tilt, z, r0=0.05):
     o = parts[-1]
     o.rotation_euler = (0, -tilt, ang)
 
+# Bản tiến hóa: đổi màu toàn bộ + thêm chi tiết riêng
+EVO = {
+    "lantern": {RED: (0.2, 0.75, 0.95), DRED: (0.1, 0.4, 0.6), GOLD: (0.85, 0.95, 1.0)},
+    "drum": {BRONZE: (0.98, 0.74, 0.3), DBRONZE: (0.6, 0.22, 0.1), GOLD: (1.0, 0.95, 0.6)},
+    "dart": {BAMBOO: (0.95, 0.78, 0.3), BAMBOO2: (1.0, 0.92, 0.5), RED: (0.35, 0.85, 0.95)},
+    "bolt": {WOOD: (0.25, 0.6, 0.48), BRONZE: GOLD, RED: GOLD},
+    "hat": {STRAW: (1.0, 0.86, 0.45), (0.65, 0.55, 0.32): (0.9, 0.55, 0.2), RED: (0.35, 0.9, 0.85)},
+    "mirror": {DRED: (0.12, 0.12, 0.18), GOLD: (1.0, 0.9, 0.5), STEEL: (0.85, 0.95, 1.0), RED: (0.35, 0.85, 0.65)},
+    "firecracker": {GOLD: (1.0, 0.9, 0.4)},
+    "stamp": {BRONZE: JADE, DBRONZE: (0.18, 0.42, 0.32), RED: (1.0, 0.8, 0.3)},
+    "fan": {(0.4, 0.62, 0.3): (0.96, 0.96, 0.92), (0.62, 0.75, 0.38): (0.75, 0.85, 1.0), BAMBOO2: GOLD, RED: (0.4, 0.85, 1.0)},
+    "bell": {BRONZE: (0.32, 0.28, 0.45), DBRONZE: (0.2, 0.18, 0.3), GOLD: (0.5, 0.95, 1.0), RED: (0.4, 0.9, 1.0)},
+    "urn": {CERAMIC: (0.09, 0.08, 0.12), (0.55, 0.42, 0.3): GOLD},
+    "brush": {BAMBOO2: GOLD, BLACK: (1.0, 0.82, 0.3)},
+    "staff": {BAMBOO: (0.22, 0.22, 0.26), BAMBOO2: (0.42, 0.42, 0.48), BRONZE: GOLD},
+    "sword": {STEEL: (1.0, 0.9, 0.55), WHITE: (1.0, 1.0, 0.85), GOLD: (1.0, 0.55, 0.2), DRED: RED},
+    "lime": {(0.92, 0.9, 0.82): (0.75, 0.95, 0.82), (0.85, 0.82, 0.72): (0.6, 0.85, 0.7)},
+    "lotus": {PINK: (1.0, 0.85, 0.45), PINK2: (1.0, 0.68, 0.3)},
+    "dragon_head": {RED: (0.98, 0.72, 0.25), GOLD: (1.0, 0.35, 0.12), (0.35, 0.75, 0.45): (1.0, 0.3, 0.1)},
+    "dragon_body": {RED: (0.98, 0.72, 0.25), GOLD: (1.0, 0.35, 0.12), (0.35, 0.75, 0.45): (1.0, 0.3, 0.1)},
+}
+
+def evo_extras(base, parts):
+    if base == "lantern":   # ngọn lửa hồn trên nóc
+        for i in range(3):
+            a = i / 3 * math.tau
+            cyl(parts, (0.6, 1.0, 1.0), 0.07, 0.0, 0.3, (math.cos(a) * 0.08, math.sin(a) * 0.08, 0.62), 5, j=0)
+    elif base == "drum":   # tia sét quấn quanh tang trống
+        for i in range(6):
+            a = i / 6 * math.tau
+            for k in range(3):
+                box(parts, (1.0, 0.95, 0.4), (0.06, 0.06, 0.2), (math.cos(a) * (0.8 + k * 0.08), math.sin(a) * (0.8 + k * 0.08), 0.15 - k * 0.15), (0, (k % 2) * 0.9 - 0.45, a), 0)
+    elif base == "bolt":   # vuốt rùa vàng ở mũi
+        for a in (0, math.tau / 3, 2 * math.tau / 3):
+            cyl(parts, GOLD, 0.03, 0.0, 0.18, (math.cos(a) * 0.08, 0.5, math.sin(a) * 0.08), 4, (-math.pi / 2 - 0.4, 0, a), 0)
+    elif base == "hat":   # dải lụa bay
+        for i in range(4):
+            a = i / 4 * math.tau
+            box(parts, (0.35, 0.9, 0.85), (0.08, 0.5, 0.01), (math.cos(a) * 0.55, math.sin(a) * 0.55, -0.1), (0.3, 0, a), 0)
+    elif base == "mirror":   # 8 viên ngọc ở 8 góc
+        for i in range(8):
+            a = i / 8 * math.tau + math.pi / 8
+            ball(parts, (0.4, 1.0, 0.8), 0.05, (math.cos(a) * 0.5, math.sin(a) * 0.5, 0.04), seg=6, rings=4, j=0)
+    elif base == "firecracker":   # thêm vòng pháo và nút giấy vàng
+        for i in range(6):
+            a = i / 6 * math.tau + 0.2
+            cyl(parts, RED, 0.06, 0.06, 0.3, (math.cos(a) * 0.24, math.sin(a) * 0.24, -0.02), 8, j=0.06)
+        cyl(parts, (1.0, 0.9, 0.4), 0.3, 0.3, 0.06, (0, 0, 0.1), 14, j=0)
+        ball(parts, (1.0, 0.9, 0.4), 0.08, (0, 0, 0.3), seg=6, rings=4, j=0)
+    elif base == "stamp":   # mũ miện vàng trên đầu nghê
+        for i in range(5):
+            cyl(parts, (1.0, 0.8, 0.3), 0.03, 0.0, 0.16, (-0.12 + i * 0.06, 0.25, 0.6), 4, j=0)
+    elif base == "fan":   # đầu lông vũ xanh viền quạt
+        for i in range(9):
+            a = math.radians(-60 + i * 15)
+            ball(parts, (0.5, 0.85, 1.0), 0.05, (math.sin(a) * 0.45, 0.45 + math.cos(a) * 0.4, 0.03), (1, 1.6, 0.4), 6, 3, 0)
+    elif base == "bell":   # lửa hồn bay quanh chuông
+        for i in range(3):
+            a = i / 3 * math.tau
+            ball(parts, (0.55, 1.0, 1.0), 0.06, (math.cos(a) * 0.32, math.sin(a) * 0.32, 0.05), (1, 1, 1.5), 6, 4, 0)
+    elif base == "urn":   # 7 ngôi sao vàng hình chòm Bắc Đẩu
+        pts = [(-0.2, 0.15), (-0.08, 0.2), (0.04, 0.16), (0.12, 0.08), (0.18, -0.05), (0.06, -0.12), (0.2, -0.18)]
+        for (x, z) in pts:
+            ball(parts, (1.0, 0.85, 0.35), 0.035, (x, -0.39, z), seg=5, rings=3, j=0)
+    elif base == "staff":   # đầu gậy bốc lửa
+        cyl(parts, (1.0, 0.5, 0.1), 0.1, 0.0, 0.4, (0, 1.38, 0), 6, (-math.pi / 2, 0, 0), 0)
+        cyl(parts, (1.0, 0.85, 0.3), 0.06, 0.0, 0.25, (0, 1.32, 0), 6, (-math.pi / 2, 0, 0), 0)
+    elif base == "sword":   # chắn kiếm hình cánh
+        for sx in (-1, 1):
+            box(parts, (1.0, 0.55, 0.2), (0.22, 0.05, 0.05), (sx * 0.24, -0.12, 0), (0, 0, sx * 0.5), 0)
+    elif base == "lime":   # lá bùa đỏ dán trên bình
+        box(parts, (0.85, 0.1, 0.08), (0.1, 0.02, 0.22), (0, -0.3, 0.02), j=0)
+    elif base == "lotus":   # thêm vòng cánh thứ ba
+        for i in range(10):
+            petal(parts, (1.0, 0.92, 0.6), 0.5, 0.24, i / 10 * math.tau + 0.15, 0.25, 0.03)
+    elif base == "dragon_head":   # bờm lửa
+        for k in range(4):
+            cyl(parts, (1.0, 0.45, 0.1), 0.07, 0.0, 0.3, (0, -0.1 - k * 0.1, 0.25), 4, (-0.6, 0, 0), 0)
+
 def build(kind):
-    random.seed(len(kind) * 7 + 3)
+    global REMAP
+    base = kind[4:] if kind.startswith("evo_") else kind
+    REMAP = EVO.get(base, {}) if kind != base else {}
+    random.seed(len(base) * 7 + 3)
     parts = []
+    kind = base
     if kind == "lantern":   # đèn lồng giấy đỏ: thân bầu, nan tre, nắp đáy vàng, tua đỏ
         ball(parts, RED, 0.3, (0, 0, 0), (1, 1, 1.25), 12, 8, 0.04)
         for z, r in ((0.0, 0.3), (0.2, 0.25), (-0.2, 0.25)):   # nan tre ngang
@@ -246,13 +332,17 @@ def build(kind):
             ball(parts, GOLD, 0.06, (math.cos(a) * 0.19, 0, math.sin(a) * 0.19), (1, 1.4, 0.5), 6, 4, 0)
         cyl(parts, (0.35, 0.75, 0.45), 0.08, 0.0, 0.2, (0, 0, 0.27), 4, (-0.3, 0, 0), 0)
         cyl(parts, (0.35, 0.75, 0.45), 0.05, 0.0, 0.2, (0, 0, -0.25), 4, (math.pi, 0, 0), 0)
+    if REMAP or base in EVO and False:
+        pass
+    if REMAP:
+        evo_extras(base, parts)
     bpy.ops.object.select_all(action="DESELECT")
     for p in parts:
         p.select_set(True)
     bpy.context.view_layer.objects.active = parts[0]
     bpy.ops.object.join()
     o = bpy.context.object
-    o.name = kind
+    o.name = ("evo_" if REMAP else "") + kind
     bpy.ops.object.transform_apply(location=True, rotation=True, scale=True)
     m = bpy.data.materials.new(kind + "_vc")
     m.use_nodes = True
@@ -264,6 +354,7 @@ def build(kind):
 
 KINDS = ["lantern", "drum", "dart", "bolt", "hat", "mirror", "firecracker", "stamp", "fan", "bell", "urn",
          "brush", "staff", "sword", "lime", "lotus", "dragon_head", "dragon_body"]
+KINDS = KINDS + ["evo_" + k for k in KINDS]
 os.makedirs(OUT, exist_ok=True)
 for k in KINDS:
     clear()
@@ -274,11 +365,11 @@ for k in KINDS:
 
 if PREVIEW:
     clear()
-    for i, k in enumerate(KINDS):
+    for i, k in enumerate([k for k in KINDS if k.startswith("evo_")]):
         o = build(k)
         o.location = ((i % 6) * 1.7 - 4.25, 0, 2.2 - (i // 6) * 1.6)
-        o.rotation_euler = (0.5, 0, 0.5) if k not in ("staff",) else (0.5, 0, 0.9)
-        if k == "staff":
+        o.rotation_euler = (0.5, 0, 0.5) if k != "evo_staff" else (0.5, 0, 0.9)
+        if k == "evo_staff":
             o.scale = (0.5, 0.5, 0.5)
     bpy.ops.object.camera_add(location=(0, -12, 0.6), rotation=(math.radians(90), 0, 0))
     bpy.context.scene.camera = bpy.context.object

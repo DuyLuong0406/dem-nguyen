@@ -32,7 +32,7 @@ func _throw() -> void:
 		# xòe nhẹ khi có nhiều phi tiêu
 		var spread := (i - (n - 1) * 0.5) * 0.18
 		var dir := base_dir.rotated(Vector3.UP, spread).normalized()
-		var mi: MeshInstance3D = Models.make("dart", 1.1, Color(1.0, 0.85, 0.5) if evolved else Color.WHITE, 0.3 if evolved else 0.0)
+		var mi: MeshInstance3D = Models.make(Models.evo("dart", evolved), 1.1, Color.WHITE, 0.3 if evolved else 0.0)
 		mi.top_level = true
 		add_child(mi)
 		Fx.trail(mi, Color(1.0, 0.85, 0.3) if evolved else Color(0.55, 0.95, 0.35), 0.25, 12)

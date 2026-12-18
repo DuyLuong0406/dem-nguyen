@@ -22,7 +22,7 @@ var clock := 0.0
 var built_sig := ""
 
 func _ready() -> void:
-	mirror = Models.make("mirror", 1.1, Color.WHITE, 0.3)   # gương bát quái lơ lửng trên đầu
+	mirror = Models.make(Models.evo("mirror", evolved), 1.1, Color.WHITE, 0.3)   # gương bát quái lơ lửng trên đầu
 	mirror.position.y = 2.1
 	mirror.add_child(Fx.glow_sprite(Color(1.0, 0.9, 0.6), 1.2, 0.8))
 	add_child(mirror)
@@ -84,6 +84,7 @@ func _physics_process(delta: float) -> void:
 func evolve() -> void:
 	evolved = true
 	weapon_name = "Bát Quái Chiếu Yêu"
+	mirror.mesh = Models.mesh(Models.evo("mirror", true))
 	count += 2
 	damage *= 2.0
 	length += 2.0

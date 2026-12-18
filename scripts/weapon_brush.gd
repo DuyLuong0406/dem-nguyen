@@ -38,7 +38,7 @@ func _stroke(i: int) -> void:
 	var w: float = player.area(width)
 	var center := p + dir * l * 0.5
 	var a0 := Vector3(p.x, 0.08, p.z)
-	var brush_mi: MeshInstance3D = Models.make("brush", 1.5, Color(1.0, 0.9, 0.6) if evolved else Color.WHITE, 0.2)
+	var brush_mi: MeshInstance3D = Models.make(Models.evo("brush", evolved), 1.5, Color.WHITE, 0.2)
 	if brush_mi != null:   # cây bút lướt theo nét mực
 		get_tree().current_scene.add_child(brush_mi)
 		brush_mi.global_position = a0 + Vector3(0, 0.6, 0)

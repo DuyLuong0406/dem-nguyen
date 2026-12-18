@@ -750,6 +750,28 @@ func evolve(wid: String) -> void:
 	abilities_changed.emit()
 	Fx.shake(get_tree(), 0.4)
 	Fx.ring(get_tree().current_scene, Vector3(global_position.x, 0.05, global_position.z), 6.0, Color(1.0, 0.85, 0.4), 0.6)
+	_evolve_fx(EVOLUTIONS[wid]["name"])
+
+# Khoảnh khắc tiến hóa: cột sáng vàng, vòng bùa lớn dưới chân, hạt sáng bắn tung, chữ tên mới
+func _evolve_fx(new_name: String) -> void:
+	var scene := get_tree().current_scene
+	var base := Vector3(global_position.x, 0.0, global_position.z)
+	var gold := Color(1.0, 0.8, 0.35)
+	var cyl := CylinderMesh.new()
+	cyl.top_radius = 0.9
+	cyl.bottom_radius = 1.3
+	cyl.height = 14.0
+	cyl.cap_top = false
+	cyl.cap_bottom = false
+	var pillar := Fx.pop_mesh(scene, cyl, base + Vector3(0, 7.0, 0), gold, 1.2, Vector3(0.2, 1.0, 0.2), Vector3(1.6, 1.0, 1.6))
+	if pillar != null:
+		(pillar.material_override as StandardMaterial3D).blend_mode = BaseMaterial3D.BLEND_MODE_ADD
+	var rune := Fx.area(gold, 1.2, 1.2)
+	rune.scale = Vector3(5.0, 1.0, 5.0)
+	Fx.pop_node(scene, rune, base + Vector3(0, 0.07, 0), 1.6)
+	Fx.burst(scene, base + Vector3(0, 1.0, 0), gold, 40, 0.3, 9.0, 0.9, true)
+	Fx.burst(scene, base + Vector3(0, 2.5, 0), Color(1.0, 0.95, 0.7), 24, 0.2, 5.0, 1.2, true)
+	get_tree().call_group("hud", "announce", "✦ TIẾN HÓA: %s ✦" % new_name.to_upper(), gold)
 
 func weapon_slots_used() -> int:
 	return 1 + weapons.size()   # 1 = Bùa phóng có sẵn

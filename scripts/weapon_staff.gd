@@ -18,7 +18,7 @@ var spin := 0.0
 var stick: MeshInstance3D
 
 func _ready() -> void:
-	stick = Models.make("staff", 1.0, Color.WHITE, 0.1)
+	stick = Models.make(Models.evo("staff", evolved), 1.0, Color.WHITE, 0.1)
 	stick.top_level = true
 	stick.visible = false
 	add_child(stick)
@@ -56,6 +56,8 @@ func _sweep() -> void:
 func evolve() -> void:
 	evolved = true
 	weapon_name = "Gậy Tre Thánh Gióng"
+	if stick != null:
+		stick.mesh = Models.mesh(Models.evo("staff", true))
 	damage *= 2.0
 	radius *= 1.3
 	push *= 1.5

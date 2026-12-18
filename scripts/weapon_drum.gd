@@ -37,7 +37,7 @@ func _physics_process(delta: float) -> void:
 	Fx.ring(scene, Vector3(center.x, 0.05, center.z), r, bronze, 0.35)
 	Fx.ring(scene, Vector3(center.x, 0.08, center.z), r * 0.6, bronze.lightened(0.3), 0.25)
 	# Trống đồng hiện lên trên đầu, nảy theo nhịp đánh
-	var drum: MeshInstance3D = Models.make("drum", 1.0, Color(1.0, 0.6, 0.45) if evolved else Color.WHITE, 0.25)
+	var drum: MeshInstance3D = Models.make(Models.evo("drum", evolved), 1.0, Color.WHITE, 0.25)
 	if drum != null:
 		drum.rotation = Vector3(0.5, randf() * TAU, 0)
 		Fx.pop_model(scene, drum, center + Vector3(0, 2.0, 0), 0.5, 0.6, 1.15)

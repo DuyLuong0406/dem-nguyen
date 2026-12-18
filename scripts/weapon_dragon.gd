@@ -27,8 +27,8 @@ func _rebuild() -> void:
 	nodes.clear()
 	for i in segments:
 		var sz := 1.7 if i == 0 else 1.4 - i * 0.04   # thân nhỏ dần về đuôi
-		var mi: MeshInstance3D = Models.make("dragon_head" if i == 0 else "dragon_body", sz,
-			Color(1.0, 0.85, 0.5) if evolved else Color.WHITE, 0.35)
+		var mi: MeshInstance3D = Models.make(Models.evo("dragon_head" if i == 0 else "dragon_body", evolved), sz,
+			Color.WHITE, 0.35)
 		mi.top_level = true
 		add_child(mi)
 		if i == 0:

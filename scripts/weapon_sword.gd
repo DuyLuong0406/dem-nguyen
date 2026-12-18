@@ -67,7 +67,7 @@ func _slash(dir: Vector3) -> void:
 func _draw_slash(dir: Vector3) -> void:
 	var scene := get_tree().current_scene
 	var r: float = player.area(reach)
-	var blade: MeshInstance3D = Models.make("sword", r / 1.45, Color(1.0, 0.85, 0.5) if evolved else Color(0.75, 1.0, 1.0), 0.8)
+	var blade: MeshInstance3D = Models.make(Models.evo("sword", evolved), r / 1.45, Color.WHITE if evolved else Color(0.75, 1.0, 1.0), 0.8)
 	blade.position = Vector3(0, 0, -r * 0.33)   # Godot: phía trước là -Z, chuôi gần người
 
 	var pivot := Node3D.new()

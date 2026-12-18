@@ -61,7 +61,7 @@ func _plant() -> void:
 		mi.top_level = true
 		add_child(mi)
 		# Bông sen nở giữa vùng nước
-		var flower: MeshInstance3D = Models.make("lotus", 1.1 / mi.scale.x, Color.WHITE, 0.25)
+		var flower: MeshInstance3D = Models.make(Models.evo("lotus", evolved), 1.1 / mi.scale.x, Color.WHITE, 0.25)
 		if flower != null:
 			flower.scale = Vector3(1.1 / mi.scale.x, 1.1, 1.1 / mi.scale.z)
 			flower.position.y = 0.05

@@ -41,7 +41,7 @@ func _gust() -> void:
 			e.knockback(off.normalized() * push)
 			e.apply_slow(0.6, 1.5)
 	# Hình: chiếc quạt ba tiêu phẩy một cái về hướng đang đi
-	var fan_mi: MeshInstance3D = Models.make("fan", 1.6, Color(1.0, 0.9, 0.6) if evolved else Color.WHITE, 0.2)
+	var fan_mi: MeshInstance3D = Models.make(Models.evo("fan", evolved), 1.6, Color.WHITE, 0.2)
 	if fan_mi != null:
 		var yaw := atan2(-dir.x, -dir.z)
 		scene.add_child(fan_mi)

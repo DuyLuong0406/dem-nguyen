@@ -35,7 +35,7 @@ func _throw() -> void:
 	var n := count + int(player.amount_bonus)
 	for i in n:
 		var dir := base_dir.rotated(Vector3.UP, TAU * i / n)
-		var mi: MeshInstance3D = Models.make("hat", 1.15, Color(1.0, 0.8, 0.45) if evolved else Color.WHITE, 0.3 if evolved else 0.0)
+		var mi: MeshInstance3D = Models.make(Models.evo("hat", evolved), 1.15, Color.WHITE, 0.3 if evolved else 0.0)
 		mi.top_level = true
 		add_child(mi)
 		Fx.trail(mi, Color(1.0, 0.85, 0.45), 0.3, 12)

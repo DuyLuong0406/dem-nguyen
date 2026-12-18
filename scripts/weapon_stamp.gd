@@ -55,7 +55,7 @@ func _densest_spot(skip: int) -> Vector3:
 	return scored[mini(skip * 3, scored.size() - 1)][1]
 
 func _drop(pos: Vector3) -> void:
-	var mi: MeshInstance3D = Models.make("stamp", 1.2 * player.area_mult, Color(1.0, 0.8, 0.45) if evolved else Color.WHITE, 0.35 if evolved else 0.1)
+	var mi: MeshInstance3D = Models.make(Models.evo("stamp", evolved), 1.2 * player.area_mult, Color.WHITE, 0.35 if evolved else 0.1)
 	mi.rotation.y = randf() * TAU
 	mi.top_level = true
 	add_child(mi)

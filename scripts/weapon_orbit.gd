@@ -35,7 +35,7 @@ func _rebuild() -> void:
 	built_count = n
 	built_area = a_mult
 	for i in n:
-		var orb: MeshInstance3D = Models.make("lantern", 1.5 * a_mult, Color(0.5, 1.0, 1.0) if evolved else Color.WHITE, 0.5)
+		var orb: MeshInstance3D = Models.make(Models.evo("lantern", evolved), 1.5 * a_mult, Color.WHITE, 0.5)
 		if orb == null:
 			var sphere := SphereMesh.new()
 			sphere.radius = 0.32 * a_mult

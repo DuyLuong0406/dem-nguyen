@@ -44,7 +44,7 @@ func _throw() -> void:
 			pos = player.global_position + Vector3(randf_range(-5, 5), 0, randf_range(-5, 5))
 		else:
 			pos = (near.pick_random() as Node3D).global_position
-		var mi: MeshInstance3D = Models.make("firecracker", 1.4)
+		var mi: MeshInstance3D = Models.make(Models.evo("firecracker", evolved), 1.4)
 		mi.top_level = true
 		add_child(mi)
 		mi.global_position = Vector3(pos.x, 0.3, pos.z)

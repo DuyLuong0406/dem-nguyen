@@ -34,6 +34,12 @@ static func mat(tint: Color = Color.WHITE, glow: float = 0.0) -> StandardMateria
 	return _mats[key]
 
 # Tạo MeshInstance3D của một vũ khí (null nếu chưa có file)
+# Tên mô hình theo trạng thái tiến hóa ("evo_x" nếu đã tiến hóa và có file, không thì "x")
+static func evo(kind: String, evolved: bool) -> String:
+	if evolved and mesh("evo_" + kind) != null:
+		return "evo_" + kind
+	return kind
+
 static func make(kind: String, size: float = 1.0, tint: Color = Color.WHITE, glow: float = 0.0) -> MeshInstance3D:
 	var m := mesh(kind)
 	if m == null:

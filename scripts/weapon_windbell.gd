@@ -17,7 +17,7 @@ var timer := 0.0
 var bell: MeshInstance3D   # chuông gió treo lơ lửng cạnh người
 
 func _ready() -> void:
-	bell = Models.make("bell", 1.0, Color.WHITE, 0.15)
+	bell = Models.make(Models.evo("bell", evolved), 1.0, Color.WHITE, 0.15)
 	if bell != null:
 		bell.position = Vector3(0.75, 1.3, 0.2)
 		add_child(bell)
@@ -58,6 +58,8 @@ func _ring() -> void:
 func evolve() -> void:
 	evolved = true
 	weapon_name = "Chuông Gọi Hồn"
+	if bell != null:
+		bell.mesh = Models.mesh(Models.evo("bell", true))
 	targets += 4
 	damage *= 1.6
 
