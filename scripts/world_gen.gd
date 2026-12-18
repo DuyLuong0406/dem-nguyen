@@ -215,14 +215,15 @@ func _spawn_obstacle(p: Vector2, rng: RandomNumberGenerator) -> void:
 	body.rotation.y = rng.randf() * TAU
 	add_child(body)
 
-	var roll := rng.randf()
-	var radius: float
-	if roll < 0.55:
-		radius = _make_tree(body, rng)
-	elif roll < 0.85:
-		radius = _make_rock(body, rng)
-	else:
-		radius = _make_grave(body)
+	var radius: float = _make_prop(body, rng)
+	if radius <= 0.0:   # chưa có file mô hình: dùng khối hình cũ
+		var roll := rng.randf()
+		if roll < 0.55:
+			radius = _make_tree(body, rng)
+		elif roll < 0.85:
+			radius = _make_rock(body, rng)
+		else:
+			radius = _make_grave(body)
 
 	# Va chạm hình trụ để quái trượt quanh dễ dàng
 	var shape := CylinderShape3D.new()
@@ -233,6 +234,63 @@ func _spawn_obstacle(p: Vector2, rng: RandomNumberGenerator) -> void:
 	cs.position.y = 1.5
 	body.add_child(cs)
 	obstacles.append({"pos": p, "r": radius})
+
+# Cảnh vật dựng bằng Blender (assets/blender/build_props.py): [tên, tỉ lệ xuất hiện, bán kính va chạm, co giãn ngẫu nhiên]
+const PROPS := [
+	["pine", 30.0, 0.45, 0.3], ["bamboo", 15.0, 0.7, 0.2], ["banyan", 5.0, 0.95, 0.15],
+	["rock", 20.0, 0.95, 0.4], ["grave", 13.0, 0.7, 0.1], ["haystack", 7.0, 0.85, 0.15],
+	["lantern", 6.0, 0.35, 0.0], ["shrine", 2.0, 0.95, 0.0], ["well", 2.0, 1.0, 0.0],
+]
+static var _prop_meshes: Dictionary = {}
+static var _prop_mat: StandardMaterial3D
+
+static func prop_mesh(kind: String) -> Mesh:
+	if not _prop_meshes.has(kind):
+		var m: Mesh = null
+		var path := "res://assets/models/props/%s.glb" % kind
+		if ResourceLoader.exists(path):
+			var n: Node = (load(path) as PackedScene).instantiate()
+			var mis := n.find_children("*", "MeshInstance3D", true, false)
+			if not mis.is_empty():
+				m = (mis[0] as MeshInstance3D).mesh
+			n.free()
+		_prop_meshes[kind] = m
+	return _prop_meshes[kind]
+
+func _make_prop(body: Node3D, rng: RandomNumberGenerator) -> float:
+	var total := 0.0
+	for pr: Array in PROPS:
+		total += float(pr[1])
+	var pick := rng.randf() * total
+	var chosen: Array = PROPS[0]
+	for pr: Array in PROPS:
+		pick -= float(pr[1])
+		if pick <= 0.0:
+			chosen = pr
+			break
+	var mesh := prop_mesh(String(chosen[0]))
+	if mesh == null:
+		return 0.0
+	if _prop_mat == null:
+		_prop_mat = StandardMaterial3D.new()
+		_prop_mat.vertex_color_use_as_albedo = true
+		_prop_mat.roughness = 0.9
+		_prop_mat.vertex_color_is_srgb = true   # màu Blender lưu theo sRGB, không bật thì cảnh vật bị nhạt
+	var s: float = 1.0 + rng.randf_range(-float(chosen[3]), float(chosen[3]))
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	mi.material_override = _prop_mat
+	mi.scale = Vector3.ONE * s
+	body.add_child(mi)
+	if chosen[0] == "lantern":   # ngọn lửa ma trong đèn đá
+		var g := Fx.glow_sprite(Color(0.5, 0.85, 1.0), 1.2, 1.2)
+		g.position.y = 1.2 * s
+		body.add_child(g)
+	elif chosen[0] == "grave":
+		var g := Fx.glow_sprite(Color(1.0, 0.45, 0.15), 0.35, 1.5)   # đốm nhang cháy
+		g.position = Vector3(0, 0.48, 1.05) * s
+		body.add_child(g)
+	return float(chosen[2]) * s
 
 func _make_tree(body: Node3D, rng: RandomNumberGenerator) -> float:
 	var s := rng.randf_range(0.8, 1.4)
