@@ -152,6 +152,78 @@ def build(kind):
                 box(parts, STONE, (0.08, 0.08, 0.35), (sx * 0.2, sy * 0.2, 1.2))
         ball(parts, (0.6, 0.95, 1.0), 0.13, (0, 0, 1.2), seg=6, rings=4, j=0)
         cyl(parts, STONE, 0.45, 0.05, 0.35, (0, 0, 1.55), 4, (0, 0, math.pi / 4))
+    elif kind == "house":   # nhà tranh: tường đất, cột gỗ, mái rơm dày, cửa, hiên
+        box(parts, (0.62, 0.5, 0.36), (3.2, 2.2, 1.6), (0, 0, 0.8))
+        for sx in (-1, 1):
+            for sy in (-1, 1):
+                cyl(parts, WOOD, 0.08, 0.08, 1.9, (sx * 1.65, sy * 1.15, 0.95), 6)
+        box(parts, (0.2, 0.13, 0.08), (0.7, 0.05, 1.1), (0, -1.12, 0.55))
+        for sx in (-1, 1):
+            box(parts, (0.95, 0.75, 0.35), (0.45, 0.05, 0.4), (sx * 1.0, -1.12, 1.0))
+        for s in (-1, 1):
+            box(parts, STRAW, (3.9, 1.75, 0.3), (0, s * 0.78, 2.15), (s * -0.62, 0, 0), 0.1)
+        box(parts, (0.7, 0.6, 0.3), (4.0, 0.3, 0.25), (0, 0, 2.7))
+        box(parts, (0.5, 0.4, 0.3), (3.4, 0.9, 0.12), (0, -1.6, 0.06))
+    elif kind == "gate":   # cổng làng: hai trụ gạch, mái ngói cong, biển đỏ
+        for sx in (-1, 1):
+            box(parts, (0.7, 0.62, 0.5), (0.6, 0.6, 3.0), (sx * 1.6, 0, 1.5))
+            box(parts, TILE, (0.8, 0.8, 0.2), (sx * 1.6, 0, 3.1))
+            ball(parts, GOLD, 0.15, (sx * 1.6, 0, 3.35), seg=6, rings=4)
+        box(parts, (0.7, 0.62, 0.5), (2.7, 0.5, 0.7), (0, 0, 2.6))
+        box(parts, RED, (1.4, 0.06, 0.45), (0, -0.27, 2.6))
+        box(parts, GOLD, (1.1, 0.07, 0.08), (0, -0.29, 2.6))
+        roof(parts, TILE, 3.4, 1.2, 0.5, 2.95)
+    elif kind == "fence":   # hàng rào tre: cọc tre và 2 thanh ngang, dài 2
+        for i in range(7):
+            h = random.uniform(1.1, 1.4)
+            cyl(parts, (0.55, 0.62, 0.3), 0.05, 0.04, h, (-0.9 + i * 0.3, 0, h / 2), 5)
+        for z in (0.4, 0.9):
+            cyl(parts, (0.48, 0.52, 0.26), 0.03, 0.03, 2.0, (0, 0.05, z), 5, (0, math.pi / 2, 0))
+    elif kind == "paddy":   # thửa ruộng 6x6: bờ đất, nước, khóm lúa xếp hàng
+        box(parts, (0.18, 0.3, 0.3), (6.0, 6.0, 0.05), (0, 0, 0.03), j=0.02)
+        for s in (-1, 1):
+            box(parts, EARTH, (6.3, 0.35, 0.22), (0, s * 3.0, 0.1))
+            box(parts, EARTH, (0.35, 6.3, 0.22), (s * 3.0, 0, 0.1))
+        for ix in range(8):
+            for iy in range(8):
+                cyl(parts, (0.45, 0.65, 0.25) if (ix + iy) % 3 else (0.55, 0.7, 0.28), 0.12, 0.02, 0.5,
+                    (-2.45 + ix * 0.7 + random.uniform(-0.05, 0.05), -2.45 + iy * 0.7, 0.28), 4, j=0.1)
+    elif kind == "dinh":   # đình làng: nền đá, nhiều cột đỏ, mái lớn 2 tầng
+        box(parts, STONE, (6.0, 4.0, 0.5), (0, 0, 0.25))
+        for ix in range(4):
+            for sy in (-1, 1):
+                cyl(parts, RED, 0.14, 0.14, 2.2, (-2.4 + ix * 1.6, sy * 1.6, 1.6), 8)
+        box(parts, (0.4, 0.15, 0.1), (4.6, 2.6, 1.8), (0, 0.2, 1.4))
+        roof(parts, TILE, 6.8, 4.6, 1.0, 2.6)
+        roof(parts, TILE, 4.0, 2.6, 0.7, 3.5)
+        box(parts, GOLD, (0.5, 0.15, 0.3), (0, 0, 4.25))
+        for sx in (-1, 1):
+            cyl(parts, GOLD, 0.06, 0.0, 0.5, (sx * 2.2, 0, 4.3), 5, (0, sx * 0.6, 0))
+    elif kind == "hedge_bamboo":   # khóm tre dày làm ranh giới (dày và cao hơn bụi tre thường)
+        for i in range(16):
+            a = random.uniform(0, math.tau)
+            d = random.uniform(0.0, 1.1)
+            h = random.uniform(4.0, 6.0)
+            x, y = math.cos(a) * d, math.sin(a) * d
+            cyl(parts, (0.4, 0.52, 0.24), 0.08, 0.05, h, (x, y, h / 2), 5)
+            for k in range(3):
+                la = random.uniform(0, math.tau)
+                ico(parts, LEAF2 if k % 2 else LEAF, 0.6, (x + math.cos(la) * 0.4, y + math.sin(la) * 0.4, h - 0.3 - k * 0.6), (1.4, 0.8, 0.45))
+    elif kind == "grass":   # khóm cỏ: vài lá mảnh xòe ra
+        for i in range(7):
+            a = i / 7 * math.tau + random.uniform(-0.3, 0.3)
+            h = random.uniform(0.35, 0.6)
+            cyl(parts, (0.26, 0.42, 0.22) if i % 2 else (0.32, 0.5, 0.25), 0.04, 0.0, h, (math.cos(a) * 0.08, math.sin(a) * 0.08, h / 2), 3,
+                (math.sin(a) * 0.45, -math.cos(a) * 0.45, 0), 0.1)
+    elif kind == "flowers":   # khóm hoa dại: thân xanh, bông trắng/vàng/tím
+        cols = [(0.95, 0.95, 0.85), (1.0, 0.85, 0.35), (0.75, 0.55, 0.95), (1.0, 0.6, 0.7)]
+        for i in range(6):
+            a = random.uniform(0, math.tau)
+            d = random.uniform(0.0, 0.3)
+            h = random.uniform(0.25, 0.45)
+            x, y = math.cos(a) * d, math.sin(a) * d
+            cyl(parts, (0.3, 0.48, 0.24), 0.015, 0.015, h, (x, y, h / 2), 3)
+            ball(parts, cols[i % 4], 0.06, (x, y, h), (1, 1, 0.6), 6, 3, 0.05)
     bpy.ops.object.select_all(action="DESELECT")
     for p in parts:
         p.select_set(True)
@@ -168,7 +240,8 @@ def build(kind):
     o.data.materials.append(m)
     return o
 
-KINDS = ["pine", "bamboo", "banyan", "rock", "grave", "well", "shrine", "haystack", "lantern"]
+KINDS = ["pine", "bamboo", "banyan", "rock", "grave", "well", "shrine", "haystack", "lantern",
+         "house", "gate", "fence", "paddy", "dinh", "hedge_bamboo", "grass", "flowers"]
 os.makedirs(OUT, exist_ok=True)
 for k in KINDS:
     clear()
@@ -181,7 +254,7 @@ if PREVIEW:
     clear()
     for i, k in enumerate(KINDS):
         o = build(k)
-        o.location = ((i % 5) * 5.0 - 10.0, (i // 5) * 6.0, 0)
+        o.location = ((i % 5) * 7.0 - 14.0, (i // 5) * 8.0, 0)
     bpy.ops.object.camera_add(location=(0, -24, 13), rotation=(math.radians(62), 0, 0))
     bpy.context.scene.camera = bpy.context.object
     bpy.context.object.data.lens = 32

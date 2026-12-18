@@ -38,6 +38,10 @@ static func apply(tree: SceneTree, quality: int) -> void:
 	env.fog_density = 0.012
 	env.fog_sky_affect = 0.0
 	env.ssao_enabled = quality >= 2
+	env.ssr_enabled = quality >= 1   # mặt hồ phản chiếu cây cối, đèn lồng, nhân vật
+	env.ssr_max_steps = 48
+	env.ssr_fade_in = 0.2
+	env.ssr_fade_out = 2.0
 	env.ssao_intensity = 1.2
 
 	for light: Node in scene.find_children("*", "DirectionalLight3D", true, false):

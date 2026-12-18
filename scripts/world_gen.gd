@@ -1,7 +1,8 @@
 extends Node3D
 
 const CELL := 2.0          # kích thước một ô lưới
-const HALF := 60.0         # nửa cạnh bản đồ (bản đồ 120 x 120)
+const HALF := 90.0         # nửa cạnh bản đồ (bản đồ 180 x 180)
+const OUTSIDE := 55.0      # bề rộng dải cảnh làng quê bên ngoài ranh giới (chỉ để ngắm)
 const START_CLEAR := 12.0  # bán kính luôn trống quanh điểm xuất phát
 
 const EMPTY := 0
@@ -17,7 +18,7 @@ const DIRS := [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
 # Các thông số chỉnh được (menu debug cũng chỉnh được)
 var water_threshold := 0.32   # cao hơn = ít hồ hơn
 var rock_threshold := -0.45   # thấp hơn = ít bãi đá hơn
-var obstacle_count := 140
+var obstacle_count := 300
 var obstacle_spacing := 3.0
 
 var world_seed: int = 0
@@ -65,6 +66,9 @@ func generate(seed_value: int) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
 	_place_obstacles(rng)
+	_build_border(rng)
+	_build_outside(rng)
+	_build_grass(rng)
 
 # ---------- Truy vấn (main.gd dùng để sinh quái) ----------
 
@@ -124,7 +128,7 @@ func ground_material() -> StandardMaterial3D:
 
 func _build_ground() -> void:
 	var plane := PlaneMesh.new()
-	plane.size = Vector2(HALF * 2.0 + 60.0, HALF * 2.0 + 60.0)
+	plane.size = Vector2((HALF + OUTSIDE) * 2.0 + 20.0, (HALF + OUTSIDE) * 2.0 + 20.0)
 	var ground := MeshInstance3D.new()
 	ground.mesh = plane
 	ground_mat = StandardMaterial3D.new()
@@ -142,6 +146,9 @@ func _build_cells(type: int) -> void:
 			if grid[z * cells + x] != type:
 				x += 1
 				continue
+			if type == ROCK and _is_frame(x, z):   # viền bản đồ: vẫn chặn đường nhưng vẽ bằng rặng tre
+				x += 1
+				continue
 			var start := x
 			while x < cells and grid[z * cells + x] == type:
 				x += 1
@@ -149,7 +156,7 @@ func _build_cells(type: int) -> void:
 	if rects.is_empty():
 		return
 
-	var height := 0.1 if type == WATER else 1.6
+	var height := 0.1 if type == WATER else 0.5   # bãi đá: chỉ là nền thấp, vách đá do _build_cliffs dựng
 	var mat := _mat(Color(0.1, 0.2, 0.36) if type == WATER else Color(0.36, 0.34, 0.33))
 	if type == WATER and not mat.emission_enabled:   # mặt hồ bóng, ánh trăng lấp lánh nhẹ
 		mat.metallic = 0.3
@@ -160,6 +167,8 @@ func _build_cells(type: int) -> void:
 	if type == WATER:
 		mat.roughness = 0.15
 
+	if type == ROCK:
+		_build_cliffs(rects)
 	var mm := MultiMesh.new()
 	mm.transform_format = MultiMesh.TRANSFORM_3D
 	mm.mesh = BoxMesh.new()
@@ -170,7 +179,10 @@ func _build_cells(type: int) -> void:
 		mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3(r.size.x, height, r.size.y)), center))
 	var mmi := MultiMeshInstance3D.new()
 	mmi.multimesh = mm
-	mmi.material_override = mat
+	mmi.material_override = water_material() if type == WATER else mat
+	if type == WATER:
+		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_build_shore()
 	add_child(mmi)
 
 	var body := StaticBody3D.new()
@@ -339,3 +351,310 @@ func _mat(color: Color) -> StandardMaterial3D:
 		m.albedo_color = color
 		_materials[color] = m
 	return _materials[color]
+
+
+# ---------- Vách đá, ranh giới rặng tre, làng quê bên ngoài ----------
+
+func _is_frame(x: int, z: int) -> bool:
+	return x == 0 or z == 0 or x == cells - 1 or z == cells - 1
+
+func _prop_material() -> StandardMaterial3D:
+	if _prop_mat == null:
+		_prop_mat = StandardMaterial3D.new()
+		_prop_mat.vertex_color_use_as_albedo = true
+		_prop_mat.roughness = 0.9
+		_prop_mat.vertex_color_is_srgb = true
+	return _prop_mat
+
+# Vẽ nhiều bản của một mô hình bằng một MultiMesh (một lệnh vẽ)
+func _scatter(kind: String, xforms: Array, shadows: bool = false) -> void:
+	var mesh := prop_mesh(kind)
+	if mesh == null or xforms.is_empty():
+		return
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = mesh
+	mm.instance_count = xforms.size()
+	for i in xforms.size():
+		mm.set_instance_transform(i, xforms[i])
+	var mmi := MultiMeshInstance3D.new()
+	mmi.multimesh = mm
+	mmi.material_override = _prop_material()
+	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadows else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mmi)
+
+func _xf(pos: Vector3, yaw: float, sc: float) -> Transform3D:
+	return Transform3D(Basis(Vector3.UP, yaw).scaled(Vector3.ONE * sc), pos)
+
+# Bãi đá thành vách núi: mỗi ô đá vài tảng đá chồng lên nhau, xoay và to nhỏ khác nhau
+func _build_cliffs(rects: Array[Rect2]) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = world_seed + 7
+	var xs: Array = []
+	for r: Rect2 in rects:
+		var n := int(r.size.x / CELL)
+		for k in n:
+			var c := Vector3(r.position.x + (k + 0.5) * CELL, 0.0, r.position.y + r.size.y * 0.5)
+			xs.append(_xf(c + Vector3(rng.randf_range(-0.3, 0.3), 0.1, rng.randf_range(-0.3, 0.3)), rng.randf() * TAU, rng.randf_range(1.3, 1.8)))
+			if rng.randf() < 0.45:
+				xs.append(_xf(c + Vector3(rng.randf_range(-0.5, 0.5), 0.9, rng.randf_range(-0.5, 0.5)), rng.randf() * TAU, rng.randf_range(0.8, 1.2)))
+	_scatter("rock", xs, true)
+
+# Ranh giới: rặng tre dày hai lớp chạy quanh mép bản đồ, có va chạm để không ai đi ra
+func _build_border(rng: RandomNumberGenerator) -> void:
+	var xs: Array = []
+	var edge := HALF - CELL * 0.5
+	var steps := int(HALF * 2.0 / 2.4)
+	for side in 4:
+		for i in steps + 1:
+			var t := -HALF + i * 2.4
+			for layer in 2:
+				var d := edge + layer * 2.2 + rng.randf_range(-0.4, 0.4)
+				var along := t + rng.randf_range(-0.6, 0.6) + layer * 1.2
+				var pos := Vector3(along, 0, d) if side == 0 else Vector3(along, 0, -d) if side == 1 else Vector3(d, 0, along) if side == 2 else Vector3(-d, 0, along)
+				xs.append(_xf(pos, rng.randf() * TAU, rng.randf_range(0.9, 1.25)))
+	_scatter("hedge_bamboo", xs, true)
+	# Va chạm cho viền (4 tấm tường mỏng ngay mép trong)
+	var body := StaticBody3D.new()
+	body.collision_layer = LAYER_SOLID
+	body.collision_mask = 0
+	add_child(body)
+	for side in 4:
+		var box := BoxShape3D.new()
+		var cs := CollisionShape3D.new()
+		if side < 2:
+			box.size = Vector3(HALF * 2.0 + 8.0, 4.0, CELL)
+			cs.position = Vector3(0, 2.0, edge * (1.0 if side == 0 else -1.0))
+		else:
+			box.size = Vector3(CELL, 4.0, HALF * 2.0 + 8.0)
+			cs.position = Vector3(edge * (1.0 if side == 2 else -1.0), 2.0, 0)
+		cs.shape = box
+		body.add_child(cs)
+
+# Làng quê bên ngoài ranh giới: ruộng lúa, nhà tranh, cổng làng, đình, cây cối. Không có va chạm.
+func _build_outside(rng: RandomNumberGenerator) -> void:
+	var lists := {}
+	for k: String in ["paddy", "house", "pine", "banyan", "haystack", "bamboo", "lantern", "gate", "dinh", "fence", "well", "grave"]:
+		lists[k] = []
+	var inner := HALF + 4.0
+	var outer := HALF + OUTSIDE
+	# Ruộng lúa: thửa 6x6 xếp thành cánh đồng ở vài góc
+	for field in 10:
+		var ang := rng.randf() * TAU
+		var d := rng.randf_range(inner + 10.0, outer - 10.0)
+		var c := Vector2(cos(ang), sin(ang)) * d
+		c = c.clamp(Vector2.ONE * -outer, Vector2.ONE * outer)
+		if absf(c.x) < inner + 6.0 and absf(c.y) < inner + 6.0:
+			continue
+		for ix in 4:
+			for iz in 3:
+				var p := Vector3(c.x + ix * 6.4, 0.0, c.y + iz * 6.4)
+				if absf(p.x) < inner + 3.0 and absf(p.z) < inner + 3.0:
+					continue
+				lists["paddy"].append(_xf(p, 0.0, 1.0))
+	# Cổng làng ở giữa 4 cạnh, quay vào trong; nhà và cây rải quanh
+	for side in 4:
+		var yaw := side * PI / 2.0
+		var dir := Vector3(sin(yaw), 0, cos(yaw))
+		lists["gate"].append(_xf(dir * (inner + 2.0), yaw + PI, 1.3))
+		for f in 6:   # hàng rào tre hai bên cổng
+			var right := Vector3(dir.z, 0, -dir.x)
+			for s in [-1.0, 1.0]:
+				lists["fence"].append(_xf(dir * (inner + 2.0) + right * s * (3.5 + f * 2.0), yaw, 1.0))
+	lists["dinh"].append(_xf(Vector3(0, 0, -(inner + 18.0)), 0.0, 1.4))
+	var tries := 0
+	var placed: Array[Vector2] = []
+	while placed.size() < 260 and tries < 4000:
+		tries += 1
+		var p := Vector2(rng.randf_range(-outer, outer), rng.randf_range(-outer, outer))
+		if absf(p.x) < inner and absf(p.y) < inner:
+			continue
+		var ok := true
+		for q: Vector2 in placed:
+			if q.distance_squared_to(p) < 9.0:
+				ok = false
+				break
+		if not ok:
+			continue
+		placed.append(p)
+		var roll := rng.randf()
+		var kind := "pine"
+		if roll < 0.1:
+			kind = "house"
+		elif roll < 0.16:
+			kind = "banyan"
+		elif roll < 0.26:
+			kind = "haystack"
+		elif roll < 0.42:
+			kind = "bamboo"
+		elif roll < 0.47:
+			kind = "lantern"
+		elif roll < 0.5:
+			kind = "well"
+		elif roll < 0.55:
+			kind = "grave"
+		lists[kind].append(_xf(Vector3(p.x, 0, p.y), rng.randf() * TAU, rng.randf_range(0.85, 1.25)))
+	for k: String in lists:
+		_scatter(k, lists[k], k in ["house", "dinh", "gate", "banyan"])
+
+
+# ---------- Mặt nước: gợn sóng, phản chiếu (SSR + fresnel), lấp lánh ánh trăng, bọt ven bờ ----------
+
+const WATER_SHADER := """
+shader_type spatial;
+render_mode cull_back, specular_schlick_ggx;
+uniform vec3 deep : source_color = vec3(0.02, 0.07, 0.1);
+uniform vec3 shallow : source_color = vec3(0.06, 0.2, 0.24);
+uniform vec3 sky : source_color = vec3(0.16, 0.22, 0.38);
+uniform sampler2D wave_a : hint_normal, filter_linear_mipmap, repeat_enable;
+uniform sampler2D wave_b : hint_normal, filter_linear_mipmap, repeat_enable;
+uniform sampler2D sparkle : filter_linear_mipmap, repeat_enable;
+varying vec3 wpos;
+void vertex() {
+	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+}
+void fragment() {
+	vec2 uv = wpos.xz * 0.06;
+	vec3 na = texture(wave_a, uv + TIME * vec2(0.012, 0.007)).rgb;
+	vec3 nb = texture(wave_b, uv * 1.7 - TIME * vec2(0.009, 0.015)).rgb;
+	NORMAL_MAP = normalize(mix(na, nb, 0.5));
+	NORMAL_MAP_DEPTH = 1.0;
+	float fres = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0);
+	float var_n = texture(sparkle, wpos.xz * 0.02).r;
+	float ripple = smoothstep(0.55, 0.75, (na.r + nb.g) * 0.5);   // vệt gợn sóng sáng
+	ALBEDO = mix(mix(deep, shallow, var_n * 0.8), sky, fres * 0.6) + vec3(0.1, 0.16, 0.2) * ripple;
+	ROUGHNESS = 0.04;
+	METALLIC = 0.0;
+	SPECULAR = 0.9;
+	float sp = texture(sparkle, wpos.xz * 0.35 + TIME * vec2(0.05, -0.03)).r * texture(sparkle, wpos.xz * 0.27 - TIME * vec2(0.04, 0.06)).r;
+	EMISSION = vec3(0.75, 0.85, 1.0) * smoothstep(0.52, 0.6, sp) * 0.35 + sky * fres * 0.2;
+}
+"""
+
+const FOAM_SHADER := """
+shader_type spatial;
+render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabled;
+varying vec3 wpos;
+void vertex() { wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
+void fragment() {
+	float edge = 1.0 - UV.y;   // sáng sát bờ, mờ dần ra giữa hồ
+	float wave = 0.5 + 0.5 * sin(TIME * 1.6 + (wpos.x + wpos.z) * 1.3);
+	ALBEDO = vec3(0.55, 0.7, 0.8);
+	ALPHA = pow(edge, 3.0) * (0.08 + 0.14 * wave);
+}
+"""
+
+static var _water_mat: ShaderMaterial
+
+static func water_material() -> ShaderMaterial:
+	if _water_mat == null:
+		var sh := Shader.new()
+		sh.code = WATER_SHADER
+		_water_mat = ShaderMaterial.new()
+		_water_mat.shader = sh
+		for pair: Array in [["wave_a", 0.02, 1], ["wave_b", 0.035, 7]]:
+			var n := FastNoiseLite.new()
+			n.frequency = pair[1]
+			n.seed = pair[2]
+			var t := NoiseTexture2D.new()
+			t.width = 256
+			t.height = 256
+			t.seamless = true
+			t.as_normal_map = true
+			t.bump_strength = 6.0
+			t.noise = n
+			_water_mat.set_shader_parameter(pair[0], t)
+		var sn := FastNoiseLite.new()
+		sn.frequency = 0.08
+		var st := NoiseTexture2D.new()
+		st.width = 128
+		st.height = 128
+		st.seamless = true
+		st.noise = sn
+		_water_mat.set_shader_parameter("sparkle", st)
+	return _water_mat
+
+# Bọt sóng ven bờ + lá sen, hoa sen và lau sậy rải trên mặt hồ
+func _build_shore() -> void:
+	var foam: Array = []
+	var pads: Array = []
+	var reeds: Array = []
+	var rng := RandomNumberGenerator.new()
+	rng.seed = world_seed + 11
+	for z in cells:
+		for x in cells:
+			if grid[z * cells + x] != WATER:
+				continue
+			var c := cell_center(x, z)
+			for d: Vector2i in DIRS:
+				var nb := get_cell(Vector2i(x, z) + d)
+				if nb == WATER:
+					continue
+				# dải bọt: rộng 1 ô, mép ngoài nằm ở bờ, quay vào trong hồ
+				var dir := Vector3(d.x, 0, d.y)
+				var pos := Vector3(c.x, 0.13, c.y) + dir * (CELL * 0.5 - 0.45)
+				var basis := Basis(Vector3.UP, atan2(dir.x, dir.z))
+				foam.append(Transform3D(basis.scaled(Vector3(CELL, 1.0, 0.9)), pos))
+				if rng.randf() < 0.35:
+					reeds.append(_xf(Vector3(c.x, 0.0, c.y) + dir * (CELL * 0.5 + 0.1) + Vector3(rng.randf_range(-0.8, 0.8), 0, rng.randf_range(-0.8, 0.8)) * Vector3(absf(dir.z), 0, absf(dir.x)), rng.randf() * TAU, rng.randf_range(0.5, 0.8)))
+			if rng.randf() < 0.12:
+				pads.append(_xf(Vector3(c.x + rng.randf_range(-0.6, 0.6), 0.12, c.y + rng.randf_range(-0.6, 0.6)), rng.randf() * TAU, rng.randf_range(0.6, 1.0)))
+	if false and not foam.is_empty():   # bọt ven bờ trông thành ô vuông trên lưới, tạm tắt
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		var pm := PlaneMesh.new()
+		pm.size = Vector2(1, 1)   # UV.y = 0 ở phía +Z... đặt sao cho mép bờ sáng nhất
+		pm.orientation = PlaneMesh.FACE_Y
+		mm.mesh = pm
+		mm.instance_count = foam.size()
+		for i in foam.size():
+			mm.set_instance_transform(i, foam[i])
+		var mmi := MultiMeshInstance3D.new()
+		mmi.multimesh = mm
+		var fm := ShaderMaterial.new()
+		var fs := Shader.new()
+		fs.code = FOAM_SHADER
+		fm.shader = fs
+		mmi.material_override = fm
+		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(mmi)
+	var lily := Models.mesh("lotus")
+	if lily != null and not pads.is_empty():
+		var mm2 := MultiMesh.new()
+		mm2.transform_format = MultiMesh.TRANSFORM_3D
+		mm2.mesh = lily
+		mm2.instance_count = pads.size()
+		for i in pads.size():
+			mm2.set_instance_transform(i, pads[i])
+		var mi2 := MultiMeshInstance3D.new()
+		mi2.multimesh = mm2
+		mi2.material_override = Models.mat(Color(0.9, 0.9, 0.95), 0.0)
+		mi2.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(mi2)
+	_scatter("bamboo", reeds)
+
+
+# Cỏ và hoa dại rải khắp mặt đất (chỉ để nhìn, không va chạm), mọc thành từng đám theo noise
+func _build_grass(rng: RandomNumberGenerator) -> void:
+	var patch := FastNoiseLite.new()
+	patch.seed = world_seed + 3
+	patch.frequency = 0.06
+	var grass: Array = []
+	var flowers: Array = []
+	var lim := HALF + OUTSIDE * 0.6
+	var tries := 0
+	while grass.size() < 4200 and tries < 20000:
+		tries += 1
+		var p := Vector2(rng.randf_range(-lim, lim), rng.randf_range(-lim, lim))
+		if get_cell(world_to_cell(Vector3(p.x, 0, p.y))) == WATER:
+			continue
+		var d := patch.get_noise_2d(p.x, p.y)
+		if d < -0.1:
+			continue
+		var xf := _xf(Vector3(p.x, 0.0, p.y), rng.randf() * TAU, rng.randf_range(0.7, 1.3))
+		if d > 0.35 and rng.randf() < 0.3:
+			flowers.append(xf)
+		else:
+			grass.append(xf)
+	_scatter("grass", grass)
+	_scatter("flowers", flowers)
