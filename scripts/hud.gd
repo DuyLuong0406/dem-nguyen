@@ -1225,7 +1225,7 @@ func _tab_weapons(body: VBoxContainer) -> void:
 	var rows: Array = [["talisman", "Thiên Bùa Vạn Tiễn" if player.talisman_evolved else "Bùa phóng", -1, -1, player.talisman_evolved]]
 	for id: String in player.weapons:
 		var w: Node3D = player.weapons[id]
-		rows.append([id, w.weapon_name, w.level, w.max_level, bool(w.get("evolved"))])
+		rows.append([id, w.weapon_name, w.level, w.max_level, w.get("evolved") == true])
 	var top := 1.0
 	for r: Array in rows:
 		top = maxf(top, _tab_damage_of(r[0]))

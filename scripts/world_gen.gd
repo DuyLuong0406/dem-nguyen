@@ -156,34 +156,14 @@ func _build_cells(type: int) -> void:
 	if rects.is_empty():
 		return
 
-	var height := 0.1 if type == WATER else 0.5   # bãi đá: chỉ là nền thấp, vách đá do _build_cliffs dựng
-	var mat := _mat(Color(0.1, 0.2, 0.36) if type == WATER else Color(0.36, 0.34, 0.33))
-	if type == WATER and not mat.emission_enabled:   # mặt hồ bóng, ánh trăng lấp lánh nhẹ
-		mat.metallic = 0.3
-		mat.roughness = 0.08
-		mat.emission_enabled = true
-		mat.emission = Color(0.12, 0.2, 0.35)
-		mat.emission_energy_multiplier = 0.35
-	if type == WATER:
-		mat.roughness = 0.15
-
+	# Hình hiển thị không vẽ theo ô vuông nữa: một tấm phẳng phủ cả bản đồ, shader đọc "mặt nạ" ô
+	# (làm mờ + bẻ cong bằng noise) nên mép hồ và bãi đá lồi lõm tự nhiên. Va chạm vẫn theo ô.
 	if type == ROCK:
 		_build_cliffs(rects)
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.mesh = BoxMesh.new()
-	mm.instance_count = rects.size()
-	for i in rects.size():
-		var r := rects[i]
-		var center := Vector3(r.position.x + r.size.x / 2.0, height / 2.0, r.position.y + r.size.y / 2.0)
-		mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3(r.size.x, height, r.size.y)), center))
-	var mmi := MultiMeshInstance3D.new()
-	mmi.multimesh = mm
-	mmi.material_override = water_material() if type == WATER else mat
-	if type == WATER:
-		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_build_mask_plane(ROCK, 0.03)
+	else:
+		_build_mask_plane(WATER, 0.1)
 		_build_shore()
-	add_child(mmi)
 
 	var body := StaticBody3D.new()
 	body.collision_layer = LAYER_WATER if type == WATER else LAYER_SOLID
@@ -367,7 +347,7 @@ func _prop_material() -> StandardMaterial3D:
 	return _prop_mat
 
 # Vẽ nhiều bản của một mô hình bằng một MultiMesh (một lệnh vẽ)
-func _scatter(kind: String, xforms: Array, shadows: bool = false) -> void:
+func _scatter(kind: String, xforms: Array, shadows: bool = false, mat: Material = null) -> void:
 	var mesh := prop_mesh(kind)
 	if mesh == null or xforms.is_empty():
 		return
@@ -379,7 +359,7 @@ func _scatter(kind: String, xforms: Array, shadows: bool = false) -> void:
 		mm.set_instance_transform(i, xforms[i])
 	var mmi := MultiMeshInstance3D.new()
 	mmi.multimesh = mm
-	mmi.material_override = _prop_material()
+	mmi.material_override = mat if mat != null else _prop_material()
 	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadows else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mmi)
 
@@ -395,10 +375,23 @@ func _build_cliffs(rects: Array[Rect2]) -> void:
 		var n := int(r.size.x / CELL)
 		for k in n:
 			var c := Vector3(r.position.x + (k + 0.5) * CELL, 0.0, r.position.y + r.size.y * 0.5)
-			xs.append(_xf(c + Vector3(rng.randf_range(-0.3, 0.3), 0.1, rng.randf_range(-0.3, 0.3)), rng.randf() * TAU, rng.randf_range(1.3, 1.8)))
-			if rng.randf() < 0.45:
-				xs.append(_xf(c + Vector3(rng.randf_range(-0.5, 0.5), 0.9, rng.randf_range(-0.5, 0.5)), rng.randf() * TAU, rng.randf_range(0.8, 1.2)))
-	_scatter("rock", xs, true)
+			var cell := world_to_cell(c)
+			var inner := 0   # ô càng ở sâu trong bãi đá thì đá càng to, càng cao -> mép thoai thoải
+			for d: Vector2i in DIRS:
+				if get_cell(cell + d) == ROCK:
+					inner += 1
+			var big := 0.75 + inner * 0.22
+			for j in 2 + int(inner >= 3):
+				var off := Vector3(rng.randf_range(-0.9, 0.9), 0.0, rng.randf_range(-0.9, 0.9))
+				var b := Basis(Vector3.UP, rng.randf() * TAU) * Basis(Vector3.RIGHT, rng.randf_range(-0.25, 0.25))
+				var sc := big * rng.randf_range(0.8, 1.3)
+				xs.append(Transform3D(b.scaled(Vector3(sc, sc * rng.randf_range(0.7, 1.3), sc)), c + off + Vector3(0, -0.1, 0)))
+			if inner == 4 and rng.randf() < 0.6:   # đỉnh núi chồng thêm tảng
+				var sc2 := rng.randf_range(1.0, 1.5)
+				xs.append(_xf(c + Vector3(rng.randf_range(-0.4, 0.4), 1.0, rng.randf_range(-0.4, 0.4)), rng.randf() * TAU, sc2))
+	var cliff := _prop_material().duplicate() as StandardMaterial3D
+	cliff.albedo_color = Color(0.62, 0.6, 0.56)   # đá núi tối và ấm hơn đá rải lẻ, đỡ bị ánh trăng làm tím
+	_scatter("rock", xs, true, cliff)
 
 # Ranh giới: rặng tre dày hai lớp chạy quanh mép bản đồ, có va chạm để không ai đi ra
 func _build_border(rng: RandomNumberGenerator) -> void:
@@ -500,6 +493,47 @@ func _build_outside(rng: RandomNumberGenerator) -> void:
 
 # ---------- Mặt nước: gợn sóng, phản chiếu (SSR + fresnel), lấp lánh ánh trăng, bọt ven bờ ----------
 
+# Hàm dùng chung: đọc mặt nạ ô, làm mờ 5 điểm và bẻ cong mép bằng noise -> hình dạng tròn trịa, lồi lõm
+const MASK_FN := """
+uniform sampler2D mask : filter_linear, repeat_disable;
+uniform float map_half = 90.0;
+uniform float cell_n = 90.0;
+varying vec3 wpos;
+void vertex() {
+	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+}
+float shape(vec2 p) {
+	vec2 muv = (p + map_half) / (2.0 * map_half);
+	vec2 wob = vec2(texture(sparkle, p * 0.045).r, texture(sparkle, p * 0.045 + vec2(0.37, 0.71)).r) - 0.5;
+	muv += wob * 1.6 / cell_n;
+	float t = 1.0 / cell_n;
+	float m = 0.0;
+	for (int i = -1; i <= 1; i++) {
+		for (int j = -1; j <= 1; j++) {
+			float w = (i == 0 ? 2.0 : 1.0) * (j == 0 ? 2.0 : 1.0);   // trọng số 1-2-1: làm mờ mịn, mép không vỡ vụn
+			m += texture(mask, muv + vec2(float(i), float(j)) * t).r * w;
+		}
+	}
+	return m / 16.0;
+}
+"""
+
+const ROCKBED_SHADER := """
+shader_type spatial;
+render_mode cull_back;
+uniform sampler2D sparkle : filter_linear_mipmap, repeat_enable;
+""" + MASK_FN + """
+void fragment() {
+	float m = shape(wpos.xz);
+	if (m < 0.4) discard;
+	float n = texture(sparkle, wpos.xz * 0.18).r;
+	float n2 = texture(sparkle, wpos.xz * 0.9).r;
+	vec3 col = mix(vec3(0.03, 0.028, 0.024), vec3(0.075, 0.068, 0.055), n) * (0.85 + n2 * 0.3);
+	ALBEDO = mix(vec3(0.055, 0.085, 0.04), col, smoothstep(0.4, 0.58, m));   // màu tuyến tính (shader không tự đổi sRGB)   // rìa lẫn vào cỏ
+	ROUGHNESS = 1.0;
+}
+"""
+
 const WATER_SHADER := """
 shader_type spatial;
 render_mode cull_back, specular_schlick_ggx;
@@ -509,11 +543,11 @@ uniform vec3 sky : source_color = vec3(0.16, 0.22, 0.38);
 uniform sampler2D wave_a : hint_normal, filter_linear_mipmap, repeat_enable;
 uniform sampler2D wave_b : hint_normal, filter_linear_mipmap, repeat_enable;
 uniform sampler2D sparkle : filter_linear_mipmap, repeat_enable;
-varying vec3 wpos;
-void vertex() {
-	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
-}
+""" + MASK_FN + """
 void fragment() {
+	float m = shape(wpos.xz);
+	if (m < 0.5) discard;
+	float edge = smoothstep(0.5, 0.66, m);   // 0 sát bờ -> 1 giữa hồ
 	vec2 uv = wpos.xz * 0.06;
 	vec3 na = texture(wave_a, uv + TIME * vec2(0.012, 0.007)).rgb;
 	vec3 nb = texture(wave_b, uv * 1.7 - TIME * vec2(0.009, 0.015)).rgb;
@@ -523,11 +557,13 @@ void fragment() {
 	float var_n = texture(sparkle, wpos.xz * 0.02).r;
 	float ripple = smoothstep(0.55, 0.75, (na.r + nb.g) * 0.5);   // vệt gợn sóng sáng
 	ALBEDO = mix(mix(deep, shallow, var_n * 0.8), sky, fres * 0.6) + vec3(0.1, 0.16, 0.2) * ripple;
+	ALBEDO = mix(vec3(0.16, 0.2, 0.17), ALBEDO, edge);   // nước nông đục màu bùn ven bờ
 	ROUGHNESS = 0.04;
 	METALLIC = 0.0;
 	SPECULAR = 0.9;
 	float sp = texture(sparkle, wpos.xz * 0.35 + TIME * vec2(0.05, -0.03)).r * texture(sparkle, wpos.xz * 0.27 - TIME * vec2(0.04, 0.06)).r;
-	EMISSION = vec3(0.75, 0.85, 1.0) * smoothstep(0.52, 0.6, sp) * 0.35 + sky * fres * 0.2;
+	float foam = (1.0 - smoothstep(0.5, 0.545, m)) * (0.55 + 0.45 * sin(TIME * 1.8 + (wpos.x - wpos.z) * 0.9));
+	EMISSION = vec3(0.75, 0.85, 1.0) * smoothstep(0.52, 0.6, sp) * 0.35 + sky * fres * 0.2 + vec3(0.45, 0.55, 0.6) * foam * 0.5;
 }
 """
 
@@ -658,3 +694,37 @@ func _build_grass(rng: RandomNumberGenerator) -> void:
 			grass.append(xf)
 	_scatter("grass", grass)
 	_scatter("flowers", flowers)
+
+
+var _rock_mat: ShaderMaterial
+
+# Tấm phẳng phủ bản đồ, shader vẽ hồ / bãi đá theo mặt nạ ô
+func _build_mask_plane(type: int, y: float) -> void:
+	var img := Image.create(cells, cells, false, Image.FORMAT_R8)
+	for z in cells:
+		for x in cells:
+			var on := grid[z * cells + x] == type and not (type == ROCK and _is_frame(x, z))
+			img.set_pixel(x, z, Color(1, 1, 1) if on else Color(0, 0, 0))
+	var tex := ImageTexture.create_from_image(img)
+	var mat: ShaderMaterial
+	if type == WATER:
+		mat = water_material()
+	else:
+		if _rock_mat == null:
+			var sh := Shader.new()
+			sh.code = ROCKBED_SHADER
+			_rock_mat = ShaderMaterial.new()
+			_rock_mat.shader = sh
+			_rock_mat.set_shader_parameter("sparkle", water_material().get_shader_parameter("sparkle"))
+		mat = _rock_mat
+	mat.set_shader_parameter("mask", tex)
+	mat.set_shader_parameter("map_half", HALF)
+	mat.set_shader_parameter("cell_n", float(cells))
+	var pm := PlaneMesh.new()
+	pm.size = Vector2(HALF * 2.0, HALF * 2.0)
+	var mi := MeshInstance3D.new()
+	mi.mesh = pm
+	mi.material_override = mat
+	mi.position.y = y
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(mi)

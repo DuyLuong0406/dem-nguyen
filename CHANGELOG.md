@@ -3,6 +3,8 @@
 Ghi lại những gì mới trong từng giai đoạn phát triển, mới nhất ở trên cùng.
 
 ## [Chưa phát hành]
+- **Hồ và núi lồi lõm tự nhiên:** mép hồ và bãi đá không còn vuông theo ô, có bờ nước nông màu bùn và gợn bọt; núi đá to dần vào giữa, thấp dần ra mép.
+- **Sửa lỗi:** bấm Tab bị lỗi khi có vũ khí không có trạng thái tiến hóa.
 - **Đấu trường rộng hơn:** bản đồ 180 x 180 (trước 120 x 120). Viền đá xám thay bằng rặng tre hai lớp. Bên ngoài là làng quê: ruộng lúa, nhà tranh, cổng làng 4 phía, đình làng, cây đa, đống rơm, đèn lồng.
 - **Sông hồ thật:** mặt nước gợn sóng, phản chiếu cảnh vật (SSR), lấp lánh ánh trăng, có lá sen và lau sậy ven bờ.
 - **Mặt đất:** cỏ và hoa dại mọc thành đám; bãi đá thành vách đá chồng tảng.
