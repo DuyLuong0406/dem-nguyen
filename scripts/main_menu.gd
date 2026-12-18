@@ -6,6 +6,7 @@ extends CanvasLayer
 
 const SETTINGS := preload("res://scripts/settings.gd")
 const SHOP_UI := preload("res://scripts/shop_ui.gd")
+const VERSION := "0.9.0 (demo)"   # đổi khi ra bản mới, nhớ ghi vào CHANGELOG.md
 const GOLD := Color(1.0, 0.82, 0.4)
 const MUTED := Color(1, 1, 1, 0.6)
 
@@ -166,6 +167,13 @@ func _show_main() -> void:
 		if first == null:
 			first = b
 	(func() -> void: if is_instance_valid(first) and first.is_inside_tree(): first.grab_focus()).call_deferred()
+
+	# Số phiên bản góc trái dưới
+	var ver := _label_in(main_layer, "Đêm Nguyên  v" + VERSION, 15, Color(1, 1, 1, 0.45))
+	ver.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+	ver.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	ver.offset_left = 20
+	ver.offset_bottom = -14
 
 	# Con dấu triện đỏ góc phải dưới: nhân vật, vàng, độ khó
 	var seal := PanelContainer.new()

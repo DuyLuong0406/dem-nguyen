@@ -5,6 +5,7 @@ const SHOT_SCRIPT := preload("res://scripts/enemy_shot.gd")
 const EVENTS_SCRIPT := preload("res://scripts/events.gd")
 const RADAR_SCRIPT := preload("res://scripts/radar.gd")
 const PLAYER_SCRIPT := preload("res://scripts/player.gd")
+const TUTORIAL := preload("res://scripts/tutorial.gd")
 const CHEST_SCRIPT := preload("res://scripts/chest.gd")
 const BREAKABLE_SCRIPT := preload("res://scripts/breakable.gd")
 const SETTINGS := preload("res://scripts/settings.gd")
@@ -263,6 +264,13 @@ func _check(text: String, value: bool, on_toggle: Callable) -> void:
 func _build_player() -> void:
 	_heading("Nhân vật")
 	_check("Bất tử", player.god_mode, func(on): player.god_mode = on)
+	_action("Xem lại hướng dẫn chơi", func():
+		SaveData.set_setting("tutorial_done", false)
+		var old: Node = main.get_node_or_null("Tutorial")
+		if old:
+			old.free()
+		load("res://scripts/tutorial.gd").start_if_needed(main))
+	_stat_row("Hướng dẫn: mỗi gợi ý hiện (giây)", TUTORIAL.hint_time, 2, 20, 0.5, func(v): TUTORIAL.hint_time = v)
 	_action("Hồi đầy máu", _heal_full)
 
 	_add_row("Số cấp muốn cộng", _spin(level_amount, 1, 20, 1, func(v): level_amount = int(v)))
