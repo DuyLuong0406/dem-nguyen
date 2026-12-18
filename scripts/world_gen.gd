@@ -418,7 +418,10 @@ func _make_prop(body: Node3D, rng: RandomNumberGenerator) -> float:
 	var s: float = 1.0 + rng.randf_range(-float(chosen[3]), float(chosen[3]))
 	var mi := MeshInstance3D.new()
 	mi.mesh = mesh
-	mi.material_override = _prop_mat
+	if wind > 0.0 and String(chosen[0]) in WIND_KINDS:
+		mi.material_override = wind_material()
+	else:
+		mi.material_override = _prop_mat
 	mi.scale = Vector3.ONE * s
 	body.add_child(mi)
 	if chosen[0] == "lantern":   # ngọn lửa ma trong đèn đá
@@ -485,6 +488,35 @@ func _mat(color: Color) -> StandardMaterial3D:
 func _is_frame(x: int, z: int) -> bool:
 	return x == 0 or z == 0 or x == cells - 1 or z == cells - 1
 
+# Cây cỏ đung đưa theo gió: phần càng cao lắc càng mạnh, mỗi cây lệch nhịp theo vị trí, thỉnh thoảng có cơn gió mạnh lướt qua
+const WIND_KINDS := ["pine", "bamboo", "banyan", "grass", "flowers", "hedge_bamboo"]
+static var wind: float = 1.0   # độ mạnh gió (F1), 0 = tắt
+static var _wind_mat: ShaderMaterial
+static func wind_material() -> ShaderMaterial:
+	if _wind_mat == null:
+		var sh := Shader.new()
+		sh.code = """
+shader_type spatial;
+uniform float strength = 1.0;
+void vertex() {
+	vec3 wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	float h = max(VERTEX.y, 0.0);
+	float gust = 0.6 + 0.4 * sin(TIME * 0.7 + wp.x * 0.05);   // cơn gió lướt ngang bản đồ
+	float sway = sin(TIME * 1.8 + wp.x * 0.35 + wp.z * 0.25) * gust + sin(TIME * 4.3 + wp.z * 0.9) * 0.25;
+	VERTEX.x += sway * h * h * 0.025 * strength;
+	VERTEX.z += sway * h * h * 0.012 * strength;
+}
+void fragment() {
+	vec3 c = COLOR.rgb;   // mô hình lưu màu sRGB trong vertex color: đổi sang tuyến tính như StandardMaterial
+	ALBEDO = mix(pow((c + vec3(0.055)) * (1.0 / 1.055), vec3(2.4)), c * (1.0 / 12.92), lessThan(c, vec3(0.04045)));
+	ROUGHNESS = 0.9;
+}
+"""
+		_wind_mat = ShaderMaterial.new()
+		_wind_mat.shader = sh
+	_wind_mat.set_shader_parameter("strength", wind)
+	return _wind_mat
+
 func _prop_material() -> StandardMaterial3D:
 	if _prop_mat == null:
 		_prop_mat = StandardMaterial3D.new()
@@ -506,6 +538,8 @@ func _scatter(kind: String, xforms: Array, shadows: bool = false, mat: Material 
 		mm.set_instance_transform(i, xforms[i])
 	var mmi := MultiMeshInstance3D.new()
 	mmi.multimesh = mm
+	if mat == null and wind > 0.0 and kind in WIND_KINDS:
+		mat = wind_material()
 	mmi.material_override = mat if mat != null else _prop_material()
 	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if shadows else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mmi)

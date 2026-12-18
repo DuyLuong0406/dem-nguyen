@@ -62,3 +62,4 @@
 - Batch 3 done: scripts/maps.gd (Maps.LIST: water/rock/obstacles/props weights/lotus/ground/fog/ambient/enemy weights/first_boss), world_gen.apply_map(), Graphics reads world.map, main.set_map() regenerates, SaveData won_maps + stat maps_won, menu page _show_maps.
 - Batch 4 done: scripts/radar.gd (minimap from world fine field + edge arrows for groups chest/sky_lantern/boss), scripts/events.gd (rain/eclipse/procession; Enemy.global_speed_mult/global_xp_mult, main.spawn_rate_mult, minion 'Ma rước đèn' ai march + gold_drop), player.level_up_burst() on resume.
 - 2026-12-18: Triệu hồi có mô hình + icon; màn trùm xuất hiện (boss_intro.gd); đêm 5 canh (night_cycle.gd); Cây bùa theo nhân vật trong Cửa hàng; chế độ Vô tận + bảng điểm.
+- 2026-12-18: Tối ưu khựng khi sinh quái (instance uniform lệch thứ tự ở OUTLINE_SHADER), hoạt ảnh thủ tục người chơi/quái, gió lay cây cỏ, menu có lá rơi + sương.

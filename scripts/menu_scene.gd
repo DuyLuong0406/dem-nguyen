@@ -103,6 +103,8 @@ func _build(w: Node3D) -> void:
 	for p: Vector3 in [Vector3(-3.5, 0, -4), Vector3(-6, 0, -9), Vector3(4.8, 0, -3.5), Vector3(-1.5, 0, -16), Vector3(11, 0, -10)]:
 		_build_bamboo(w, p)
 
+	_leaves(w)
+
 	# Người canh đêm (mô hình theo nhân vật đang chọn)
 	hero = Node3D.new()
 	hero.position = Vector3(2.3, 0, 1.0)
@@ -224,6 +226,68 @@ func _build_bamboo(w: Node3D, at: Vector3) -> void:
 			_mesh(s, cone, leaf, Vector3(randf_range(-0.3, 0.3), h / 2.0 - k * 0.8, randf_range(-0.3, 0.3)),
 				Vector3(randf_range(-0.4, 0.4), randf() * TAU, randf_range(-0.4, 0.4)))
 
+# Lá tre rơi lả tả theo gió và sương mỏng là là mặt đất: cảnh menu không đứng yên
+func _leaves(w: Node3D) -> void:
+	var p := CPUParticles3D.new()
+	p.amount = 40
+	p.lifetime = 9.0
+	p.preprocess = 9.0
+	p.position = Vector3(1.5, 7.0, -4.0)
+	p.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	p.emission_box_extents = Vector3(10, 0.5, 8)
+	p.direction = Vector3(1, -0.3, 0.2)
+	p.spread = 25.0
+	p.gravity = Vector3(0.6, -0.55, 0)
+	p.initial_velocity_min = 0.3
+	p.initial_velocity_max = 0.9
+	p.angular_velocity_min = -160.0
+	p.angular_velocity_max = 160.0
+	p.angle_max = 360.0
+	p.scale_amount_min = 0.6
+	p.scale_amount_max = 1.2
+	var leaf := QuadMesh.new()
+	leaf.size = Vector2(0.09, 0.03)
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(0.55, 0.62, 0.3)
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
+	m.vertex_color_use_as_albedo = true
+	leaf.material = m
+	p.mesh = leaf
+	var ramp := Gradient.new()
+	ramp.set_color(0, Color(0.8, 0.75, 0.4))
+	ramp.set_color(1, Color(0.4, 0.55, 0.25))
+	p.color_ramp = ramp
+	w.add_child(p)
+	var mist := CPUParticles3D.new()   # sương là là: vài mảng mờ trôi chậm
+	mist.amount = 14
+	mist.lifetime = 14.0
+	mist.preprocess = 14.0
+	mist.position = Vector3(0, 0.25, -6)
+	mist.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	mist.emission_box_extents = Vector3(14, 0.1, 8)
+	mist.direction = Vector3(1, 0, 0)
+	mist.spread = 10.0
+	mist.gravity = Vector3.ZERO
+	mist.initial_velocity_min = 0.15
+	mist.initial_velocity_max = 0.35
+	var q := QuadMesh.new()
+	q.size = Vector2(5, 1.6)
+	var mm := StandardMaterial3D.new()
+	mm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	mm.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	mm.vertex_color_use_as_albedo = true
+	mm.albedo_texture = Fx.glow_texture()   # đốm mềm: mảng sương không có cạnh
+	q.material = mm
+	mist.mesh = q
+	var fade := Gradient.new()
+	fade.set_color(0, Color(0.55, 0.6, 0.8, 0.0))
+	fade.add_point(0.5, Color(0.55, 0.6, 0.8, 0.12))
+	fade.set_color(fade.get_point_count() - 1, Color(0.55, 0.6, 0.8, 0.0))
+	mist.color_ramp = fade
+	w.add_child(mist)
+
 func _process(delta: float) -> void:
 	if not is_visible_in_tree():
 		return
@@ -233,6 +297,7 @@ func _process(delta: float) -> void:
 		n.position = wd["base"] + Vector3(sin(t * 0.5 + wd["phase"]) * 0.6, sin(t * 1.6 + wd["phase"]) * 0.25, 0)
 	lantern_light.light_energy = (2.0 + 0.35 * sin(t * 9.0) + 0.2 * sin(t * 23.0)) * lantern_power
 	hero.scale.y = 1.0 + 0.012 * sin(t * 2.0)   # thở nhẹ
+	hero.rotation.z = sin(t * 0.9) * 0.015      # đứng lắc lư nhẹ, không như tượng
 	if cinematic:
 		return
 	cam.position.x = 0.2 + sin(t * 0.15) * 0.25  # camera trôi chậm

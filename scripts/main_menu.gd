@@ -202,6 +202,7 @@ func _show_main() -> void:
 		if first == null:
 			first = b
 	(func() -> void: if is_instance_valid(first) and first.is_inside_tree(): first.grab_focus()).call_deferred()
+	_reveal(col)
 
 	# Số phiên bản góc trái dưới
 	var ver := _label_in(main_layer, "Đêm Nguyên  v" + VERSION, 15, Color(1, 1, 1, 0.45))
@@ -242,6 +243,24 @@ func _show_main() -> void:
 	row.add_child(_ink_item("›", _change_difficulty.bind(1), 22))
 
 # Mục menu kiểu chữ viết: không hộp, rê chuột / chọn thì hiện đèn lồng và nét mực gạch dưới
+# Các dòng hiện dần lần lượt như mực thấm, tên game thở nhẹ ánh vàng (đỡ cảm giác bảng tĩnh)
+func _reveal(col: Control) -> void:
+	var i := 0
+	for c: Node in col.get_children():
+		var ci := c as CanvasItem
+		if ci == null:
+			continue
+		ci.modulate.a = 0.0
+		var tw := ci.create_tween()
+		tw.tween_interval(0.08 * i)
+		tw.tween_property(ci, "modulate:a", 1.0, 0.45).set_trans(Tween.TRANS_SINE)
+		i += 1
+	var title := col.get_child(0) as Label
+	if title != null:
+		var glow := title.create_tween().set_loops()
+		glow.tween_property(title, "self_modulate", Color(1.12, 1.05, 0.9), 2.4).set_trans(Tween.TRANS_SINE)
+		glow.tween_property(title, "self_modulate", Color(0.92, 0.9, 0.88), 2.4).set_trans(Tween.TRANS_SINE)
+
 func _ink_item(text: String, action: Callable, font_size: int) -> Button:
 	var b := Button.new()
 	b.text = text

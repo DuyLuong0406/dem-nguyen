@@ -472,6 +472,11 @@ var dash_vel := Vector3.ZERO
 var normal_mask: int = 1
 var last_move_dir := Vector3(0, 0, 1)
 var hit_flash: float = 0.0
+# Hoạt ảnh thủ tục cho mô hình: nhún khi chạy, nghiêng người, lắc hông, thở khi đứng, giật khi bắn / trúng đòn
+static var anim_on: bool = true
+var anim_t: float = 0.0
+var anim_walk: float = 0.0
+var anim_kick: float = 0.0   # bắn / vung vũ khí: phồng nhẹ
 var blink_time: float = 0.0
 var body_mat: StandardMaterial3D
 var _heal_buffer: float = 0.0
@@ -534,6 +539,8 @@ func _physics_process(delta: float) -> void:
 		_flash_mat.set_shader_parameter("amount", hit_flash / 0.25)
 		if velocity.length_squared() > 0.5:   # quay mặt theo hướng chạy
 			model.rotation.y = lerp_angle(model.rotation.y, atan2(last_move_dir.x, last_move_dir.z), minf(delta * 14.0, 1.0))
+		if anim_on:
+			_animate_model(delta)
 	mesh.visible = blink_time <= 0.0 or int(blink_time * 25.0) % 2 == 0
 	if _ring != null:
 		_ring.visible = ring_on
@@ -998,6 +1005,21 @@ func set_model(cid: String) -> void:
 	for mi: Node in model.find_children("*", "MeshInstance3D", true, false):
 		(mi as MeshInstance3D).material_overlay = _flash_mat
 
+func _animate_model(delta: float) -> void:
+	var run := clampf(Vector2(velocity.x, velocity.z).length() / maxf(speed, 0.1), 0.0, 1.4)
+	anim_walk = lerpf(anim_walk, run, minf(delta * 10.0, 1.0))
+	anim_t += delta * (2.2 + 10.0 * anim_walk)
+	anim_kick = maxf(anim_kick - delta * 6.0, 0.0)
+	var s := sin(anim_t)
+	var breathe := sin(Time.get_ticks_msec() * 0.0024) * 0.03 * (1.0 - minf(anim_walk, 1.0))
+	model.position.y = -1.0 + absf(s) * 0.14 * anim_walk
+	model.rotation.x = 0.16 * anim_walk - hit_flash * 1.2          # chạy thì chúi về trước, trúng đòn thì ngửa ra
+	model.rotation.z = s * 0.09 * anim_walk                         # lắc hông theo nhịp bước
+	var sq := Vector3(1.0 + anim_kick * 0.12, 1.0 + breathe - anim_kick * 0.08, 1.0 + anim_kick * 0.12)
+	if dash_timer > 0.0:   # lướt: kéo dài người
+		sq = Vector3(0.85, 0.85, 1.35)
+	model.scale = model.scale.lerp(Vector3.ONE * 1.25 * sq, minf(delta * 18.0, 1.0))
+
 func _add_weapon(id: String) -> void:
 	if weapons.has(id):
 		return
@@ -1213,6 +1235,7 @@ func _on_shoot_timer_timeout() -> void:
 	var n := projectile_count + amount_bonus + (2 if talisman_evolved else 0)
 	for i in n:
 		var offset := (i - (n - 1) / 2.0) * 0.2
+		anim_kick = 1.0
 		var projectile := projectile_scene.instantiate()
 		projectile.direction = base_dir.rotated(Vector3.UP, offset)
 		projectile.damage = damage * damage_mult * (1.5 if talisman_evolved else 1.0)

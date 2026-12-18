@@ -95,10 +95,17 @@ instance uniform vec4 tint : source_color = vec4(1.0);
 instance uniform vec4 glow_color : source_color = vec4(1.0);
 instance uniform float glow = 0.0;
 instance uniform float bob = 0.0;
+instance uniform float walk = 0.0;
 uniform float rim_strength = 0.3;
 void vertex() {
-	// quái bay thì lơ lửng nhấp nhô, mỗi con lệch nhịp theo vị trí
-	VERTEX.y += sin(TIME * 3.0 + NODE_POSITION_WORLD.x * 1.7 + NODE_POSITION_WORLD.z) * bob;
+	float ph = NODE_POSITION_WORLD.x * 1.7 + NODE_POSITION_WORLD.z;
+	// quái bay thì lơ lửng nhấp nhô và đung đưa, mỗi con lệch nhịp theo vị trí
+	VERTEX.y += sin(TIME * 3.0 + ph) * bob;
+	VERTEX.x += sin(TIME * 2.1 + ph) * VERTEX.y * bob * 0.5;
+	// quái đi bộ: nhún từng bước + lắc người theo nhịp chân
+	float st = sin(TIME * 9.0 + ph);
+	VERTEX.y += abs(st) * 0.08 * walk;
+	VERTEX.x += st * VERTEX.y * 0.07 * walk;
 }
 void fragment() {
 	ALBEDO = tint.rgb * COLOR.rgb;   // màu mô hình (vertex color) nhân màu loại quái
@@ -135,11 +142,21 @@ static func model_mesh(type_name: String) -> Mesh:
 const OUTLINE_SHADER := """
 shader_type spatial;
 render_mode unshaded, cull_front;
+// Khai báo đủ và đúng thứ tự instance uniform như ENEMY_SHADER: lệch chỉ số thì Godot báo cảnh báo mỗi lần quái sinh ra (rất giật)
+instance uniform vec4 tint : source_color = vec4(1.0);
+instance uniform vec4 glow_color : source_color = vec4(1.0);
+instance uniform float glow = 0.0;
 instance uniform float bob = 0.0;
+instance uniform float walk = 0.0;
 uniform float width = 0.045;
 void vertex() {
 	VERTEX += NORMAL * width;
-	VERTEX.y += sin(TIME * 3.0 + NODE_POSITION_WORLD.x * 1.7 + NODE_POSITION_WORLD.z) * bob;
+	float ph = NODE_POSITION_WORLD.x * 1.7 + NODE_POSITION_WORLD.z;
+	VERTEX.y += sin(TIME * 3.0 + ph) * bob;
+	VERTEX.x += sin(TIME * 2.1 + ph) * VERTEX.y * bob * 0.5;
+	float st = sin(TIME * 9.0 + ph);
+	VERTEX.y += abs(st) * 0.08 * walk;
+	VERTEX.x += st * VERTEX.y * 0.07 * walk;
 }
 void fragment() {
 	ALBEDO = vec3(0.02, 0.01, 0.03);
@@ -288,6 +305,8 @@ func _ready() -> void:
 	mesh.set_instance_shader_parameter("tint", tint)
 	if floats and model != null:
 		mesh.set_instance_shader_parameter("bob", 0.08)
+	elif model != null and anim_on:
+		mesh.set_instance_shader_parameter("walk", 1.0 / maxf(size_mult, 1.0))
 	if is_elite:
 		base_glow = elite_glow
 		_add_elite_ring()
@@ -331,6 +350,9 @@ func _physics_process(delta: float) -> void:
 	if move_dir.length_squared() > 0.01:   # quay mặt về hướng đi
 		mesh.rotation.y = lerp_angle(mesh.rotation.y, atan2(move_dir.x, move_dir.z), minf(delta * 8.0, 1.0))
 	velocity = move_dir * speed * global_speed_mult * (slow_mult if slow_time > 0.0 else 1.0) + knock + sep * speed * sep_strength
+	if anim_on:   # sát người chơi thì chồm tới như vồ
+		var lunge := 0.4 if dir.length_squared() < contact_range * contact_range * 2.5 else 0.0
+		mesh.rotation.x = lerpf(mesh.rotation.x, lunge, minf(delta * 10.0, 1.0))
 	knock = knock.move_toward(Vector3.ZERO, 45.0 * delta)
 	# Quái ở xa ngoài màn hình: chỉ dời vị trí, bỏ va chạm địa hình (rất tốn khi đông)
 	if far_lod and dir.length_squared() > far_dist * far_dist:
@@ -558,7 +580,32 @@ func die() -> void:
 
 	if is_boss or (is_elite and randf() < chest_drop_chance):
 		_drop_chest()
+	_corpse()
 	queue_free()
+
+# Hoạt ảnh chết: bản sao mô hình ngã ra sau, xẹp xuống, chìm và mờ dần (giới hạn số lượng cho nhẹ)
+static var anim_on: bool = true
+static var _corpses: int = 0
+const MAX_CORPSES := 24
+func _corpse() -> void:
+	if not anim_on or _corpses >= MAX_CORPSES or mesh.mesh == null or not mesh.visible:
+		return
+	var c := MeshInstance3D.new()
+	c.mesh = mesh.mesh
+	c.material_override = Models.mat(tint)
+	c.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	get_parent().add_child(c)
+	c.global_transform = mesh.global_transform
+	_corpses += 1
+	var fall := c.rotation + Vector3(-1.3, 0.0, randf_range(-0.5, 0.5))
+	var tw := c.create_tween().set_parallel(true)
+	tw.tween_property(c, "rotation", fall, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+	tw.tween_property(c, "scale", c.scale * Vector3(1.2, 0.3, 1.2), 0.45).set_delay(0.1)
+	tw.tween_property(c, "position:y", c.position.y - 0.4 * size_mult, 0.45).set_delay(0.15)
+	tw.tween_property(c, "transparency", 1.0, 0.3).set_delay(0.2)
+	tw.chain().tween_callback(func() -> void:
+		_corpses -= 1
+		c.queue_free())
 
 func _drop_chest() -> void:
 	var chest: Node3D = CHEST.new()

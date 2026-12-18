@@ -18,6 +18,7 @@ const WATCHES := ["Canh một: chạng vạng", "Canh hai", "Canh ba: nửa đê
 
 var main: Node
 var last_watch := 0
+var lights: Array = []
 
 func _process(_delta: float) -> void:
 	if main == null or main.player == null or not enabled:
@@ -34,7 +35,12 @@ func _process(_delta: float) -> void:
 	var col: Color = (a[1] as Color).lerp(b[1], k)
 	var energy := lerpf(a[2], b[2], k)
 	var bright := lerpf(a[3], b[3], k)
-	for light: Node in main.find_children("*", "DirectionalLight3D", true, false):
+	if lights.is_empty():   # tìm 1 lần rồi nhớ: find_children trên cả cảnh mỗi khung rất tốn
+		lights = main.find_children("*", "DirectionalLight3D", true, false)
+	for light: Node in lights:
+		if not is_instance_valid(light):
+			lights.clear()
+			return
 		var dl := light as DirectionalLight3D
 		dl.light_color = col
 		dl.light_energy = 0.85 * energy

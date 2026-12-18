@@ -3,6 +3,9 @@
 Ghi lại những gì mới trong từng giai đoạn phát triển, mới nhất ở trên cùng.
 
 ## [Chưa phát hành]
+- **Mượt hơn:** sửa lỗi viền quái khai báo lệch thông số làm Godot báo cảnh báo mỗi lần quái sinh ra, gây khựng ~0.13 giây liên tục. Khung chậm nhất cuối trận (300 quái) từ 150ms xuống ~30ms. Ánh trăng không còn quét cả cảnh mỗi khung.
+- **Hoạt ảnh:** nhân vật nhún theo bước chạy, chúi người khi chạy, lắc hông, thở khi đứng, phồng nhẹ khi bắn, ngửa ra khi trúng đòn, kéo dài người khi lướt. Quái đi bộ nhún và lắc theo nhịp, quái bay đung đưa, sát người chơi thì chồm tới, chết thì ngã ngửa, xẹp và chìm dần. Bật tắt trong F1.
+- **Cảnh sống động:** cây thông, tre, đa, cỏ, hoa đung đưa theo gió với từng cơn gió lướt qua (chỉnh trong F1). Menu có lá tre rơi, sương là là mặt đất, chữ menu hiện dần, tên game ánh vàng nhè nhẹ, người canh đêm đứng lắc lư.
 - Màn chọn bản đồ: nút "Chơi" tách riêng thành nút to bên dưới danh sách, mỗi bản đồ chỉ còn nút "Chọn".
 - Nhân vật có vũ khí riêng giờ chỉ bắt đầu với vũ khí đó, không kèm Bùa phóng nữa (Người canh đêm vẫn dùng Bùa phóng).
 - Đồ họa bớt máy móc: trang menu thành giấy dó nhuộm mực có mép xé và nét cọ; bản đồ có tranh nhỏ vẽ theo màu đất, ao, trăng; nhân vật chưa mở vẫn hiện tên mờ; ô vũ khí trống trên HUD mờ dần.
