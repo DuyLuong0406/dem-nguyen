@@ -6,6 +6,7 @@ static var elite_hp_mult: float = 5.0
 # Tỉ lệ tinh anh rớt rương khi chết (menu F1 chỉnh được)
 static var chest_drop_chance: float = 0.3
 const CHEST := preload("res://scripts/chest.gd")
+const SHOT := preload("res://scripts/enemy_shot.gd")
 const PICKUP := preload("res://scripts/pickup.gd")
 # Tỉ lệ rớt vàng và số vàng mỗi lần rớt (menu F1 chỉnh tỉ lệ)
 static var gold_chance_normal: float = 0.02
@@ -103,7 +104,9 @@ void fragment() {
 """
 
 # Mô hình quái dựng bằng Blender (assets/blender/build_enemies.py), nạp một lần rồi dùng chung
-const MODEL_OF := {"Ma thường": "ghost", "Ma trơi": "wisp", "Trâu ma": "buffalo", "Ma Chúa": "boss"}
+const MODEL_OF := {"Ma thường": "ghost", "Ma trơi": "wisp", "Trâu ma": "buffalo", "Ma Chúa": "boss",
+	"Ma da": "drowned", "Ma lửa": "fireghost", "Cương thi": "jiangshi", "Quỷ bộc": "bomber", "Ma gương": "mirror",
+	"Ma gương con": "mirror", "Thủy quái": "waterboss", "Hồ ly chín đuôi": "fox", "Hồ ly ảo ảnh": "fox"}
 static var _models := {}
 
 static func model_mesh(type_name: String) -> Mesh:
@@ -160,6 +163,22 @@ func _glow(energy: float, color: Color = Color.WHITE) -> void:
 	mesh.set_instance_shader_parameter("glow", energy)
 	mesh.set_instance_shader_parameter("glow_color", color)
 var floats: bool = true
+# ---- Kiểu hành vi riêng (type["ai"]): ranged, hopper, bomber, splitter, diver, boss_water, boss_fox ----
+var ai: String = ""
+var ai_state: int = 0
+var ai_timer: float = 0.0
+var ai_count: int = 0      # boss: đếm số chiêu đã dùng để luân phiên
+var dive_depth: float = 0.0
+var lifetime: float = -1.0 # > 0: tự tan biến sau bấy nhiêu giây (ảo ảnh của Hồ ly)
+var split_left: int = 0    # Ma gương: còn tách được mấy lần
+var fuse_ring: MeshInstance3D
+# Tunable chung (F1)
+static var shot_cd: float = 2.6          # Ma lửa: giây giữa hai lần bắn
+static var shot_dmg: float = 1.3         # đạn quái = sát thương chạm × hệ số này
+static var bomb_radius: float = 2.8
+static var bomb_dmg: float = 2.5         # nổ = sát thương chạm × hệ số này
+static var split_count: int = 2
+static var boss_attack_cd: float = 4.0   # Thủy quái / Hồ ly: giây giữa hai chiêu
 var steer_dir := Vector3.ZERO
 var steer_time: float = 0.0
 
@@ -194,6 +213,10 @@ func setup(type: Dictionary, hp_mult: float, dmg_mult: float, xp_mult: float, el
 	floats = type.get("floats", true)
 	is_boss = type.get("boss", false)
 	boss_name = type["name"]
+	ai = type.get("ai", "")
+	lifetime = type.get("lifetime", -1.0)
+	split_left = type.get("splits", 0)
+	ai_timer = randf_range(0.5, 1.5)
 
 	if elite:
 		max_health *= elite_hp_mult
@@ -244,7 +267,15 @@ func _physics_process(delta: float) -> void:
 		return
 	var dir := player.global_position - global_position
 	dir.y = 0.0
-	if is_boss and _boss_process(delta, dir):
+	if lifetime > 0.0:
+		lifetime -= delta
+		if lifetime <= 0.0:
+			Fx.burst(get_tree().current_scene, global_position + Vector3(0, 0.6, 0), tint, 10, 0.2, 4.0, 0.4)
+			queue_free()
+			return
+	if ai != "" and _ai_process(delta, dir):
+		return
+	if is_boss and ai == "" and _boss_process(delta, dir):
 		return
 	var move_dir := dir.normalized()
 	if steer_time > 0.0:
@@ -381,7 +412,7 @@ func _animate_body(delta: float) -> void:
 	var a := 1.0 + 2.70158 * t * t * t + 1.70158 * t * t
 	var k := sin(squash * PI) * 0.28
 	mesh.scale = Vector3(1.0 + k, 1.0 - k, 1.0 + k) * size_mult * maxf(a, 0.01)
-	mesh.position.y = mesh_lift - (1.0 - appear) * 0.6
+	mesh.position.y = mesh_lift - (1.0 - appear) * 0.6 - dive_depth
 
 # Làn khói nhỏ khi quái vừa hiện ra (gọi trễ 1 khung để vị trí đã được đặt)
 func _spawn_puff() -> void:
@@ -391,6 +422,10 @@ func _spawn_puff() -> void:
 func die() -> void:
 	if is_queued_for_deletion():
 		return
+	if ai == "bomber":
+		_explode_later(global_position, 0.45)
+	if split_left > 0:
+		_split()
 	Sound.play(get_tree(), "boss_die" if is_boss else "kill")
 	if is_boss:
 		Sound.music(get_tree(), "battle")
@@ -441,3 +476,328 @@ func _drop_chest() -> void:
 	var chest: Node3D = CHEST.new()
 	get_parent().add_child(chest)
 	chest.global_position = Vector3(global_position.x + 0.8, 0.0, global_position.z)
+
+# ================= Hành vi riêng từng loại quái =================
+
+# Di chuyển bình thường theo hướng v (đã gồm tốc độ), có tách đàn + đẩy lùi + làm chậm
+func _move(v: Vector3, delta: float, face: Vector3 = Vector3.ZERO) -> void:
+	if slow_time > 0.0:
+		slow_time -= delta
+		v *= slow_mult
+	_update_separation()
+	var f := face if face != Vector3.ZERO else v
+	if f.length_squared() > 0.01:
+		mesh.rotation.y = lerp_angle(mesh.rotation.y, atan2(f.x, f.z), minf(delta * 8.0, 1.0))
+	velocity = v + knock + sep * speed * sep_strength
+	knock = knock.move_toward(Vector3.ZERO, 45.0 * delta)
+	move_and_slide()
+
+func _touch(dir: Vector3, mult: float = 1.0) -> void:
+	if dir.length() < contact_range:
+		player.take_damage(contact_damage * mult, self)
+
+func _set_glow(e: float, c: Color) -> void:
+	if flash_time <= 0.0:
+		_glow(e, c)
+
+func _scene() -> Node:
+	return get_tree().current_scene
+
+# Trả về true khi hành vi riêng đã tự lo di chuyển trong khung này
+func _ai_process(delta: float, dir: Vector3) -> bool:
+	ai_timer -= delta
+	var dist := dir.length()
+	var to := dir / maxf(dist, 0.001)
+	match ai:
+		"ranged": _ai_ranged(delta, dist, to)
+		"hopper": _ai_hopper(delta, dist, to)
+		"bomber": _ai_bomber(delta, dist, to, dir)
+		"diver": _ai_diver(delta, dist, to, dir)
+		"boss_water": _ai_boss_water(delta, dist, to, dir)
+		"boss_fox": _ai_boss_fox(delta, dist, to, dir)
+		_: return false
+	return true
+
+# Ma lửa: giữ khoảng cách 6-10m, đi vòng, gồng sáng rồi bắn cầu lửa
+func _ai_ranged(delta: float, dist: float, to: Vector3) -> void:
+	var side := Vector3(-to.z, 0, to.x) * (1.0 if get_instance_id() % 2 == 0 else -1.0)
+	var v := side * speed * 0.5
+	if dist > 10.0:
+		v = to * speed
+	elif dist < 6.0:
+		v = -to * speed * 0.8
+	if ai_state == 1:   # đang gồng
+		v = Vector3.ZERO
+		_set_glow(0.5 + 1.0 * (1.0 - ai_timer / 0.45), Color(1.0, 0.5, 0.1))
+		if ai_timer <= 0.0:
+			ai_state = 0
+			ai_timer = shot_cd * randf_range(0.85, 1.15)
+			_glow(0.0)
+			SHOT.fire(_scene(), global_position, to * 7.5, contact_damage * shot_dmg, Color(1.0, 0.45, 0.1))
+			Sound.play(get_tree(), "enemy_shot")
+	elif ai_timer <= 0.0 and dist < 14.0:
+		ai_state = 1
+		ai_timer = 0.45
+	_move(v, delta, to)
+	_touch(to * dist)
+
+# Cương thi: đứng im rồi nhảy cóc một cú thật nhanh về phía người chơi
+func _ai_hopper(delta: float, dist: float, to: Vector3) -> void:
+	if ai_state == 0:
+		_move(Vector3.ZERO, delta, to)
+		if ai_timer <= 0.0:
+			ai_state = 1
+			ai_timer = 0.38
+			ai_dir = to
+	else:
+		var t := 1.0 - ai_timer / 0.38
+		if squash <= 0.0 and appear >= 1.0:
+			mesh.position.y = mesh_lift + sin(clampf(t, 0.0, 1.0) * PI) * 0.9
+		_move(ai_dir * speed * 4.2, delta, ai_dir)
+		if ai_timer <= 0.0:
+			ai_state = 0
+			ai_timer = randf_range(0.7, 1.0)
+			mesh.position.y = mesh_lift
+			squash = 0.6
+			if dist < 12.0:
+				Fx.burst(_scene(), global_position, Color(0.5, 0.45, 0.4), 4, 0.15, 2.0, 0.3)
+	_touch(to * dist)
+var ai_dir := Vector3.ZERO
+
+# Quỷ bộc: chạy tới, sát người chơi thì châm ngòi (vòng đỏ báo trước) rồi nổ. Bị giết cũng nổ.
+func _ai_bomber(delta: float, dist: float, to: Vector3, dir: Vector3) -> void:
+	if ai_state == 0:
+		_move(to * speed, delta)
+		if dist < 2.0:
+			ai_state = 1
+			ai_timer = 0.8
+			fuse_ring = _warn_disc(bomb_radius * size_mult)
+			Sound.play(get_tree(), "fuse")
+	else:
+		_move(Vector3.ZERO, delta, to)
+		var blink := 0.5 + 0.5 * sin(ai_timer * 40.0)
+		_set_glow(0.6 + blink * 1.4, Color(1.0, 0.25, 0.1))
+		if ai_timer <= 0.0:
+			split_left = 0
+			die()
+			return
+	_touch(dir, 0.5)
+
+# Vòng đỏ trên đất báo trước vùng nổ / vùng đòn
+func _warn_disc(r: float) -> MeshInstance3D:
+	var a := Fx.area(Color(1.0, 0.2, 0.1), 1.4, 0.6)
+	add_child(a)
+	a.top_level = true
+	a.global_position = Vector3(global_position.x, 0.07, global_position.z)
+	a.scale = Vector3(r, 1.0, r)
+	return a
+
+func _explode_later(pos: Vector3, delay: float) -> void:
+	var scene := _scene()
+	var r := bomb_radius * size_mult
+	var dmg := contact_damage * bomb_dmg
+	var disc := Fx.area(Color(1.0, 0.25, 0.1), 1.6, 0.8)
+	scene.add_child(disc)
+	disc.global_position = Vector3(pos.x, 0.07, pos.z)
+	disc.scale = Vector3(r, 1.0, r)
+	var tree := get_tree()
+	tree.create_timer(delay, false).timeout.connect(func():
+		if is_instance_valid(disc):
+			disc.queue_free()
+		Fx.burst(scene, pos + Vector3(0, 0.6, 0), Color(1.0, 0.55, 0.15), 26, 0.35, 9.0, 0.5)
+		Fx.ring(scene, Vector3(pos.x, 0.06, pos.z), r, Color(1.0, 0.4, 0.1), 0.35)
+		Fx.shake(tree, 0.2)
+		Sound.play(tree, "explode")
+		var p := tree.get_first_node_in_group("player")
+		if p != null:
+			var off: Vector3 = p.global_position - pos
+			off.y = 0.0
+			if off.length() < r:
+				p.take_damage(dmg, null)
+	)
+
+# Ma gương: chết thì vỡ thành vài con nhỏ hơn
+func _split() -> void:
+	var main := _scene()
+	if not main.has_method("spawn_minion"):
+		return
+	for i in split_count:
+		var a := randf() * TAU
+		var pos := global_position + Vector3(cos(a), 0, sin(a)) * 0.8
+		main.spawn_minion("Ma gương con", pos, max_health * 0.3, is_elite)
+	Fx.burst(main, global_position + Vector3(0, 0.6, 0), Color(0.75, 0.9, 1.0), 14, 0.15, 6.0, 0.35)
+	Sound.play(get_tree(), "glass")
+
+# Ma da: lặn (chìm xuống đất / nước, không gây sát thương, lướt nhanh) -> trồi lên sát người chơi -> vồ -> lảng vảng -> lặn lại
+func _ai_diver(delta: float, dist: float, to: Vector3, dir: Vector3) -> void:
+	match ai_state:
+		0:   # lặn
+			dive_depth = move_toward(dive_depth, 1.1, delta * 3.0)
+			_move(to * speed * 1.6, delta)
+			if Engine.get_physics_frames() % 12 == get_instance_id() % 12 and dist < 22.0:
+				Fx.ring(_scene(), Vector3(global_position.x, 0.12, global_position.z), 0.7, Color(0.5, 0.8, 0.8), 0.5)
+			if dist < 3.6 and ai_timer <= 0.0:
+				ai_state = 1
+				ai_timer = 0.35
+				Sound.play(get_tree(), "splash")
+				Fx.burst(_scene(), global_position, Color(0.55, 0.85, 0.9), 10, 0.15, 5.0, 0.4)
+		1:   # trồi lên
+			dive_depth = move_toward(dive_depth, 0.0, delta * 3.5)
+			_move(Vector3.ZERO, delta, to)
+			if ai_timer <= 0.0:
+				ai_state = 2
+				ai_timer = 0.32
+				ai_dir = to
+		2:   # vồ
+			_move(ai_dir * 11.0, delta, ai_dir)
+			_touch(dir, 1.4)
+			if ai_timer <= 0.0:
+				ai_state = 3
+				ai_timer = 2.2
+		3:   # lảng vảng trên bờ
+			_move(to * speed * 0.8, delta)
+			_touch(dir)
+			if ai_timer <= 0.0:
+				ai_state = 0
+				ai_timer = 1.0
+	if squash <= 0.0 and appear >= 1.0:
+		mesh.position.y = mesh_lift - dive_depth
+
+# ---------- Trùm mới ----------
+
+func _boss_contact(dir: Vector3) -> void:
+	_touch(dir)
+
+# Thủy quái: bò chậm, luân phiên: phun nước theo vạch báo trước / gọi bầy Ma da / vòng sóng tỏa ra
+func _ai_boss_water(delta: float, _dist: float, to: Vector3, dir: Vector3) -> void:
+	match ai_state:
+		0:
+			_move(to * speed, delta)
+			if ai_timer <= 0.0:
+				ai_count += 1
+				match ai_count % 3:
+					1:
+						ai_state = 1
+						ai_timer = 1.0
+						ai_dir = to
+						charge_dir = to
+						_show_warn_line_len(18.0, 2.2)
+						Sound.play(get_tree(), "boss_roar")
+					2:
+						ai_state = 3
+						ai_timer = 0.8
+						Sound.play(get_tree(), "boss_roar")
+					0:
+						ai_state = 4
+						ai_timer = 0.9
+						fuse_ring = _warn_disc(7.0)
+		1:   # gồng phun
+			_move(Vector3.ZERO, delta, ai_dir)
+			_set_glow(0.6 + 0.6 * sin(ai_timer * 30.0), Color(0.3, 0.7, 1.0))
+			if ai_timer <= 0.0:
+				if is_instance_valid(warn_line):
+					warn_line.queue_free()
+				ai_state = 2
+				ai_timer = 0.7
+		2:   # phun: chuỗi đạn nước dọc vạch
+			_move(Vector3.ZERO, delta, ai_dir)
+			if Engine.get_physics_frames() % 3 == 0:
+				var spread := ai_dir.rotated(Vector3.UP, randf_range(-0.08, 0.08))
+				SHOT.fire(_scene(), global_position + ai_dir * 1.5, spread * 15.0, contact_damage * 0.6, Color(0.4, 0.75, 1.0), 1.1, 1.4)
+			if ai_timer <= 0.0:
+				_end_boss_attack()
+		3:   # gọi Ma da từ dưới đất quanh người chơi
+			_move(Vector3.ZERO, delta, to)
+			_set_glow(0.8, Color(0.3, 0.7, 1.0))
+			if ai_timer <= 0.0:
+				var main := _scene()
+				if main.has_method("spawn_minion"):
+					for i in 4:
+						var a := i / 4.0 * TAU + randf() * 0.5
+						main.spawn_minion("Ma da", player.global_position + Vector3(cos(a), 0, sin(a)) * 7.0)
+				_end_boss_attack()
+		4:   # vòng sóng: đứng gồng, rồi bắn 16 giọt nước tỏa tròn
+			_move(Vector3.ZERO, delta, to)
+			_set_glow(0.6 + 0.6 * sin(ai_timer * 25.0), Color(0.3, 0.7, 1.0))
+			if ai_timer <= 0.0:
+				if is_instance_valid(fuse_ring):
+					fuse_ring.queue_free()
+				for i in 16:
+					var d := Vector3.FORWARD.rotated(Vector3.UP, i / 16.0 * TAU)
+					SHOT.fire(_scene(), global_position, d * 8.0, contact_damage * 0.7, Color(0.4, 0.75, 1.0), 1.0, 2.5)
+				Fx.ring(_scene(), Vector3(global_position.x, 0.08, global_position.z), 7.0, Color(0.4, 0.8, 1.0), 0.5)
+				Sound.play(get_tree(), "splash")
+				_end_boss_attack()
+	_boss_contact(dir)
+
+func _end_boss_attack() -> void:
+	ai_state = 0
+	ai_timer = boss_attack_cd * randf_range(0.8, 1.2)
+	_glow(0.0)
+
+func _show_warn_line_len(length: float, width: float) -> void:
+	var box := BoxMesh.new()
+	box.size = Vector3(width, 0.05, length)
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(0.3, 0.6, 1.0, 0.4)
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	box.material = m
+	warn_line = MeshInstance3D.new()
+	warn_line.mesh = box
+	add_child(warn_line)
+	warn_line.top_level = true
+	warn_line.global_position = Vector3(global_position.x, 0.06, global_position.z) + charge_dir * length * 0.5
+	warn_line.look_at(warn_line.global_position + charge_dir, Vector3.UP)
+
+# Hồ ly chín đuôi: chạy nhanh, luân phiên: quạt 9 lửa đuôi / lướt ngang rồi bắn / gọi 2 ảo ảnh
+func _ai_boss_fox(delta: float, dist: float, to: Vector3, dir: Vector3) -> void:
+	match ai_state:
+		0:
+			var side := Vector3(-to.z, 0, to.x)
+			_move((to * (1.0 if dist > 6.0 else -0.3) + side * 0.4) * speed, delta, to)
+			if ai_timer <= 0.0:
+				ai_count += 1
+				match ai_count % 3:
+					1:
+						ai_state = 1
+						ai_timer = 0.7
+						Sound.play(get_tree(), "boss_roar")
+					2:
+						ai_state = 2
+						ai_timer = 0.25
+						ai_dir = Vector3(-to.z, 0, to.x) * (1.0 if randf() < 0.5 else -1.0)
+						Sound.play(get_tree(), "dash")
+					0:
+						ai_state = 3
+						ai_timer = 0.8
+		1:   # gồng rồi quạt 9 lửa
+			_move(Vector3.ZERO, delta, to)
+			_set_glow(0.6 + 0.8 * sin(ai_timer * 30.0), Color(1.0, 0.4, 0.2))
+			if ai_timer <= 0.0:
+				_fox_fan(to, 9, 1.8)
+				_end_boss_attack()
+		2:   # lướt ngang, để lại vệt lửa
+			_move(ai_dir * 20.0, delta, to)
+			if Engine.get_physics_frames() % 2 == 0:
+				Fx.burst(_scene(), global_position + Vector3(0, 0.5, 0), Color(1.0, 0.5, 0.2), 3, 0.2, 2.0, 0.3)
+			if ai_timer <= 0.0:
+				_fox_fan(to, 5, 0.9)
+				_end_boss_attack()
+		3:   # gọi ảo ảnh
+			_move(Vector3.ZERO, delta, to)
+			_set_glow(1.0, Color(1.0, 0.6, 0.9))
+			if ai_timer <= 0.0:
+				var main := _scene()
+				if main.has_method("spawn_minion"):
+					for sx in [-1.0, 1.0]:
+						main.spawn_minion("Hồ ly ảo ảnh", global_position + Vector3(-to.z, 0, to.x) * 3.0 * sx, max_health * 0.04)
+				Fx.burst(main, global_position + Vector3(0, 1.0, 0), Color(1.0, 0.6, 0.9), 20, 0.25, 6.0, 0.5)
+				_end_boss_attack()
+	_boss_contact(dir)
+
+func _fox_fan(to: Vector3, n: int, arc: float) -> void:
+	for i in n:
+		var a := -arc * 0.5 + arc * i / maxf(n - 1, 1)
+		SHOT.fire(_scene(), global_position, to.rotated(Vector3.UP, a) * 9.0, contact_damage * 0.7, Color(1.0, 0.45, 0.25), 1.0, 3.0)
+	Sound.play(get_tree(), "enemy_shot")

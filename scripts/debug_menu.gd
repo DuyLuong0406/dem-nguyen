@@ -1,6 +1,7 @@
 extends CanvasLayer
 
 const ENEMY_SCRIPT := preload("res://scripts/enemy.gd")
+const SHOT_SCRIPT := preload("res://scripts/enemy_shot.gd")
 const CHEST_SCRIPT := preload("res://scripts/chest.gd")
 const BREAKABLE_SCRIPT := preload("res://scripts/breakable.gd")
 const SETTINGS := preload("res://scripts/settings.gd")
@@ -384,7 +385,12 @@ func _build_world() -> void:
 	_stat_row("Máu boss sau tăng thêm (mỗi con)", main.boss_hp_growth, 0, 5, 0.1, func(v): main.boss_hp_growth = v)
 	_stat_row("Số quái tối thiểu đầu trận", main.min_alive_base, 0, 100, 1, func(v): main.min_alive_base = int(v))
 	_stat_row("Số quái tối thiểu thêm mỗi phút", main.min_alive_per_min, 0, 50, 1, func(v): main.min_alive_per_min = v)
-	_action("Gọi boss ngay", main.spawn_boss)
+	_action("Gọi boss ngay (luân phiên)", main.spawn_boss)
+	_button_row([
+		_button("Ma Chúa", func(): main.boss_order = [main.BOSS_TYPES[0]]; main.spawn_boss()),
+		_button("Thủy quái", func(): main.boss_order = [main.BOSS_TYPES[1]]; main.spawn_boss()),
+		_button("Hồ ly", func(): main.boss_order = [main.BOSS_TYPES[2]]; main.spawn_boss()),
+	])
 	_stat_row("Tỉ lệ quái thường rớt vàng", ENEMY_SCRIPT.gold_chance_normal, 0, 1, 0.01, func(v): ENEMY_SCRIPT.gold_chance_normal = v)
 	_stat_row("Tỉ lệ tinh anh rớt vàng", ENEMY_SCRIPT.gold_chance_elite, 0, 1, 0.05, func(v): ENEMY_SCRIPT.gold_chance_elite = v)
 	_stat_row("Tỉ lệ boss rớt vàng", ENEMY_SCRIPT.gold_chance_boss, 0, 1, 0.05, func(v): ENEMY_SCRIPT.gold_chance_boss = v)
@@ -420,6 +426,13 @@ func _build_world() -> void:
 	_stat_row("Trần số ngọc trên đất", ENEMY_SCRIPT.max_gems, 20, 2000, 10, func(v): ENEMY_SCRIPT.max_gems = int(v))
 	_stat_row("Máu tinh anh (gấp mấy lần)", ENEMY_SCRIPT.elite_hp_mult, 1, 20, 0.5, func(v): ENEMY_SCRIPT.elite_hp_mult = v)
 	_stat_row("Độ sáng tinh anh", ENEMY_SCRIPT.elite_glow, 0, 3, 0.1, func(v): ENEMY_SCRIPT.elite_glow = v)
+	_stat_row("Ma lửa: giây giữa 2 lần bắn", ENEMY_SCRIPT.shot_cd, 0.5, 10, 0.1, func(v): ENEMY_SCRIPT.shot_cd = v)
+	_stat_row("Đạn quái: sát thương (x chạm)", ENEMY_SCRIPT.shot_dmg, 0, 5, 0.1, func(v): ENEMY_SCRIPT.shot_dmg = v)
+	_stat_row("Đạn quái: tốc độ (x)", SHOT_SCRIPT.speed_mult, 0.2, 3, 0.1, func(v): SHOT_SCRIPT.speed_mult = v)
+	_stat_row("Quỷ bộc: bán kính nổ", ENEMY_SCRIPT.bomb_radius, 0.5, 8, 0.1, func(v): ENEMY_SCRIPT.bomb_radius = v)
+	_stat_row("Quỷ bộc: sát thương nổ (x chạm)", ENEMY_SCRIPT.bomb_dmg, 0, 8, 0.1, func(v): ENEMY_SCRIPT.bomb_dmg = v)
+	_stat_row("Ma gương: số con khi vỡ", ENEMY_SCRIPT.split_count, 0, 6, 1, func(v): ENEMY_SCRIPT.split_count = int(v))
+	_stat_row("Trùm mới: giây giữa 2 chiêu", ENEMY_SCRIPT.boss_attack_cd, 1, 12, 0.1, func(v): ENEMY_SCRIPT.boss_attack_cd = v)
 
 	var opt := OptionButton.new()
 	for i in main.ENEMY_TYPES.size():
@@ -440,7 +453,8 @@ func _spawn_now() -> void:
 
 func _kill_all() -> void:
 	for e: Node in get_tree().get_nodes_in_group("enemy"):
-		e.die()
+		if e.has_method("die"):
+			e.die()
 
 func _clear_enemies() -> void:
 	for e: Node in get_tree().get_nodes_in_group("enemy"):

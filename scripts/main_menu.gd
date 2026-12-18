@@ -557,7 +557,18 @@ func _show_guide() -> void:
 		]],
 		["Mục tiêu", [
 			"Sống sót đến khi trời sáng (12 phút) để chiến thắng.",
-			"Mỗi 5 phút Ma Chúa xuất hiện. Thỉnh thoảng có đàn quái ùa tới từ một hướng.",
+			"Mỗi 5 phút một trùm xuất hiện (mỗi lần một trùm khác). Thỉnh thoảng có đàn quái ùa tới từ một hướng.",
+		]],
+		["Ma quỷ", [
+			"Ma thường, Ma trơi, Trâu ma: cứ thế lao tới.",
+			"Ma lửa: đứng xa bắn cầu lửa, sáng rực lên ngay trước khi bắn.",
+			"Ma da: lặn xuống đất nước lướt tới, trồi lên sát bên rồi vồ. Thấy gợn nước thì tránh.",
+			"Cương thi: nhảy cóc từng cú rất nhanh, đứng im giữa các cú nhảy.",
+			"Quỷ bộc: sát bên thì châm ngòi rồi nổ; bị hạ cũng nổ. Ra khỏi vòng đỏ!",
+			"Ma gương: vỡ ra thành hai con nhỏ khi bị hạ.",
+			"Trùm Ma Chúa: gồng rồi lao thẳng theo vạch đỏ.",
+			"Trùm Thủy quái: phun nước theo vạch xanh, gọi Ma da, bắn vòng sóng tỏa tròn.",
+			"Trùm Hồ ly chín đuôi: quạt lửa đuôi, lướt ngang, gọi ảo ảnh biết bắn.",
 		]],
 		["Vũ khí và nâng cấp", [
 			"Vũ khí tự đánh, bạn chỉ cần chạy và né.",

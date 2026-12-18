@@ -112,12 +112,26 @@ const DEFS := {
 		{"wave": "sine", "notes": [[700, 1400, 0.06], [900, 1700, 0.06], [600, 1300, 0.08]], "vol": 0.12}],
 	"dragonform": [{"wave": "fm", "notes": [[147, 145, 1.8]], "vol": 0.3, "decay": 0.7, "mod": 1.41, "idx": 3.5},
 		{"wave": "noise", "notes": [[0, 0, 0.8]], "vol": 0.2, "lp": 0.05, "at": 0.1}],
+	# --- Quái mới ---
+	"enemy_shot": [{"wave": "noise", "notes": [[0, 0, 0.18]], "vol": 0.14, "lp": 0.15, "at": 0.03},
+		{"wave": "sine", "notes": [[500, 260, 0.14]], "vol": 0.1, "vib": 0.04}],                      # phụt lửa ma
+	"fuse": [{"wave": "noise", "notes": [[0, 0, 0.7]], "vol": 0.12, "hp": 0.4, "at": 0.02},
+		{"wave": "square", "notes": [[880, 880, 0.05], [-1, 0, 0.1], [880, 880, 0.05], [-1, 0, 0.08], [990, 990, 0.05], [-1, 0, 0.05], [1100, 1100, 0.05]], "vol": 0.05}],   # ngòi xèo xèo + tít tít
+	"explode": [{"wave": "noise", "notes": [[0, 0, 0.45]], "vol": 0.4, "lp": 0.12, "decay": 0.15},
+		{"wave": "sine", "notes": [[120, 35, 0.4]], "vol": 0.45, "decay": 0.15}],                     # nổ pháo đùng
+	"splash": [{"wave": "noise", "notes": [[0, 0, 0.3]], "vol": 0.25, "lp": 0.35, "decay": 0.1},
+		{"wave": "sine", "notes": [[600, 1500, 0.08], [500, 1200, 0.07]], "vol": 0.08}],              # tõm nước
+	"glass": [{"wave": "fm", "notes": [[2800, 2800, 0.25], [3300, 3300, 0.2]], "vol": 0.08, "decay": 0.06, "mod": 2.9, "idx": 2.0},
+		{"wave": "noise", "notes": [[0, 0, 0.12]], "vol": 0.12, "hp": 0.5, "decay": 0.04}],           # gương vỡ
+	"boss_roar": [{"wave": "fm", "notes": [[90, 70, 0.9]], "vol": 0.3, "decay": 0.4, "mod": 0.5, "idx": 5.0, "vib": 0.05},
+		{"wave": "noise", "notes": [[0, 0, 0.7]], "vol": 0.15, "lp": 0.06, "at": 0.08}],              # trùm gầm
 }
 # Khoảng cách tối thiểu giữa 2 lần phát cùng một âm (tránh rè khi trăm con quái trúng đòn cùng lúc)
 const MIN_GAP := {"hit": 0.05, "kill": 0.06, "gem": 0.05, "shoot": 0.08, "coin": 0.05, "crit": 0.08,
 	"sword": 0.08, "sickle": 0.08, "whip": 0.08, "dart": 0.08, "firecracker": 0.08, "lightning": 0.1,
 	"lotus": 0.1, "lime": 0.1, "stamp": 0.1, "windbell": 0.15, "candle": 0.08, "brush": 0.1, "hat": 0.08,
-	"crossbow": 0.08, "staff": 0.1, "break": 0.06, "drum": 0.1, "fan": 0.1}
+	"crossbow": 0.08, "staff": 0.1, "break": 0.06, "drum": 0.1, "fan": 0.1,
+	"enemy_shot": 0.12, "fuse": 0.2, "explode": 0.1, "splash": 0.15, "glass": 0.1}
 # Số bản cùng một âm được kêu một lúc (mặc định 3)
 const MAX_SAME := {"hit": 4, "kill": 4, "gem": 3, "coin": 3, "shoot": 2, "crit": 2, "brush": 2, "lightning": 2, "stamp": 2}
 # Âm quan trọng: hết chỗ thì được giành máy phát của âm thường

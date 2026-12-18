@@ -30,6 +30,7 @@
 - Folk audio pass done: `sound.gd` FM/pluck synth (mõ, chiêng, trống, chuông gió, đàn tranh), per-weapon/skill SFX, voice cap (`Sound.max_voices`, `MAX_SAME`, `IMPORTANT` may steal), all SFX + music prebuilt in worker; music = structured pentatonic phrases with sáo/đàn bầu/đàn tranh/trống cơm/mõ/chiêng. F1 "Âm thanh" section.
 - Demo plan (7 batches, approved 2026-12-18): 1 cleanup, 2 new enemies + 2 bosses, 3 two new maps, 4 gameplay/HUD/visual, 5 content, 6 auto balance, 7 tutorial + .exe.
 - Batch 1 done: 0 GDScript warnings; world_gen fine field (water_f/rock_f, 0.5 m, blur + noise wobble) drives shader mask, collision (_fine_rects), is_walkable and reeds; foam plane back (F1).
+- Batch 2 done: enemy `ai` key (ranged/diver/hopper/bomber/splitter via `splits`, boss_water/boss_fox) in enemy.gd, `enemy_shot.gd` (distance-checked bullets), main.BOSS_TYPES shuffled per run, MINION_TYPES + main.spawn_minion(); 7 new models in build_enemies.py.
 
 ## Stages
 - 3.5b Gentle hills (optional; skipped for now — needs gravity and terrain snapping everywhere).

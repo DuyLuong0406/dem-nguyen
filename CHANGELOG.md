@@ -3,6 +3,10 @@
 Ghi lại những gì mới trong từng giai đoạn phát triển, mới nhất ở trên cùng.
 
 ## [Chưa phát hành]
+- **5 loại quái mới, mỗi con một cách đánh:** Ma lửa (đứng xa bắn cầu lửa), Ma da (lặn dưới đất nước rồi trồi lên vồ), Cương thi (nhảy cóc), Quỷ bộc (châm ngòi rồi nổ, bị hạ cũng nổ), Ma gương (vỡ thành hai con nhỏ). Xuất hiện dần từ đợt 3 đến đợt 8.
+- **2 trùm mới:** Thủy quái (phun nước theo vạch, gọi Ma da, vòng sóng) và Hồ ly chín đuôi (quạt lửa đuôi, lướt ngang, gọi ảo ảnh). Mỗi trận các trùm ra theo thứ tự ngẫu nhiên, không trùng nhau.
+- Mô hình Blender riêng cho 7 loại mới, tiếng riêng (phụt lửa, ngòi nổ, nổ, tõm nước, gương vỡ, trùm gầm), mục "Ma quỷ" trong Hướng dẫn.
+- Menu F1: chỉnh tốc bắn, sát thương đạn quái, bán kính nổ, số con khi vỡ, nhịp chiêu trùm; nút gọi từng trùm.
 - **Bờ hồ chặn đúng chỗ nhìn thấy:** hình bờ hồ và bãi đá giờ tính mịn từng 0,5 m, dùng chung cho hình vẽ và va chạm, nên không còn bị chặn giữa trời hay lội được ra nước. Lau sậy mọc đúng mép nước.
 - **Bọt sóng ven bờ trở lại:** viền bọt mỏng sát mép và lằn sóng nhỏ vỗ vào bờ; chỉnh hoặc tắt trong F1.
 - **Dọn cảnh báo:** sửa hết 15 cảnh báo GDScript (biến trùng tên, chia số nguyên, biến không dùng).

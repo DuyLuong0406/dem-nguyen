@@ -89,6 +89,90 @@ def build(kind):
             cyl(parts, (0.9, 0.85, 0.95), 0.06, 0.03, 0.4, (sx * 0.5, -0.15, -0.15), 6, (0.4, 0, 0))   # vuốt
         eyes(parts, 0.38, -0.2, 0.08, 0.05, (1.0, 0.3, 0.1))
         cyl(parts, (0.3, 0.1, 0.35), 0.5, 0.48, 0.06, (0, 0.05, -0.5), 10)
+    elif kind == "drowned":   # Ma da: người chết đuối xanh rêu, tóc dài ướt rủ, tay vươn ra
+        SKIN = (0.55, 0.75, 0.7)
+        HAIR = (0.08, 0.12, 0.12)
+        cyl(parts, SKIN, 0.3, 0.2, 0.7, (0, 0, -0.15), 8)
+        ball(parts, SKIN, 0.2, (0, -0.02, 0.32), seg=8, rings=6)
+        ball(parts, HAIR, 0.23, (0, 0.04, 0.36), (1, 1, 1.05), 8, 6)
+        for i in range(7):   # tóc rủ xuống
+            a = math.pi * (0.15 + 0.7 * i / 6)
+            cyl(parts, HAIR, 0.06, 0.02, 0.6, (math.cos(a) * 0.2, 0.08 + math.sin(a) * 0.12, 0.05), 4)
+        for sx in (-1, 1):   # tay dài vươn tới trước
+            cyl(parts, SKIN, 0.06, 0.04, 0.55, (sx * 0.22, -0.32, 0.05), 6, (1.3, 0, 0))
+        for i in range(4):   # rong rêu quấn
+            a = i / 4 * math.tau
+            cyl(parts, (0.2, 0.45, 0.25), 0.05, 0.0, 0.25, (math.cos(a) * 0.28, math.sin(a) * 0.28, -0.42), 4)
+        eyes(parts, 0.32, -0.19, 0.07, 0.045, (0.85, 1.0, 0.9))
+    elif kind == "fireghost":   # Ma lửa: đầu lâu bốc lửa cam, tàn lửa bay quanh
+        cyl(parts, (1.0, 0.75, 0.2), 0.32, 0.0, 0.9, (0, 0, 0.05), 7)
+        cyl(parts, (1.0, 0.45, 0.1), 0.38, 0.05, 0.6, (0, 0, -0.12), 7, (0, 0, 0.5))
+        ball(parts, (0.95, 0.9, 0.8), 0.22, (0, -0.06, -0.08), seg=8, rings=6)
+        box(parts, (0.95, 0.9, 0.8), (0.24, 0.16, 0.1), (0, -0.1, -0.27))
+        eyes(parts, -0.05, -0.25, 0.08, 0.06, (0.15, 0.02, 0.0))
+        for i in range(4):
+            a = i / 4 * math.tau + 0.3
+            ball(parts, (1.0, 0.6, 0.15), 0.06, (math.cos(a) * 0.42, math.sin(a) * 0.42, 0.1 + 0.1 * (i % 2)), seg=5, rings=3)
+    elif kind == "jiangshi":   # Cương thi: áo quan triều xanh, mũ, bùa vàng trên trán, tay giơ thẳng
+        ROBE = (0.25, 0.35, 0.55)
+        box(parts, ROBE, (0.5, 0.36, 0.7), (0, 0, -0.12))
+        box(parts, (0.15, 0.15, 0.2), (0.52, 0.38, 0.08), (0, 0, -0.46))
+        ball(parts, (0.75, 0.85, 0.75), 0.18, (0, -0.02, 0.36), seg=8, rings=6)
+        cyl(parts, (0.12, 0.12, 0.15), 0.2, 0.18, 0.12, (0, 0, 0.5), 8)
+        box(parts, (0.12, 0.12, 0.15), (0.5, 0.08, 0.05), (0, 0, 0.45))
+        box(parts, (1.0, 0.85, 0.25), (0.1, 0.02, 0.22), (0, -0.2, 0.34))   # lá bùa
+        box(parts, (0.8, 0.1, 0.1), (0.04, 0.025, 0.14), (0, -0.215, 0.34))
+        for sx in (-1, 1):
+            box(parts, ROBE, (0.13, 0.5, 0.13), (sx * 0.2, -0.38, 0.15))
+            box(parts, (0.75, 0.85, 0.75), (0.1, 0.1, 0.1), (sx * 0.2, -0.66, 0.15))
+        eyes(parts, 0.38, -0.17, 0.07, 0.035, (0.9, 0.2, 0.15))
+    elif kind == "bomber":   # Quỷ bộc: bụng phình đỏ có dây ngòi, sừng nhỏ, miệng cười
+        RED = (0.85, 0.3, 0.2)
+        ball(parts, RED, 0.42, (0, 0, -0.08), (1, 1, 0.95), 10, 7)
+        ball(parts, (1.0, 0.75, 0.3), 0.25, (0, -0.25, -0.12), (1, 0.6, 1), 8, 5)   # bụng sáng
+        for sx in (-1, 1):
+            cyl(parts, (0.25, 0.15, 0.1), 0.06, 0.0, 0.2, (sx * 0.18, 0, 0.36), 5, (0, sx * 0.4, 0))
+            cyl(parts, RED, 0.07, 0.05, 0.25, (sx * 0.3, 0, -0.45), 6)
+        cyl(parts, (0.3, 0.25, 0.2), 0.03, 0.03, 0.3, (0, 0.05, 0.45), 4, (0.5, 0, 0))   # ngòi
+        ball(parts, (1.0, 0.9, 0.4), 0.06, (0, 0.13, 0.58), seg=5, rings=3)
+        eyes(parts, 0.15, -0.36, 0.12, 0.06, (1.0, 0.95, 0.4))
+        box(parts, EYE, (0.25, 0.04, 0.05), (0, -0.4, 0.02))
+    elif kind == "mirror":   # Ma gương: hồn mặc áo trắng ôm tấm gương tròn nứt
+        cyl(parts, (0.85, 0.8, 0.95), 0.34, 0.15, 0.8, (0, 0.05, -0.1), 8)
+        ball(parts, (0.9, 0.88, 1.0), 0.18, (0, 0.05, 0.38), seg=8, rings=6)
+        cyl(parts, (0.75, 0.6, 0.3), 0.3, 0.3, 0.05, (0, -0.25, 0.0), 12, (math.pi / 2, 0, 0))   # khung gương
+        cyl(parts, (0.7, 0.9, 1.0), 0.25, 0.25, 0.06, (0, -0.26, 0.0), 12, (math.pi / 2, 0, 0))   # mặt gương
+        box(parts, (0.3, 0.4, 0.5), (0.02, 0.07, 0.36), (0.03, -0.3, 0.0), (0, 0.4, 0))   # vết nứt
+        eyes(parts, 0.4, -0.12, 0.06, 0.035)
+    elif kind == "waterboss":   # Thủy quái: rắn nước khổng lồ, vây lưng, râu dài, mắt vàng
+        SCALE = (0.25, 0.5, 0.5)
+        for i in range(4):   # thân uốn khúc nhô khỏi mặt nước
+            ball(parts, SCALE, 0.3 - i * 0.04, (math.sin(i * 1.3) * 0.15, 0.15 + i * 0.25, -0.35 + i * 0.05), (1, 1.2, 0.9), 8, 6)
+        cyl(parts, SCALE, 0.3, 0.22, 0.6, (0, -0.1, 0.0), 8, (0.5, 0, 0))   # cổ
+        box(parts, SCALE, (0.42, 0.55, 0.3), (0, -0.35, 0.35))   # đầu
+        box(parts, (0.6, 0.8, 0.7), (0.36, 0.3, 0.1), (0, -0.5, 0.22))   # hàm
+        for i in range(4):   # vây lưng
+            cyl(parts, (0.9, 0.6, 0.3), 0.1, 0.0, 0.3, (0, 0.05 + i * 0.22, 0.15 - i * 0.05), 4)
+        for sx in (-1, 1):
+            cyl(parts, (0.9, 0.85, 0.6), 0.03, 0.005, 0.6, (sx * 0.25, -0.65, 0.3), 4, (1.3, sx * 0.5, 0))   # râu
+            cyl(parts, (0.95, 0.9, 0.8), 0.04, 0.0, 0.25, (sx * 0.12, -0.25, 0.55), 5, (-0.4, sx * 0.3, 0))   # sừng
+        eyes(parts, 0.45, -0.58, 0.14, 0.06, (1.0, 0.85, 0.1))
+        cyl(parts, (0.2, 0.4, 0.5), 0.55, 0.5, 0.06, (0, 0.1, -0.5), 12)   # vũng nước dưới chân
+    elif kind == "fox":   # Hồ ly chín đuôi: thân cáo trắng cam, chín đuôi xòe quạt, lửa đầu đuôi
+        FUR = (0.95, 0.75, 0.5)
+        box(parts, FUR, (0.36, 0.7, 0.35), (0, 0.05, -0.15))
+        box(parts, FUR, (0.3, 0.32, 0.28), (0, -0.4, 0.15))
+        cyl(parts, (0.98, 0.95, 0.9), 0.1, 0.02, 0.22, (0, -0.62, 0.1), 5, (1.57, 0, 0))   # mõm
+        for sx in (-1, 1):
+            cyl(parts, FUR, 0.09, 0.0, 0.22, (sx * 0.1, -0.38, 0.38), 4)   # tai
+            for sy in (-0.2, 0.3):
+                cyl(parts, (0.98, 0.95, 0.9), 0.06, 0.05, 0.3, (sx * 0.13, sy, -0.42), 5)
+        for i in range(9):   # chín đuôi xòe
+            a = -1.1 + 2.2 * i / 8
+            tip = (math.sin(a) * 0.55, 0.45 + math.cos(a) * 0.2, 0.25 + math.cos(a) * 0.3)
+            cyl(parts, FUR, 0.07, 0.03, 0.6, ((tip[0]) * 0.55, 0.38, tip[2] * 0.6 - 0.05), 5, (-0.9, a, 0))
+            ball(parts, (1.0, 0.95, 0.85), 0.07, tip, seg=5, rings=3)
+        eyes(parts, 0.22, -0.56, 0.08, 0.035, (1.0, 0.3, 0.2))
     bpy.ops.object.select_all(action="DESELECT")
     for p in parts:
         p.select_set(True)
@@ -106,7 +190,7 @@ def build(kind):
     o.data.materials.append(m)
     return o
 
-KINDS = ["ghost", "wisp", "buffalo", "boss"]
+KINDS = ["ghost", "wisp", "buffalo", "boss", "drowned", "fireghost", "jiangshi", "bomber", "mirror", "waterboss", "fox"]
 os.makedirs(OUT, exist_ok=True)
 for k in KINDS:
     clear()
@@ -117,13 +201,15 @@ for k in KINDS:
 
 if PREVIEW:
     clear()
-    xs = {"ghost": -2.2, "wisp": -0.9, "buffalo": 0.5, "boss": 2.4}
-    sc_map = {"ghost": 1.0, "wisp": 0.8, "buffalo": 1.3, "boss": 2.0}
+    xs = {"ghost": -6.6, "wisp": -5.4, "buffalo": -4.0, "boss": -1.9, "drowned": 0.2, "fireghost": 1.3,
+        "jiangshi": 2.4, "bomber": 3.5, "mirror": 4.6, "waterboss": 6.6, "fox": 9.2}
+    sc_map = {"ghost": 1.0, "wisp": 0.8, "buffalo": 1.3, "boss": 2.0, "drowned": 1.0, "fireghost": 0.9,
+        "jiangshi": 1.0, "bomber": 1.0, "mirror": 1.0, "waterboss": 2.2, "fox": 2.0}
     for k in KINDS:
         o = build(k)
         o.scale = (sc_map[k],) * 3
         o.location = (xs[k], 0, 0.5 * sc_map[k])
-    bpy.ops.object.camera_add(location=(0, -7.5, 2.4), rotation=(math.radians(78), 0, 0))
+    bpy.ops.object.camera_add(location=(1.4, -19.0, 2.2), rotation=(math.radians(85), 0, 0))
     bpy.context.scene.camera = bpy.context.object
     bpy.context.object.data.lens = 38
     sc = bpy.context.scene
@@ -132,8 +218,8 @@ if PREVIEW:
     sc.display.shading.color_type = "VERTEX"
     sc.display.shading.show_cavity = True
     sc.display.shading.show_object_outline = True
-    sc.render.resolution_x = 1200
-    sc.render.resolution_y = 520
+    sc.render.resolution_x = 1800
+    sc.render.resolution_y = 560
     sc.render.filepath = PREVIEW
     bpy.ops.render.render(write_still=True)
     print("PREVIEW", PREVIEW)

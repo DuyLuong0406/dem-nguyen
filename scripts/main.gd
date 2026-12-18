@@ -13,10 +13,37 @@ const ENEMY_TYPES := [
 		"color": Color(0.35, 0.95, 0.8), "min_wave": 2, "weight": 5},
 	{"name": "Trâu ma", "hp": 60.0, "speed": 1.8, "damage": 6.0, "xp": 4, "scale": 1.5,
 		"color": Color(0.55, 0.35, 0.2), "min_wave": 4, "weight": 3, "floats": false},
+	# Quái có hành vi riêng ("ai", xem enemy.gd)
+	{"name": "Ma lửa", "hp": 16.0, "speed": 2.6, "damage": 3.0, "xp": 2, "scale": 0.9,
+		"color": Color(1.0, 0.7, 0.45), "min_wave": 3, "weight": 3, "ai": "ranged"},
+	{"name": "Ma da", "hp": 30.0, "speed": 3.0, "damage": 4.0, "xp": 2, "scale": 1.0,
+		"color": Color(0.6, 0.85, 0.8), "min_wave": 4, "weight": 3, "ai": "diver"},
+	{"name": "Cương thi", "hp": 55.0, "speed": 2.3, "damage": 5.0, "xp": 3, "scale": 1.1,
+		"color": Color(0.8, 0.85, 0.95), "min_wave": 5, "weight": 3, "ai": "hopper", "floats": false},
+	{"name": "Quỷ bộc", "hp": 18.0, "speed": 3.8, "damage": 4.0, "xp": 2, "scale": 0.9,
+		"color": Color(1.0, 0.75, 0.6), "min_wave": 6, "weight": 2, "ai": "bomber", "floats": false},
+	{"name": "Ma gương", "hp": 45.0, "speed": 2.6, "damage": 4.0, "xp": 3, "scale": 1.15,
+		"color": Color(0.85, 0.9, 1.0), "min_wave": 8, "weight": 2, "splits": 1},
+]
+# Quái chỉ sinh ra từ quái khác / trùm (không tự xuất hiện)
+const MINION_TYPES := [
+	{"name": "Ma gương con", "hp": 15.0, "speed": 3.4, "damage": 3.0, "xp": 1, "scale": 0.65,
+		"color": Color(0.8, 0.9, 1.0)},
+	{"name": "Hồ ly ảo ảnh", "hp": 60.0, "speed": 3.0, "damage": 5.0, "xp": 2, "scale": 1.6,
+		"color": Color(1.0, 0.7, 0.95), "ai": "ranged", "lifetime": 12.0},
 ]
 # Boss: to, chậm, máu trâu, biết gồng rồi lao tới (hành vi nằm trong enemy.gd)
 const BOSS_TYPE := {"name": "Ma Chúa", "hp": 800.0, "speed": 2.4, "damage": 14.0, "xp": 60, "scale": 2.8,
 	"color": Color(0.4, 0.12, 0.5), "boss": true}
+# Các trùm luân phiên: mỗi trận xáo thứ tự, mỗi lần ra một trùm khác nhau
+const BOSS_TYPES := [
+	BOSS_TYPE,
+	{"name": "Thủy quái", "hp": 900.0, "speed": 1.8, "damage": 13.0, "xp": 60, "scale": 2.6,
+		"color": Color(0.45, 0.8, 0.85), "boss": true, "ai": "boss_water", "floats": true},
+	{"name": "Hồ ly chín đuôi", "hp": 700.0, "speed": 3.4, "damage": 12.0, "xp": 60, "scale": 2.3,
+		"color": Color(1.0, 0.8, 0.6), "boss": true, "ai": "boss_fox"},
+]
+var boss_order: Array = []
 
 @export var enemy_scene: PackedScene
 @export var spawn_radius: float = 20.0
@@ -241,8 +268,11 @@ func spawn_boss() -> void:
 	var pos := _find_spawn_pos(14.0)
 	if pos == Vector3.INF:
 		pos = player.global_position + Vector3(14.0, 0.0, 0.0)
-	var type := BOSS_TYPE.duplicate()
-	type["hp"] = boss_hp * (1.0 + bosses_spawned * boss_hp_growth)
+	if boss_order.is_empty():
+		boss_order = BOSS_TYPES.duplicate()
+		boss_order.shuffle()
+	var type: Dictionary = boss_order.pop_front().duplicate()
+	type["hp"] = boss_hp * type["hp"] / 800.0 * (1.0 + bosses_spawned * boss_hp_growth)
 	var mult := get_multipliers()
 	var boss := enemy_scene.instantiate()
 	boss.setup(type, mult["hp"], mult["dmg"], mult["xp"], false)
@@ -343,6 +373,31 @@ func _spawn_enemy(forced_type: Dictionary = {}, force_elite: bool = false, dista
 	enemy.setup(type, mult["hp"], mult["dmg"], mult["xp"], elite)
 	add_child(enemy)
 	enemy.global_position = pos
+
+func type_by_name(n: String) -> Dictionary:
+	for t: Dictionary in ENEMY_TYPES + MINION_TYPES + BOSS_TYPES:
+		if t["name"] == n:
+			return t
+	return {}
+
+# Quái con do quái khác / trùm gọi ra (Ma gương vỡ, Thủy quái gọi Ma da, ảo ảnh Hồ ly). hp > 0: đặt máu thẳng
+func spawn_minion(type_name: String, pos: Vector3, hp: float = -1.0, elite: bool = false) -> Node3D:
+	if get_tree().get_node_count_in_group("enemy") >= max_enemies + 20:
+		return null
+	var type := type_by_name(type_name)
+	if type.is_empty():
+		return null
+	pos.y = 0.5
+	if world.is_blocked_at(pos.x, pos.z) and not type.get("floats", true):
+		return null
+	var mult := get_multipliers()
+	var e := enemy_scene.instantiate()
+	e.setup(type, mult["hp"], mult["dmg"], mult["xp"], elite)
+	if hp > 0.0:
+		e.max_health = hp
+	add_child(e)
+	e.global_position = pos
+	return e
 
 # Thử vài góc ngẫu nhiên quanh người chơi; ở góc bản đồ thì thu nhỏ bán kính
 func _find_spawn_pos(r: float) -> Vector3:
