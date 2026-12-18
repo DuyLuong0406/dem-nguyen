@@ -103,7 +103,9 @@ func _process(delta: float) -> void:
 func _end() -> void:
 	cam.global_position = start_pos
 	cam.global_basis = start_basis
-	get_tree().paused = false
+	var hud := get_tree().get_first_node_in_group("hud")
+	if hud == null or not hud.game_over_box.visible:   # đừng bỏ dừng nếu màn kết thúc đang mở
+		get_tree().paused = false
 	_set_hud(true)
 	queue_free()
 

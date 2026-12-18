@@ -407,6 +407,8 @@ func update_wave(w: int, t: float, is_elite: bool) -> void:
 	last_second = s
 	time_label.text = _fmt_time(t)
 	var goal := "còn %s" % _fmt_time(maxf(win_seconds - t, 0.0))
+	if get_parent().endless:
+		goal = "Vô tận  •  %d điểm" % get_parent().endless_score()
 	wave_label.text = ("Đợt %d  •  Tinh anh  •  " % w if is_elite else "Đợt %d  •  " % w) + goal
 	wave_label.add_theme_color_override("font_color", Color(1.0, 0.45, 0.4) if is_elite else Color(0.85, 0.85, 0.9))
 
@@ -1012,15 +1014,18 @@ func _add_damage_table() -> void:
 
 func _on_player_died() -> void:
 	get_parent()._bank_gold()   # cất vàng + ghi kỷ lục trước, để màn kết thúc thấy thành tích mới
-	_show_end_screen("BẠN ĐÃ GỤC", Color(1.0, 0.4, 0.38))
+	if get_parent().endless:
+		_show_end_screen("VÔ TẬN: %d ĐIỂM" % get_parent().endless_score(), Color(0.8, 0.55, 1.0))
+	else:
+		_show_end_screen("BẠN ĐÃ GỤC", Color(1.0, 0.4, 0.38))
 
 # main.gd gọi khi sống đủ thời gian
 func show_victory() -> void:
 	Sound.play(get_tree(), "win", 0.0)
 	Sound.music(get_tree(), "menu")
-	_show_end_screen("CHIẾN THẮNG! Trời đã sáng", GOLD)
+	_show_end_screen("CHIẾN THẮNG! Trời đã sáng", GOLD, true)
 
-func _show_end_screen(title_text: String, color: Color) -> void:
+func _show_end_screen(title_text: String, color: Color, can_endless: bool = false) -> void:
 	_clear(game_over_box)
 	game_over_box.add_theme_constant_override("separation", 12)
 	var title := Label.new()
@@ -1059,7 +1064,10 @@ func _show_end_screen(title_text: String, color: Color) -> void:
 	home.add_theme_font_size_override("font_size", 14)
 	home.add_theme_color_override("font_color", diff["color"])
 	game_over_box.add_child(home)
-	_add_damage_table()
+	if get_parent().endless:
+		_add_endless_board()
+	else:
+		_add_damage_table()
 	for a: Dictionary in SaveData.run_achievements:
 		var al := Label.new()
 		al.text = "✦  Thành tích mới: %s  (+%d vàng)" % [a["name"], a.get("gold", 0)]
@@ -1073,7 +1081,20 @@ func _show_end_screen(title_text: String, color: Color) -> void:
 	btn.text = "Chơi lại"
 	btn.custom_minimum_size = Vector2(210, 52)
 	btn.pressed.connect(_on_restart_pressed)
-	row.add_child(btn)
+	if can_endless:   # thắng rồi: mời đi tiếp vào Vô tận
+		var go := UiStyle.primary(Button.new())
+		go.text = "Tiếp tục: Vô tận ›"
+		go.tooltip_text = "Đêm không bao giờ sáng. Sống càng lâu điểm càng cao."
+		go.custom_minimum_size = Vector2(230, 52)
+		go.pressed.connect(_on_endless_pressed)
+		row.add_child(go)
+		btn = go
+		var again := Button.new()
+		again.text = "Chơi lại"
+		again.pressed.connect(_on_restart_pressed)
+		row.add_child(again)
+	else:
+		row.add_child(btn)
 	var shop_btn := Button.new()
 	shop_btn.text = "Cửa hàng"
 	shop_btn.pressed.connect(_open_shop.bind(game_over_box))
@@ -1089,6 +1110,32 @@ func _show_end_screen(title_text: String, color: Color) -> void:
 	chest_box.hide()
 	stats_panel.hide()
 	get_tree().paused = true
+
+func _on_endless_pressed() -> void:
+	game_over_box.hide()
+	get_tree().paused = false
+	get_parent().start_endless()
+
+# Bảng điểm Vô tận (10 lượt cao nhất), tô vàng lượt vừa chơi
+func _add_endless_board() -> void:
+	var head := Label.new()
+	head.text = "Bảng điểm Vô tận"
+	UiStyle.title(head, 30, Color(0.8, 0.55, 1.0))
+	game_over_box.add_child(head)
+	var grid := GridContainer.new()
+	grid.columns = 4
+	grid.add_theme_constant_override("h_separation", 26)
+	game_over_box.add_child(grid)
+	var list := SaveData.endless_scores()
+	for i in mini(list.size(), 10):
+		var e: Dictionary = list[i]
+		var col := GOLD if i == get_parent().endless_rank else UiStyle.TEXT
+		for txt in ["#%d" % (i + 1), str(e["score"]), _fmt_time(float(e["time"])), "%s • %s" % [e["char"], e["map"]]]:
+			var l := Label.new()
+			l.text = txt
+			l.add_theme_font_size_override("font_size", 15)
+			l.add_theme_color_override("font_color", col)
+			grid.add_child(l)
 
 func _on_restart_pressed() -> void:
 	quick_restart = true

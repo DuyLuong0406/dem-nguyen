@@ -23,6 +23,8 @@ func _process(_delta: float) -> void:
 	if main == null or main.player == null or not enabled:
 		return
 	var p := clampf(main.elapsed / (main.win_minutes * 60.0), 0.0, 1.0)
+	if main.endless:   # Vô tận: kẹt mãi ở canh khuya nhất
+		p = 0.65
 	var i := 0
 	while i < KEYS.size() - 2 and p > KEYS[i + 1][0]:
 		i += 1
@@ -43,6 +45,6 @@ func _process(_delta: float) -> void:
 	# Canh ba, canh tư: quái dữ hơn
 	main.night_dmg = 1.0 + midnight_dmg * clampf(1.0 - absf(p - 0.65) / 0.25, 0.0, 1.0)
 	var watch := mini(int(p * 5.0), 4)
-	if watch != last_watch:
+	if watch != last_watch and not main.endless:
 		last_watch = watch
 		main.hud.announce(WATCHES[watch], Color(0.85, 0.8, 1.0))

@@ -317,6 +317,15 @@ func _show_stats() -> void:
 	]:
 		_label_in(grid, row[0], 17, Color.WHITE)
 		_label_in(grid, row[1], 17, GOLD)
+	# Bảng điểm Vô tận (mở sau khi thắng một trận rồi chọn "Tiếp tục")
+	var list := SaveData.endless_scores()
+	_label_in(content, "Bảng điểm Vô tận", 22, Color(0.8, 0.55, 1.0)).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	if list.is_empty():
+		_label_in(content, "Chưa có. Thắng một trận rồi chọn \"Tiếp tục: Vô tận\" nhé!", 15, UiStyle.TEXT_MUTED).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	for i in list.size():
+		var e: Dictionary = list[i]
+		_label_in(content, "#%d   %d điểm   %02d:%02d   %s • %s" % [i + 1, e["score"], floori(e["time"] / 60.0), int(e["time"]) % 60, e["char"], e["map"]],
+			15, GOLD if i == 0 else Color.WHITE).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_back_button()
 
 func _on_play() -> void:

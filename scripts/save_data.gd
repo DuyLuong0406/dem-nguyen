@@ -55,6 +55,21 @@ const DIFFICULTIES := [
 const SHOP_UNLOCKS := ["hat", "mirror", "seal"]
 
 # Nhân vật: chỉ số cộng thêm + vũ khí khởi đầu. Không có "unlock" thì mở sẵn.
+# Bảng điểm Vô tận: giữ 10 lượt cao nhất. Trả về hạng (0 = nhất) hoặc -1 nếu không lọt
+static func endless_scores() -> Array:
+	_ensure()
+	if not data.has("endless"):
+		data["endless"] = []
+	return data["endless"]
+
+static func add_endless_score(entry: Dictionary) -> int:
+	var list := endless_scores()
+	list.append(entry)
+	list.sort_custom(func(a, b) -> bool: return int(a["score"]) > int(b["score"]))
+	while list.size() > 10:
+		list.pop_back()
+	return list.find(entry)
+
 const CHARACTERS := [
 	{"id": "canh_dem", "name": "Người canh đêm", "color": Color(0.85, 0.9, 1.0),
 		"desc": "Cân bằng, không mạnh không yếu.", "perks": "Bắt đầu với Bùa phóng", "start": ""},

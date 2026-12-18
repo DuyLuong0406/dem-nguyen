@@ -93,6 +93,12 @@ var wave: int = 1
 var spawning_enabled: bool = true      # menu debug điều khiển
 var wave_clock_running: bool = true    # menu debug điều khiển
 var run_won: bool = false
+# Chế độ Vô tận: chọn "Tiếp tục" sau khi thắng; trận kéo dài tới khi gục, tính điểm lên bảng xếp hạng
+var endless: bool = false
+var endless_from: float = 0.0     # giây lúc bắt đầu Vô tận
+var endless_gold0: int = 0        # vàng đã cất lúc thắng (Vô tận chỉ cất phần thêm)
+var endless_rank: int = -1        # hạng của lượt vừa chơi trên bảng điểm (-1: không lọt)
+static var endless_boss_minutes: float = 2.0   # Vô tận: cứ bấy nhiêu phút một trùm (F1)
 var bosses_spawned: int = 0
 var breakable_timer: float = 0.0
 var next_horde: float = 0.0
@@ -170,7 +176,9 @@ func _process(delta: float) -> void:
 	if not run_won and not player.is_dead and elapsed >= win_minutes * 60.0:
 		_win()
 	var next_boss := (bosses_spawned + 1) * boss_every_minutes * 60.0
-	if next_boss < win_minutes * 60.0 and elapsed >= next_boss:
+	if endless:
+		next_boss = endless_from + (bosses_spawned - _bosses_at_win + 1) * endless_boss_minutes * 60.0
+	if (next_boss < win_minutes * 60.0 or endless) and elapsed >= next_boss:
 		bosses_spawned += 1
 		spawn_boss()
 
@@ -262,6 +270,16 @@ func _bank_gold() -> void:
 	if gold_banked:
 		return
 	gold_banked = true
+	if endless:   # phần thắng đã cất rồi: chỉ cất vàng thêm và ghi điểm
+		SaveData.add_stat("gold", player.gold - endless_gold0)
+		SaveData.add_stat("gold_earned", player.gold - endless_gold0)
+		SaveData.add_stat("play_time", int(elapsed - endless_from))
+		SaveData.set_max("best_time", int(elapsed))
+		SaveData.set_max("best_level", player.level)
+		endless_rank = SaveData.add_endless_score({"score": endless_score(), "time": int(elapsed), "kills": player.kills,
+			"char": SaveData.selected_character()["name"], "map": world.map.get("name", ""), "date": Time.get_date_string_from_system()})
+		SaveData.save()
+		return
 	SaveData.add_stat("gold", player.gold)
 	SaveData.add_stat("gold_earned", player.gold)
 	SaveData.add_stat("runs")
@@ -340,6 +358,21 @@ func _win() -> void:
 		hud.announce("MỞ BẢN ĐỒ MỚI: %s" % Maps.LIST[nxt]["name"].to_upper(), Color(1.0, 0.85, 0.4))
 	_bank_gold()
 	hud.show_victory()
+
+var _bosses_at_win := 0
+
+# Điểm Vô tận = quái hạ + 10 điểm mỗi giây sống thêm sau khi trời sáng + 25 điểm mỗi cấp
+func endless_score() -> int:
+	return player.kills + int(maxf(elapsed - endless_from, 0.0)) * 10 + player.level * 25
+
+func start_endless() -> void:
+	endless = true
+	endless_from = elapsed
+	endless_gold0 = player.gold
+	_bosses_at_win = bosses_spawned
+	gold_banked = false
+	Sound.music(get_tree(), "boss")
+	hud.announce("VÔ TẬN! Đêm không bao giờ sáng...", Color(0.75, 0.5, 1.0))
 
 func _is_elite_wave() -> bool:
 	return wave % elite_wave_every == 0
