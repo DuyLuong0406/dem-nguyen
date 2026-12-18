@@ -9,6 +9,9 @@ var wisps: Array = []   # {node, base, phase}
 var lantern_light: OmniLight3D
 var cam: Camera3D
 var t := 0.0
+var cinematic := false      # phim mở đầu tự điều khiển camera và nhân vật
+var lantern_power := 1.0    # độ sáng đèn lồng (phim mở đầu chỉnh)
+var world: Node3D
 var focus := false          # true: trang chọn nhân vật, đẩy nhân vật sang trái và xoay chậm
 var _look_x := 1.2
 var _mats := {}
@@ -22,6 +25,7 @@ func _ready() -> void:
 	add_child(vp)
 	var w := Node3D.new()
 	vp.add_child(w)
+	world = w
 	_build(w)
 
 func _mat(color: Color, emit: float = 0.0, rough: float = 0.85) -> StandardMaterial3D:
@@ -227,8 +231,10 @@ func _process(delta: float) -> void:
 	for wd: Dictionary in wisps:
 		var n: Node3D = wd["node"]
 		n.position = wd["base"] + Vector3(sin(t * 0.5 + wd["phase"]) * 0.6, sin(t * 1.6 + wd["phase"]) * 0.25, 0)
-	lantern_light.light_energy = 2.0 + 0.35 * sin(t * 9.0) + 0.2 * sin(t * 23.0)
+	lantern_light.light_energy = (2.0 + 0.35 * sin(t * 9.0) + 0.2 * sin(t * 23.0)) * lantern_power
 	hero.scale.y = 1.0 + 0.012 * sin(t * 2.0)   # thở nhẹ
+	if cinematic:
+		return
 	cam.position.x = 0.2 + sin(t * 0.15) * 0.25  # camera trôi chậm
 	_look_x = lerpf(_look_x, 5.2 if focus else 1.2, minf(delta * 4.0, 1.0))
 	cam.look_at(Vector3(_look_x, 1.6, 0))

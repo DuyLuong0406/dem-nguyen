@@ -102,6 +102,9 @@ var difficulty: int = 1
 var diff_hp: float = 1.0      # hệ số máu quái theo độ khó (F1 chỉnh được)
 var diff_dmg: float = 1.0     # hệ số sát thương quái theo độ khó (F1 chỉnh được)
 
+const LOADING := preload("res://scripts/loading_screen.gd")
+const INTRO := preload("res://scripts/intro.gd")
+
 func _ready() -> void:
 	world = WORLD_GEN.new()
 	add_child(world)
@@ -125,6 +128,8 @@ func _ready() -> void:
 	else:
 		menu.open_main_menu()
 		Sound.music(get_tree(), "menu")
+		# Lần đầu mở game: màn chờ rồi phim mở đầu (nếu chưa xem)
+		LOADING.show_boot(self, func() -> void: INTRO.play_if_needed(self))
 	_make_fade()
 	player.died.connect(_bank_gold)
 	next_horde = randf_range(horde_min_gap, horde_max_gap)

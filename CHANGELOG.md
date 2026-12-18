@@ -2,6 +2,11 @@
 
 Ghi lại những gì mới trong từng giai đoạn phát triển, mới nhất ở trên cùng.
 
+## [Chưa phát hành]
+- **Màn hình chờ khi mở game:** nền đen mực, chữ "Đêm Nguyên", đèn lồng đỏ đung đưa, thanh tải và mẹo chơi; mờ dần vào menu khi nhạc đã sẵn sàng.
+- **Màn tải trận:** bấm Bắt đầu hiện tên bản đồ, đèn lồng và 1 trong 16 mẹo chơi trong lúc tạo bản đồ; game chỉ chạy khi màn tải mờ hết.
+- **Phim mở đầu (~43 giây):** 6 cảnh quay bằng cảnh 3D, có viền điện ảnh, phụ đề hiện dần, tiếng động (đèn đình tắt, ma kéo về, người canh đêm thắp đèn, Ma Chúa gầm, rung màn hình) và tên game hiện cuối. Chỉ tự chạy lần đầu, bấm phím bất kỳ để bỏ qua, xem lại trong Hướng dẫn hoặc F1.
+
 ## [0.9.0] - bản demo (2026-12-18)
 - **Hướng dẫn chơi lần đầu:** trận đầu tiên hiện lần lượt 7 gợi ý nhỏ (di chuyển, nhặt ngọc, lên cấp, lướt, rương báu, phím tắt, cách thắng). F1 có nút "Xem lại hướng dẫn chơi".
 - **Số phiên bản** ở góc trái dưới màn hình chính.

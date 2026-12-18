@@ -286,9 +286,15 @@ func _show_stats() -> void:
 
 func _on_play() -> void:
 	SaveData.save()
-	visible = false
-	hud.root.show()
-	main.start_run()
+	# Màn tải trận che lúc tạo bản đồ; giữ game dừng tới khi màn tải mờ hết
+	var work := func() -> void:
+		visible = false
+		hud.root.show()
+		main.start_run()
+		get_tree().paused = true
+	var done := func() -> void:
+		get_tree().paused = false
+	preload("res://scripts/loading_screen.gd").show_run(main, Maps.selected()["name"], work, done)
 
 func _quit() -> void:
 	SaveData.save()
@@ -645,6 +651,8 @@ func _show_guide() -> void:
 		_label_in(list, part[0], 20, GOLD)
 		for line: String in part[1]:
 			_wrap(_label_in(list, "•  " + line, 15, Color.WHITE))
+	content.add_child(_ink_item("🎬  Xem lại phần mở đầu", func() -> void:
+		preload("res://scripts/intro.gd").play_if_needed(main, true), 20))
 	_back_button()
 
 # ---------- Cài đặt ----------
