@@ -100,6 +100,7 @@ var gold_banked: bool = false
 var menu: CanvasLayer
 var difficulty: int = 1
 var diff_hp: float = 1.0      # hệ số máu quái theo độ khó (F1 chỉnh được)
+var night_dmg: float = 1.0    # canh khuya quái dữ hơn (night_cycle.gd)
 var diff_dmg: float = 1.0     # hệ số sát thương quái theo độ khó (F1 chỉnh được)
 
 const LOADING := preload("res://scripts/loading_screen.gd")
@@ -113,6 +114,10 @@ func _ready() -> void:
 	var ev := EVENTS.new()
 	ev.name = "Events"
 	add_child(ev)
+	var nc = load("res://scripts/night_cycle.gd").new()
+	nc.main = self
+	nc.name = "NightCycle"
+	add_child(nc)
 	player.global_position = Vector3(0, 1, 0)
 	# Đặt camera ngay trên người chơi (lúc menu game tạm dừng nên camera chưa tự bám theo)
 	var cam: Camera3D = $Camera3D
@@ -397,7 +402,7 @@ func get_multipliers() -> Dictionary:
 	var minutes := elapsed / 60.0
 	return {
 		"hp": (hp_start + minutes * hp_growth + minutes * minutes * hp_accel + pow(maxf(minutes - late_start, 0.0), 2.0) * late_hp_accel) * (1.0 + player.curse) * diff_hp,
-		"dmg": (dmg_start + minutes * dmg_growth + minutes * minutes * dmg_accel) * (1.0 + player.curse) * diff_dmg,
+		"dmg": (dmg_start + minutes * dmg_growth + minutes * minutes * dmg_accel) * (1.0 + player.curse) * diff_dmg * night_dmg,
 		"xp": 1.0 + minutes * 0.2,
 	}
 	
