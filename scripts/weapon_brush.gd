@@ -36,7 +36,6 @@ func _stroke(i: int) -> void:
 	dir = dir.rotated(Vector3.UP, i * TAU / maxf(strokes + int(player.amount_bonus), 1))
 	var l: float = player.area(length)
 	var w: float = player.area(width)
-	var center := p + dir * l * 0.5
 	var a0 := Vector3(p.x, 0.08, p.z)
 	var brush_mi: MeshInstance3D = Models.make(Models.evo("brush", evolved), 1.5, Color.WHITE, 0.2)
 	if brush_mi != null:   # cây bút lướt theo nét mực

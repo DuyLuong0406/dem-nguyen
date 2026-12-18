@@ -155,6 +155,8 @@ func _build_world_gen() -> void:
 	_stat_row("Ngưỡng hồ (cao = ít hồ)", w.water_threshold, -1, 1, 0.01, func(v): w.water_threshold = v)
 	_stat_row("Ngưỡng bãi đá (thấp = ít đá)", w.rock_threshold, -1, 1, 0.01, func(v): w.rock_threshold = v)
 	_stat_row("Số chướng ngại vật", w.obstacle_count, 0, 600, 10, func(v): w.obstacle_count = int(v))
+	_check("Bọt sóng ven bờ (tạo lại để thấy)", w.foam_on, func(v): w.foam_on = v)
+	_stat_row("Độ sáng bọt sóng", w.foam_strength, 0, 3, 0.1, func(v): w.foam_strength = v; var f = w.get_node_or_null("Foam"); if f: f.material_override.set_shader_parameter("strength", v))
 	_button_row([
 		_button("Tạo lại (seed trên)", func(): _regen(seed_input)),
 		_button("Seed ngẫu nhiên", func(): _regen(randi() % 1000000)),

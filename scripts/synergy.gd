@@ -61,8 +61,8 @@ static func set_of(passive_id: String) -> String:
 			return s
 	return ""
 
-func tier(name: String) -> int:
-	return trait_tier.get(name, set_tier.get(name, 0))
+func tier(key: String) -> int:
+	return trait_tier.get(key, set_tier.get(key, 0))
 
 func recompute() -> void:
 	trait_counts = {}

@@ -28,7 +28,8 @@
 - World + juice pass: HALF 90, bamboo hedge border (wall colliders), outside village scatter (multimesh per kind, no collision), water shader + SSR + lotus/reeds, grass/flower patches, rock cells = stacked rock.glb cliffs. evo_*.glb models (Models.evo), _evolve_fx pillar. Enemy appear/squash, damage number pop, gem bob+halo, camera look-ahead. Combo counter (hud) + SkyLantern event (main.sky_lantern_gap); tunables in F1.
 - Weapon models: assets/blender/build_weapons.py -> assets/models/weapons/*.glb (forward = Godot -Z). Models.make(kind, size, tint, glow) in scripts/models.gd (glow>0 = unshaded). Used by orbit, drum (pop above head), dart, crossbow, hat, mirror, firecracker, stamp, fan (swing), windbell (bell at side), urn, brush, staff, sword, lotus, dragon (look_at path). Fx.pop_model helper.
 - Folk audio pass done: `sound.gd` FM/pluck synth (mõ, chiêng, trống, chuông gió, đàn tranh), per-weapon/skill SFX, voice cap (`Sound.max_voices`, `MAX_SAME`, `IMPORTANT` may steal), all SFX + music prebuilt in worker; music = structured pentatonic phrases with sáo/đàn bầu/đàn tranh/trống cơm/mõ/chiêng. F1 "Âm thanh" section.
-- Next: more balance passes from Duy playtests.
+- Demo plan (7 batches, approved 2026-12-18): 1 cleanup, 2 new enemies + 2 bosses, 3 two new maps, 4 gameplay/HUD/visual, 5 content, 6 auto balance, 7 tutorial + .exe.
+- Batch 1 done: 0 GDScript warnings; world_gen fine field (water_f/rock_f, 0.5 m, blur + noise wobble) drives shader mask, collision (_fine_rects), is_walkable and reeds; foam plane back (F1).
 
 ## Stages
 - 3.5b Gentle hills (optional; skipped for now — needs gravity and terrain snapping everywhere).

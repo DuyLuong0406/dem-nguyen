@@ -40,7 +40,7 @@ static func title(label: Label, size: int, color: Color = GOLD) -> void:
 	label.add_theme_font_size_override("font_size", size)
 	label.add_theme_color_override("font_color", color)
 	label.add_theme_color_override("font_outline_color", Color(0.1, 0.03, 0.02))
-	label.add_theme_constant_override("outline_size", maxi(4, size / 6))
+	label.add_theme_constant_override("outline_size", maxi(4, int(size / 6.0)))
 
 # ---------- Ảnh tạo bằng code ----------
 

@@ -20,6 +20,8 @@ var water_threshold := 0.32   # cao hơn = ít hồ hơn
 var rock_threshold := -0.45   # thấp hơn = ít bãi đá hơn
 var obstacle_count := 300
 var obstacle_spacing := 3.0
+var foam_on := true          # bọt sóng ven bờ (F1)
+var foam_strength := 1.0
 
 var world_seed: int = 0
 var cells: int = 0
@@ -59,6 +61,7 @@ func generate(seed_value: int) -> void:
 				grid[i] = ROCK
 
 	_fill_unreachable()
+	_build_fields()
 	_build_ground()
 	_build_cells(WATER)
 	_build_cells(ROCK)
@@ -83,10 +86,21 @@ func get_cell(c: Vector2i) -> int:
 		return ROCK
 	return grid[c.y * cells + c.x]
 
-# Vị trí có đứng được không: ô trống và không sát chướng ngại vật
+# Có bị nước / đá chặn ở điểm này không (theo hình bờ mịn, khớp với hình vẽ và va chạm)
+func is_blocked_at(x: float, z: float) -> bool:
+	var c := world_to_cell(Vector3(x, 0, z))
+	if c.x < 1 or c.y < 1 or c.x >= cells - 1 or c.y >= cells - 1:
+		return true
+	var i := _fine_index(x, z)
+	return water_f[i] >= SOLID_T or rock_f[i] >= SOLID_T
+
+# Vị trí có đứng được không: không vướng nước / đá (kể cả sát mép) và không sát chướng ngại vật
 func is_walkable(pos: Vector3, margin: float = 0.8) -> bool:
-	if get_cell(world_to_cell(pos)) != EMPTY:
+	if is_blocked_at(pos.x, pos.z):
 		return false
+	for o2: Vector2 in [Vector2(0.6, 0), Vector2(-0.6, 0), Vector2(0, 0.6), Vector2(0, -0.6)]:
+		if is_blocked_at(pos.x + o2.x, pos.z + o2.y):
+			return false
 	var p := Vector2(pos.x, pos.z)
 	for o: Dictionary in obstacles:
 		var r: float = o["r"] + margin
@@ -120,6 +134,128 @@ func _fill_unreachable() -> void:
 	for i in cells * cells:
 		if grid[i] == EMPTY and visited[i] == 0:
 			grid[i] = ROCK
+
+# ---------- Hình bờ mịn: một nguồn duy nhất cho hình vẽ (shader) và va chạm ----------
+# Mỗi ô chia SUB x SUB điểm. Mặt nạ ô được làm mờ 1-2-1, phóng to mượt rồi bẻ cong bằng noise,
+# ra giá trị 0..255; >= SOLID_T là nước / đá. Shader đọc đúng mảng này nên mép nhìn thấy = mép chặn.
+const SUB := 4
+const FINE := CELL / SUB
+const SOLID_T := 128
+const WOBBLE := 1.6   # mép lệch tối đa bao nhiêu mét so với lưới ô
+var fine_n := 0
+var water_f := PackedByteArray()
+var rock_f := PackedByteArray()   # không gồm viền bản đồ (viền đã có rặng tre chặn)
+
+func _fine_index(x: float, z: float) -> int:
+	var fx := clampi(floori((x + HALF) / FINE), 0, fine_n - 1)
+	var fz := clampi(floori((z + HALF) / FINE), 0, fine_n - 1)
+	return fz * fine_n + fx
+
+func fine_value(arr: PackedByteArray, x: float, z: float) -> int:
+	return arr[_fine_index(x, z)]
+
+func _coarse_blur(type: int) -> PackedByteArray:
+	var img := Image.create(cells, cells, false, Image.FORMAT_L8)
+	for z in cells:
+		for x in cells:
+			var s := 0.0
+			for j in range(-1, 2):
+				for i in range(-1, 2):
+					var cx := clampi(x + i, 0, cells - 1)
+					var cz := clampi(z + j, 0, cells - 1)
+					if grid[cz * cells + cx] == type and not (type == ROCK and _is_frame(cx, cz)):
+						s += (2.0 if i == 0 else 1.0) * (2.0 if j == 0 else 1.0)
+			var v := s / 16.0
+			img.set_pixel(x, z, Color(v, v, v))
+	img.resize(fine_n, fine_n, Image.INTERPOLATE_BILINEAR)
+	return img.get_data()
+
+func _build_fields() -> void:
+	fine_n = cells * SUB
+	var n := fine_n
+	var wsrc := _coarse_blur(WATER)
+	var rsrc := _coarse_blur(ROCK)
+	var noises: Array[PackedByteArray] = []
+	for k in 2:
+		var nz := FastNoiseLite.new()
+		nz.seed = world_seed + 21 + k * 17
+		nz.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+		nz.frequency = 0.07 * FINE
+		nz.fractal_octaves = 2
+		noises.append(nz.get_image(n, n).get_data())
+	var amp := WOBBLE / FINE * 2.0 / 255.0
+	var na := noises[0]
+	var nb := noises[1]
+	var wf := PackedByteArray()
+	var rf := PackedByteArray()
+	wf.resize(n * n)
+	rf.resize(n * n)
+	var i := 0
+	for z in n:
+		for x in n:
+			var j := clampi(z + roundi((nb[i] - 127.5) * amp), 0, n - 1) * n + clampi(x + roundi((na[i] - 127.5) * amp), 0, n - 1)
+			wf[i] = wsrc[j]
+			rf[i] = rsrc[j]
+			i += 1
+	# Mép cong có thể khép kín lối hẹp: chỗ đất nào không đi tới được từ giữa bản đồ thì thành đá
+	var vis := PackedByteArray()
+	vis.resize(n * n)
+	vis.fill(0)
+	var lo := SUB
+	var hi := n - SUB
+	for z in n:   # dải viền coi như đã thăm -> khỏi kiểm tra biên trong vòng loang
+		for x in n:
+			if x < lo or z < lo or x >= hi or z >= hi:
+				vis[z * n + x] = 1
+	var start := int(n * 0.5) * n + int(n * 0.5)
+	var queue := PackedInt32Array([start])
+	vis[start] = 1
+	var head := 0
+	while head < queue.size():
+		var c := queue[head]
+		head += 1
+		for k in [c + 1, c - 1, c + n, c - n]:
+			if vis[k] == 0 and wf[k] < SOLID_T and rf[k] < SOLID_T:
+				vis[k] = 1
+				queue.append(k)
+	for z in range(lo, hi):
+		for x in range(lo, hi):
+			var q := z * n + x
+			if vis[q] == 0 and wf[q] < SOLID_T and rf[q] < SOLID_T:
+				rf[q] = 255
+	water_f = wf
+	rock_f = rf
+
+# Gộp các điểm mịn bị chặn thành ít hình chữ nhật nhất có thể (gộp theo hàng rồi nối dọc)
+func _fine_rects(arr: PackedByteArray) -> Array[Rect2]:
+	var n := fine_n
+	var out: Array[Rect2] = []
+	var open := {}
+	for z in range(SUB, n - SUB):
+		var next := {}
+		var x := SUB
+		while x < n - SUB:
+			if arr[z * n + x] < SOLID_T:
+				x += 1
+				continue
+			var s := x
+			while x < n - SUB and arr[z * n + x] >= SOLID_T:
+				x += 1
+			var key := s * 4096 + x
+			if open.has(key):
+				var k: int = open[key]
+				var r := out[k]
+				r.size.y += FINE
+				out[k] = r
+				next[key] = k
+			else:
+				out.append(Rect2(-HALF + s * FINE, -HALF + z * FINE, (x - s) * FINE, FINE))
+				next[key] = out.size() - 1
+		open = next
+	return out
+
+func _field_texture(arr: PackedByteArray) -> ImageTexture:
+	return ImageTexture.create_from_image(Image.create_from_data(fine_n, fine_n, false, Image.FORMAT_L8, arr))
 
 var ground_mat: StandardMaterial3D
 
@@ -156,8 +292,8 @@ func _build_cells(type: int) -> void:
 	if rects.is_empty():
 		return
 
-	# Hình hiển thị không vẽ theo ô vuông nữa: một tấm phẳng phủ cả bản đồ, shader đọc "mặt nạ" ô
-	# (làm mờ + bẻ cong bằng noise) nên mép hồ và bãi đá lồi lõm tự nhiên. Va chạm vẫn theo ô.
+	# Hình hiển thị: một tấm phẳng phủ cả bản đồ, shader đọc hình bờ mịn (water_f / rock_f).
+	# Va chạm dựng từ đúng mảng đó nên mép nhìn thấy và mép chặn đường trùng nhau.
 	if type == ROCK:
 		_build_cliffs(rects)
 		_build_mask_plane(ROCK, 0.03)
@@ -169,7 +305,7 @@ func _build_cells(type: int) -> void:
 	body.collision_layer = LAYER_WATER if type == WATER else LAYER_SOLID
 	body.collision_mask = 0
 	add_child(body)
-	for r in rects:
+	for r in _fine_rects(water_f if type == WATER else rock_f):
 		var box := BoxShape3D.new()
 		box.size = Vector3(r.size.x, 3.0, r.size.y)
 		var cs := CollisionShape3D.new()
@@ -375,6 +511,8 @@ func _build_cliffs(rects: Array[Rect2]) -> void:
 		var n := int(r.size.x / CELL)
 		for k in n:
 			var c := Vector3(r.position.x + (k + 0.5) * CELL, 0.0, r.position.y + r.size.y * 0.5)
+			if fine_value(rock_f, c.x, c.z) < 100:   # ô mép bị bo tròn mất: không dựng đá chỗ đi xuyên được
+				continue
 			var cell := world_to_cell(c)
 			var inner := 0   # ô càng ở sâu trong bãi đá thì đá càng to, càng cao -> mép thoai thoải
 			for d: Vector2i in DIRS:
@@ -493,28 +631,16 @@ func _build_outside(rng: RandomNumberGenerator) -> void:
 
 # ---------- Mặt nước: gợn sóng, phản chiếu (SSR + fresnel), lấp lánh ánh trăng, bọt ven bờ ----------
 
-# Hàm dùng chung: đọc mặt nạ ô, làm mờ 5 điểm và bẻ cong mép bằng noise -> hình dạng tròn trịa, lồi lõm
+# Hàm dùng chung: đọc hình bờ mịn (đã làm mờ + bẻ cong trên CPU, trùng với va chạm)
 const MASK_FN := """
 uniform sampler2D mask : filter_linear, repeat_disable;
 uniform float map_half = 90.0;
-uniform float cell_n = 90.0;
 varying vec3 wpos;
 void vertex() {
 	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 }
 float shape(vec2 p) {
-	vec2 muv = (p + map_half) / (2.0 * map_half);
-	vec2 wob = vec2(texture(sparkle, p * 0.045).r, texture(sparkle, p * 0.045 + vec2(0.37, 0.71)).r) - 0.5;
-	muv += wob * 1.6 / cell_n;
-	float t = 1.0 / cell_n;
-	float m = 0.0;
-	for (int i = -1; i <= 1; i++) {
-		for (int j = -1; j <= 1; j++) {
-			float w = (i == 0 ? 2.0 : 1.0) * (j == 0 ? 2.0 : 1.0);   // trọng số 1-2-1: làm mờ mịn, mép không vỡ vụn
-			m += texture(mask, muv + vec2(float(i), float(j)) * t).r * w;
-		}
-	}
-	return m / 16.0;
+	return texture(mask, (p + map_half) / (2.0 * map_half)).r;
 }
 """
 
@@ -547,7 +673,7 @@ uniform sampler2D sparkle : filter_linear_mipmap, repeat_enable;
 void fragment() {
 	float m = shape(wpos.xz);
 	if (m < 0.5) discard;
-	float edge = smoothstep(0.5, 0.66, m);   // 0 sát bờ -> 1 giữa hồ
+	float edge = smoothstep(0.5, 0.6, m);   // 0 sát bờ -> 1 giữa hồ
 	vec2 uv = wpos.xz * 0.06;
 	vec3 na = texture(wave_a, uv + TIME * vec2(0.012, 0.007)).rgb;
 	vec3 nb = texture(wave_b, uv * 1.7 - TIME * vec2(0.009, 0.015)).rgb;
@@ -563,20 +689,30 @@ void fragment() {
 	SPECULAR = 0.9;
 	float sp = texture(sparkle, wpos.xz * 0.35 + TIME * vec2(0.05, -0.03)).r * texture(sparkle, wpos.xz * 0.27 - TIME * vec2(0.04, 0.06)).r;
 	float foam = (1.0 - smoothstep(0.5, 0.545, m)) * (0.55 + 0.45 * sin(TIME * 1.8 + (wpos.x - wpos.z) * 0.9));
-	EMISSION = vec3(0.75, 0.85, 1.0) * smoothstep(0.52, 0.6, sp) * 0.35 + sky * fres * 0.2 + vec3(0.45, 0.55, 0.6) * foam * 0.5;
+	EMISSION = vec3(0.75, 0.85, 1.0) * smoothstep(0.52, 0.6, sp) * 0.35 + sky * fres * 0.2 + vec3(0.45, 0.55, 0.6) * foam * 0.2;
 }
 """
 
+# Bọt sóng ven bờ: dải sáng mỏng đúng mép nước + các lằn sóng nhỏ chạy vào bờ, đứt quãng theo noise
 const FOAM_SHADER := """
 shader_type spatial;
-render_mode unshaded, blend_add, depth_draw_never, cull_disabled, shadows_disabled;
-varying vec3 wpos;
-void vertex() { wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
+render_mode unshaded, blend_add, depth_draw_never, cull_back, shadows_disabled;
+uniform sampler2D sparkle : filter_linear_mipmap, repeat_enable;
+uniform float strength = 1.0;
+""" + MASK_FN + """
 void fragment() {
-	float edge = 1.0 - UV.y;   // sáng sát bờ, mờ dần ra giữa hồ
-	float wave = 0.5 + 0.5 * sin(TIME * 1.6 + (wpos.x + wpos.z) * 1.3);
-	ALBEDO = vec3(0.55, 0.7, 0.8);
-	ALPHA = pow(edge, 3.0) * (0.08 + 0.14 * wave);
+	float m = shape(wpos.xz);
+	if (m < 0.47 || m > 0.72) discard;
+	float n = texture(sparkle, wpos.xz * 0.11 + TIME * vec2(0.01, -0.008)).r;
+	float n2 = texture(sparkle, wpos.xz * 0.37 - TIME * vec2(0.02, 0.015)).r;
+	float d = m - 0.5;                      // < 0 là trên bờ, > 0 là ra giữa hồ
+	float line = exp(-d * d * 20000.0);      // vệt bọt sát mép
+	float wash = sin(TIME * 0.9 + n * 6.28) * 0.012;
+	float lap = exp(-pow(d - 0.03 - wash, 2.0) * 6000.0) * smoothstep(0.35, 0.65, n);   // lằn sóng vỗ vào
+	float stripes = smoothstep(0.75, 1.0, sin(d * 140.0 + TIME * 1.7 + n * 9.0)) * smoothstep(0.2, 0.0, d) * step(0.0, d);
+	float a = (line * (0.25 + 0.25 * n2) + lap * 0.3 + stripes * 0.15 * n2) * strength;
+	ALBEDO = vec3(0.6, 0.75, 0.85) * a;
+	ALPHA = clamp(a, 0.0, 1.0);
 }
 """
 
@@ -612,7 +748,6 @@ static func water_material() -> ShaderMaterial:
 
 # Bọt sóng ven bờ + lá sen, hoa sen và lau sậy rải trên mặt hồ
 func _build_shore() -> void:
-	var foam: Array = []
 	var pads: Array = []
 	var reeds: Array = []
 	var rng := RandomNumberGenerator.new()
@@ -622,38 +757,34 @@ func _build_shore() -> void:
 			if grid[z * cells + x] != WATER:
 				continue
 			var c := cell_center(x, z)
-			for d: Vector2i in DIRS:
-				var nb := get_cell(Vector2i(x, z) + d)
-				if nb == WATER:
-					continue
-				# dải bọt: rộng 1 ô, mép ngoài nằm ở bờ, quay vào trong hồ
-				var dir := Vector3(d.x, 0, d.y)
-				var pos := Vector3(c.x, 0.13, c.y) + dir * (CELL * 0.5 - 0.45)
-				var basis := Basis(Vector3.UP, atan2(dir.x, dir.z))
-				foam.append(Transform3D(basis.scaled(Vector3(CELL, 1.0, 0.9)), pos))
-				if rng.randf() < 0.35:
-					reeds.append(_xf(Vector3(c.x, 0.0, c.y) + dir * (CELL * 0.5 + 0.1) + Vector3(rng.randf_range(-0.8, 0.8), 0, rng.randf_range(-0.8, 0.8)) * Vector3(absf(dir.z), 0, absf(dir.x)), rng.randf() * TAU, rng.randf_range(0.5, 0.8)))
+			# lau sậy mọc đúng mép nước (theo hình bờ mịn), lá sen chỉ ở chỗ nước sâu hơn
+			for _t in 3:
+				var q := c + Vector2(rng.randf_range(-2.0, 2.0), rng.randf_range(-2.0, 2.0))
+				var v := fine_value(water_f, q.x, q.y)
+				if v >= 95 and v <= 140 and rng.randf() < 0.3:
+					reeds.append(_xf(Vector3(q.x, 0.0, q.y), rng.randf() * TAU, rng.randf_range(0.5, 0.8)))
 			if rng.randf() < 0.12:
-				pads.append(_xf(Vector3(c.x + rng.randf_range(-0.6, 0.6), 0.12, c.y + rng.randf_range(-0.6, 0.6)), rng.randf() * TAU, rng.randf_range(0.6, 1.0)))
-	if false and not foam.is_empty():   # bọt ven bờ trông thành ô vuông trên lưới, tạm tắt
-		var mm := MultiMesh.new()
-		mm.transform_format = MultiMesh.TRANSFORM_3D
-		var pm := PlaneMesh.new()
-		pm.size = Vector2(1, 1)   # UV.y = 0 ở phía +Z... đặt sao cho mép bờ sáng nhất
-		pm.orientation = PlaneMesh.FACE_Y
-		mm.mesh = pm
-		mm.instance_count = foam.size()
-		for i in foam.size():
-			mm.set_instance_transform(i, foam[i])
-		var mmi := MultiMeshInstance3D.new()
-		mmi.multimesh = mm
-		var fm := ShaderMaterial.new()
+				var q2 := c + Vector2(rng.randf_range(-0.6, 0.6), rng.randf_range(-0.6, 0.6))
+				if fine_value(water_f, q2.x, q2.y) >= 175:
+					pads.append(_xf(Vector3(q2.x, 0.12, q2.y), rng.randf() * TAU, rng.randf_range(0.6, 1.0)))
+	if foam_on:
+		var fmat := ShaderMaterial.new()
 		var fs := Shader.new()
 		fs.code = FOAM_SHADER
-		fm.shader = fs
-		mmi.material_override = fm
-		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		add_child(mmi)
+		fmat.shader = fs
+		fmat.set_shader_parameter("mask", _field_texture(water_f))
+		fmat.set_shader_parameter("map_half", HALF)
+		fmat.set_shader_parameter("sparkle", water_material().get_shader_parameter("sparkle"))
+		fmat.set_shader_parameter("strength", foam_strength)
+		var fpm := PlaneMesh.new()
+		fpm.size = Vector2(HALF * 2.0, HALF * 2.0)
+		var fmi := MeshInstance3D.new()
+		fmi.name = "Foam"
+		fmi.mesh = fpm
+		fmi.material_override = fmat
+		fmi.position.y = 0.12
+		fmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(fmi)
 	var lily := Models.mesh("lotus")
 	if lily != null and not pads.is_empty():
 		var mm2 := MultiMesh.new()
@@ -682,7 +813,7 @@ func _build_grass(rng: RandomNumberGenerator) -> void:
 	while grass.size() < 4200 and tries < 20000:
 		tries += 1
 		var p := Vector2(rng.randf_range(-lim, lim), rng.randf_range(-lim, lim))
-		if get_cell(world_to_cell(Vector3(p.x, 0, p.y))) == WATER:
+		if absf(p.x) < HALF and absf(p.y) < HALF and fine_value(water_f, p.x, p.y) >= 110:
 			continue
 		var d := patch.get_noise_2d(p.x, p.y)
 		if d < -0.1:
@@ -700,12 +831,7 @@ var _rock_mat: ShaderMaterial
 
 # Tấm phẳng phủ bản đồ, shader vẽ hồ / bãi đá theo mặt nạ ô
 func _build_mask_plane(type: int, y: float) -> void:
-	var img := Image.create(cells, cells, false, Image.FORMAT_R8)
-	for z in cells:
-		for x in cells:
-			var on := grid[z * cells + x] == type and not (type == ROCK and _is_frame(x, z))
-			img.set_pixel(x, z, Color(1, 1, 1) if on else Color(0, 0, 0))
-	var tex := ImageTexture.create_from_image(img)
+	var tex := _field_texture(water_f if type == WATER else rock_f)
 	var mat: ShaderMaterial
 	if type == WATER:
 		mat = water_material()

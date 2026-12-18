@@ -170,11 +170,11 @@ func refresh() -> void:
 		_tile_label(v, "Tối đa" if maxed else "%d vàng" % Shop.price(item), 14, UiStyle.TEXT_MUTED if maxed else price_col)
 	_show_detail()
 
-func _tile_label(parent: Node, text: String, size: int, color: Color) -> Label:
+func _tile_label(parent: Node, text: String, fsize: int, color: Color) -> Label:
 	var l := Label.new()
 	l.text = text
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_font_size_override("font_size", fsize)
 	l.add_theme_color_override("font_color", color)
 	l.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	parent.add_child(l)

@@ -66,7 +66,6 @@ func _shoot(from: Vector3) -> Node3D:
 	if target == null:
 		return null
 	var to := target.global_position + Vector3(0, 0.6, 0)
-	var dir := to - from
 	Fx.bolt(get_tree().current_scene, from, to, _color(), 0.14, 0.15)
 	Fx.hit(get_tree().current_scene, from, _color())
 	player.deal_damage(target, damage * player.damage_mult, self)

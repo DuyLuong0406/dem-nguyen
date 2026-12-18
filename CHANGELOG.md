@@ -3,6 +3,9 @@
 Ghi lại những gì mới trong từng giai đoạn phát triển, mới nhất ở trên cùng.
 
 ## [Chưa phát hành]
+- **Bờ hồ chặn đúng chỗ nhìn thấy:** hình bờ hồ và bãi đá giờ tính mịn từng 0,5 m, dùng chung cho hình vẽ và va chạm, nên không còn bị chặn giữa trời hay lội được ra nước. Lau sậy mọc đúng mép nước.
+- **Bọt sóng ven bờ trở lại:** viền bọt mỏng sát mép và lằn sóng nhỏ vỗ vào bờ; chỉnh hoặc tắt trong F1.
+- **Dọn cảnh báo:** sửa hết 15 cảnh báo GDScript (biến trùng tên, chia số nguyên, biến không dùng).
 - **Hồ và núi lồi lõm tự nhiên:** mép hồ và bãi đá không còn vuông theo ô, có bờ nước nông màu bùn và gợn bọt; núi đá to dần vào giữa, thấp dần ra mép.
 - **Sửa lỗi:** bấm Tab bị lỗi khi có vũ khí không có trạng thái tiến hóa.
 - **Đấu trường rộng hơn:** bản đồ 180 x 180 (trước 120 x 120). Viền đá xám thay bằng rặng tre hai lớp. Bên ngoài là làng quê: ruộng lúa, nhà tranh, cổng làng 4 phía, đình làng, cây đa, đống rơm, đèn lồng.

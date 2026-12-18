@@ -41,19 +41,19 @@ func _activate() -> void:
 
 func _tick(delta: float) -> void:
 	for i in range(traps.size() - 1, -1, -1):
-		var tr: Dictionary = traps[i]
-		tr["left"] -= delta
+		var trap: Dictionary = traps[i]
+		trap["left"] -= delta
 		var sprung := false
 		for e: Node3D in get_tree().get_nodes_in_group("enemy"):
-			var off: Vector3 = e.global_position - tr["pos"]
+			var off: Vector3 = e.global_position - trap["pos"]
 			off.y = 0.0
 			if off.length() < 0.9 * e.size_mult:
 				sprung = true
 				break
 		if sprung:
-			_spring(tr["pos"])
-		if sprung or tr["left"] <= 0.0:
-			tr["node"].queue_free()
+			_spring(trap["pos"])
+		if sprung or trap["left"] <= 0.0:
+			trap["node"].queue_free()
 			traps.remove_at(i)
 
 func _spring(pos: Vector3) -> void:

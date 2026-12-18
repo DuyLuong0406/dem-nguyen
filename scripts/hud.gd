@@ -568,8 +568,9 @@ func on_kill_combo() -> void:
 	if combo_reward_every > 0 and combo % combo_reward_every == 0 and player != null:
 		for g in get_tree().get_nodes_in_group("gem"):
 			g.pull = true
-		player.add_gold(combo / combo_reward_every * 5)
-		announce("LIÊN SÁT %d! Hút ngọc + %d vàng" % [combo, combo / combo_reward_every * 5], Color(1.0, 0.6, 0.3))
+		var reward := int(combo / float(combo_reward_every)) * 5
+		player.add_gold(reward)
+		announce("LIÊN SÁT %d! Hút ngọc + %d vàng" % [combo, reward], Color(1.0, 0.6, 0.3))
 
 func _update_combo(delta: float) -> void:
 	if combo == 0:
