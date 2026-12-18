@@ -3,6 +3,7 @@
 Ghi lại những gì mới trong từng giai đoạn phát triển, mới nhất ở trên cùng.
 
 ## [Chưa phát hành]
+- **Khó hơn:** quái đánh đau hơn ngay từ đầu (sát thương x1,4) và tăng nhanh gấp đôi theo thời gian; máu quái tăng nhanh hơn khoảng 40%; quái ra dày hơn và nhanh dần đều. Lên cấp cần nhiều kinh nghiệm hơn, cấp càng cao càng chậm. Chỉnh tất cả trong F1.
 - **4 vũ khí mới:** Gạo muối (rắc hình quạt về phía quái gần nhất), Tù và (thổi sóng âm đẩy lùi), Con quay (những con quay tự đuổi quái), Chông tre (cắm hàng chông dưới chân quái). Mỗi món có một dạng tiến hóa: Gạo Nếp Thần, Tù Và Gọi Gió, Con Quay Gió Lốc, Trận Chông Bát Quái.
 - **2 kỹ năng mới:** Chiêng đồng [X] (đánh chiêng làm choáng quái quanh mình) và Nén hương [B] (cắm hương tạo vùng hồi máu, làm chậm và đốt quái). Cả hai đều tiến hóa được.
 - **6 nâng cấp phụ mới:** Ống tiền, Khăn rằn, Nghé con, Sừng trâu, Hạt sen, Vòng bạc (mỗi món là "cặp" tiến hóa của một vũ khí/kỹ năng mới).

@@ -61,20 +61,21 @@ const EVENTS := preload("res://scripts/events.gd")
 # Cân bằng: mỗi phút quái mạnh thêm bao nhiêu (menu F1 chỉnh được)
 # Hệ số = đầu trận + tăng đều × phút + tăng tốc × phút²: đầu trận yếu, về sau mạnh dần nhanh hơn
 @export var hp_start: float = 0.6
-@export var hp_growth: float = 0.18
-@export var hp_accel: float = 0.02
+@export var hp_growth: float = 0.25
+@export var hp_accel: float = 0.03
 @export var boss_hp_growth: float = 0.6   # mỗi boss sau có thêm 60% máu so với boss đầu
 # Kiểu Vampire Survivors: luôn giữ tối thiểu ngần này quái quanh người chơi, tăng theo phút
 @export var min_alive_base: int = 12
-@export var min_alive_per_min: float = 14.0
-@export var dmg_start: float = 0.7
-@export var dmg_growth: float = 0.03
-@export var dmg_accel: float = 0.004
+@export var min_alive_per_min: float = 18.0
+@export var dmg_start: float = 1.0
+@export var dmg_growth: float = 0.07
+@export var dmg_accel: float = 0.008
 # Đàn quái: vào lúc ngẫu nhiên, một bầy ma ùa tới từ một hướng
 # Cuối trận (từ phút late_start): quái ra nhanh, đông, trâu hơn; hồi máu bị Âm khí giảm
 @export var late_start: float = 8.0
 @export var late_hp_accel: float = 0.06       # máu cộng thêm × (phút sau late_start)²
-@export var late_spawn_boost: float = 0.25    # mỗi phút sau late_start: tốc sinh quái +25%
+@export var late_spawn_boost: float = 0.25
+@export var spawn_speedup: float = 0.085     # mỗi phút: khoảng cách giữa các lượt sinh quái ngắn lại bấy nhiêu giây    # mỗi phút sau late_start: tốc sinh quái +25%
 @export var heal_penalty: float = 0.3         # Âm khí: giảm 30% hồi máu
 @export var horde_min_gap: float = 90.0
 @export var horde_max_gap: float = 170.0
@@ -334,7 +335,7 @@ func _is_elite_wave() -> bool:
 
 func _update_spawn_interval() -> void:
 	var late := maxf(elapsed / 60.0 - late_start, 0.0)
-	spawn_timer.wait_time = maxf(0.3, 1.1 - elapsed / 60.0 * 0.07) / (1.0 + late * late_spawn_boost) * spawn_rate_mult
+	spawn_timer.wait_time = maxf(0.25, 1.1 - elapsed / 60.0 * spawn_speedup) / (1.0 + late * late_spawn_boost) * spawn_rate_mult
 
 func _on_new_wave() -> void:
 	_update_spawn_interval()
