@@ -59,21 +59,12 @@ func _plant() -> void:
 		mi.scale = Vector3(player.area(radius), 1.0, player.area(radius))
 		mi.top_level = true
 		add_child(mi)
-		# Bông sen ở giữa: vài cánh hoa phát sáng
-		for k in 6:
-			var petal := MeshInstance3D.new()
-			var pm := SphereMesh.new()
-			pm.radius = 0.22
-			pm.height = 0.18
-			pm.radial_segments = 6
-			pm.rings = 3
-			petal.mesh = pm
-			petal.material_override = _petal_mat()
-			petal.scale = Vector3(1.0, 1.0, 2.2) / mi.scale.x
-			var ang := TAU * k / 6.0
-			petal.position = Vector3(sin(ang) * 0.28 / mi.scale.x, 0.12, cos(ang) * 0.28 / mi.scale.x)
-			petal.rotation.y = ang
-			mi.add_child(petal)
+		# Bông sen nở giữa vùng nước
+		var flower: MeshInstance3D = Models.make("lotus", 1.1 / mi.scale.x, Color.WHITE, 0.25)
+		if flower != null:
+			flower.scale = Vector3(1.1 / mi.scale.x, 1.1, 1.1 / mi.scale.z)
+			flower.position.y = 0.05
+			mi.add_child(flower)
 		mi.global_position = pos + Vector3(0, 0.16, 0)   # nổi trên mặt nước (mặt hồ cao 0.1) để khỏi nhấp nháy
 		flowers.append({"node": mi, "pos": pos, "left": player.dur(life), "tick": 0.0})
 

@@ -44,13 +44,7 @@ func _throw() -> void:
 			pos = player.global_position + Vector3(randf_range(-5, 5), 0, randf_range(-5, 5))
 		else:
 			pos = (near.pick_random() as Node3D).global_position
-		var stick := CylinderMesh.new()
-		stick.top_radius = 0.1
-		stick.bottom_radius = 0.1
-		stick.height = 0.45
-		var mi := MeshInstance3D.new()
-		mi.mesh = stick
-		mi.material_override = Fx.glow_mat(Color(1.0, 0.15, 0.1), 1.0)
+		var mi: MeshInstance3D = Models.make("firecracker", 1.4)
 		mi.top_level = true
 		add_child(mi)
 		mi.global_position = Vector3(pos.x, 0.3, pos.z)

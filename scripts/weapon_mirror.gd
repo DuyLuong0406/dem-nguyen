@@ -22,15 +22,9 @@ var clock := 0.0
 var built_sig := ""
 
 func _ready() -> void:
-	var disc := CylinderMesh.new()
-	disc.top_radius = 0.35
-	disc.bottom_radius = 0.35
-	disc.height = 0.06
-	disc.radial_segments = 8
-	mirror = MeshInstance3D.new()
-	mirror.mesh = disc
-	mirror.material_override = Fx.glow_mat(Color(1.0, 0.9, 0.55), 1.5)
+	mirror = Models.make("mirror", 1.1, Color.WHITE, 0.3)   # gương bát quái lơ lửng trên đầu
 	mirror.position.y = 2.1
+	mirror.add_child(Fx.glow_sprite(Color(1.0, 0.9, 0.6), 1.2, 0.8))
 	add_child(mirror)
 
 func _rebuild(n: int, len_m: float) -> void:

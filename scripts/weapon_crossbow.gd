@@ -55,15 +55,11 @@ func _fire() -> void:
 	for i in n:
 		var ang := (i - (n - 1) / 2.0) * 0.18
 		var dir := base_dir.rotated(Vector3.UP, ang)
-		var box := BoxMesh.new()
-		box.size = Vector3(0.1, 0.1, 0.9)
-		var mi := MeshInstance3D.new()
-		mi.mesh = box
-		mi.material_override = Fx.glow_mat(Color(1.0, 0.85, 0.35), 2.0)
+		var mi: MeshInstance3D = Models.make("bolt", 1.3, Color.WHITE, 0.15)
 		mi.top_level = true
 		add_child(mi)
 		var head := Fx.glow_sprite(Color(1.0, 0.8, 0.3), 0.8, 1.4)
-		head.position = Vector3(0, 0, -0.45)
+		head.position = Vector3(0, 0, -0.55)
 		mi.add_child(head)
 		Fx.trail(mi, Color(1.0, 0.75, 0.3), 0.28, 16)
 		mi.global_position = player.global_position + Vector3(0, 0.8, 0)

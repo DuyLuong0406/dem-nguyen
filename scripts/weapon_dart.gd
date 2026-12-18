@@ -31,37 +31,12 @@ func _throw() -> void:
 		# xòe nhẹ khi có nhiều phi tiêu
 		var spread := (i - (n - 1) * 0.5) * 0.18
 		var dir := base_dir.rotated(Vector3.UP, spread).normalized()
-		var mesh := CylinderMesh.new()
-		mesh.top_radius = 0.045
-		mesh.bottom_radius = 0.045
-		mesh.height = 0.75
-		var mi := MeshInstance3D.new()
-		mi.mesh = mesh
-		mi.material_override = Fx.glow_mat(Color(1.0, 0.85, 0.3) if evolved else Color(0.5, 0.85, 0.3), 0.5)
-		var tip_mesh := CylinderMesh.new()
-		tip_mesh.top_radius = 0.0
-		tip_mesh.bottom_radius = 0.06
-		tip_mesh.height = 0.18
-		var tip := MeshInstance3D.new()
-		tip.mesh = tip_mesh
-		tip.material_override = Fx.glow_mat(Color(0.25, 0.2, 0.1), 0.0)
-		tip.position.y = 0.45
-		mi.add_child(tip)
-		var joint_mesh := CylinderMesh.new()
-		joint_mesh.top_radius = 0.06
-		joint_mesh.bottom_radius = 0.06
-		joint_mesh.height = 0.04
-		var joint := MeshInstance3D.new()
-		joint.mesh = joint_mesh
-		joint.material_override = Fx.glow_mat(Color(0.3, 0.55, 0.15), 0.0)
-		mi.add_child(joint)
-		# Hình trụ đứng dọc trục Y: xoay nằm ngang để mũi nhọn chỉ về phía trước
+		var mi: MeshInstance3D = Models.make("dart", 1.1, Color(1.0, 0.85, 0.5) if evolved else Color.WHITE, 0.3 if evolved else 0.0)
 		mi.top_level = true
 		add_child(mi)
 		Fx.trail(mi, Color(1.0, 0.85, 0.3) if evolved else Color(0.55, 0.95, 0.35), 0.25, 12)
 		mi.global_position = player.global_position + dir * 0.6
 		mi.look_at(mi.global_position + dir, Vector3.UP)
-		mi.rotate_object_local(Vector3.RIGHT, -PI / 2.0)
 		mi.scale = Vector3.ONE * player.area_mult
 		darts.append({"node": mi, "dir": dir, "life": player.dur(life), "hits": [], "left": pierce})
 

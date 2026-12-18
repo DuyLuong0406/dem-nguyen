@@ -287,7 +287,7 @@ func _boss_process(delta: float, dir: Vector3) -> bool:
 			velocity = charge_dir * CHARGE_SPEED
 			move_and_slide()
 			if Engine.get_physics_frames() % 3 == 0:
-				Fx.burst(get_tree().current_scene, global_position, tint, 3, 0.25, 3.0, 0.4)
+				Fx.burst(get_tree().current_scene, global_position, tint * 0.5, 3, 0.25, 3.0, 0.4)
 			if boss_timer <= 0.0:
 				boss_state = BossState.CHASE
 				boss_timer = CHARGE_COOLDOWN

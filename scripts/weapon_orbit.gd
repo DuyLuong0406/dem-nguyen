@@ -29,37 +29,21 @@ func _rebuild() -> void:
 	# Đèn lồng giấy đỏ (tiến hóa: xanh ma trơi), nắp và đáy vàng đồng
 	var body_color := Color(0.3, 0.9, 1.0) if evolved else Color(1.0, 0.25, 0.12)
 	var mat := Fx.glow_mat(body_color, 1.6)
-	var cap_mat := Fx.glow_mat(Color(1.0, 0.78, 0.3), 0.4)
 
 	var n := orb_count + int(player.amount_bonus)
 	var a_mult: float = player.area_mult
 	built_count = n
 	built_area = a_mult
 	for i in n:
-		var sphere := SphereMesh.new()
-		sphere.radius = 0.32 * a_mult
-		sphere.height = 0.8 * a_mult
-		var orb := MeshInstance3D.new()
-		orb.mesh = sphere
-		orb.material_override = mat
-		orb.add_child(Fx.glow_sprite(body_color, 1.6 * a_mult, 0.9))   # quầng sáng đèn lồng
-		for y_sign in [-1.0, 1.0]:
-			var cap := CylinderMesh.new()
-			cap.top_radius = 0.16 * a_mult
-			cap.bottom_radius = 0.16 * a_mult
-			cap.height = 0.1 * a_mult
-			var cap_mi := MeshInstance3D.new()
-			cap_mi.mesh = cap
-			cap_mi.material_override = cap_mat
-			cap_mi.position.y = y_sign * 0.4 * a_mult
-			orb.add_child(cap_mi)
-		var tassel := BoxMesh.new()
-		tassel.size = Vector3(0.04, 0.3, 0.04) * a_mult
-		var t_mi := MeshInstance3D.new()
-		t_mi.mesh = tassel
-		t_mi.material_override = cap_mat
-		t_mi.position.y = -0.6 * a_mult
-		orb.add_child(t_mi)
+		var orb: MeshInstance3D = Models.make("lantern", 1.5 * a_mult, Color(0.5, 1.0, 1.0) if evolved else Color.WHITE, 0.5)
+		if orb == null:
+			var sphere := SphereMesh.new()
+			sphere.radius = 0.32 * a_mult
+			sphere.height = 0.8 * a_mult
+			orb = MeshInstance3D.new()
+			orb.mesh = sphere
+			orb.material_override = mat
+		orb.add_child(Fx.glow_sprite(body_color, 1.8, 0.35))   # quầng sáng đèn lồng (mờ để vẫn thấy hình đèn)
 		var a := TAU * i / n
 		orb.position = Vector3(cos(a), 0.0, sin(a)) * radius * a_mult
 		add_child(orb)

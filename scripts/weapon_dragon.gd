@@ -26,22 +26,16 @@ func _rebuild() -> void:
 		n.queue_free()
 	nodes.clear()
 	for i in segments:
-		var b := SphereMesh.new()   # đốt thân tròn, nhỏ dần về đuôi
-		var s := 0.55 if i == 0 else 0.42 - i * 0.017
-		b.radius = s * 0.5
-		b.height = s * 0.8
-		b.radial_segments = 10
-		b.rings = 5
-		var mi := MeshInstance3D.new()
-		mi.mesh = b
-		mi.material_override = Fx.glow_mat(Color(1.0, 0.25, 0.15) if i == 0 else Color(1.0, 0.75, 0.2) if i % 2 == 0 else Color(0.9, 0.2, 0.15), 0.8)
+		var sz := 1.7 if i == 0 else 1.4 - i * 0.04   # thân nhỏ dần về đuôi
+		var mi: MeshInstance3D = Models.make("dragon_head" if i == 0 else "dragon_body", sz,
+			Color(1.0, 0.85, 0.5) if evolved else Color.WHITE, 0.35)
 		mi.top_level = true
 		add_child(mi)
 		if i == 0:
-			mi.add_child(Fx.glow_sprite(Color(1.0, 0.5, 0.15), 1.6, 1.2))
+			mi.add_child(Fx.glow_sprite(Color(1.0, 0.5, 0.15), 1.6, 0.4))
 			Fx.trail(mi, Color(1.0, 0.55, 0.2), 0.4, 20)
 		elif i % 3 == 0:
-			mi.add_child(Fx.glow_sprite(Color(1.0, 0.7, 0.25), 0.9, 0.8))
+			mi.add_child(Fx.glow_sprite(Color(1.0, 0.7, 0.25), 0.9, 0.3))
 		nodes.append(mi)
 
 func _physics_process(delta: float) -> void:
@@ -56,7 +50,11 @@ func _physics_process(delta: float) -> void:
 		var rr := r * (1.0 + 0.25 * sin(a * 2.3))
 		var pos := p + Vector3(cos(a) * rr, 1.0 + 0.3 * sin(a * 3.0), sin(a) * rr)
 		var node: MeshInstance3D = nodes[i]
+		var ahead := p + Vector3(cos(a + 0.05) * rr, pos.y, sin(a + 0.05) * rr)
+		ahead.y = pos.y
 		node.global_position = pos
+		if ahead.distance_squared_to(pos) > 0.0001:
+			node.look_at(ahead, Vector3.UP)   # đầu và đốt thân hướng theo đường bay
 		for e: Node3D in enemies:
 			var off := e.global_position - pos
 			off.y = 0.0

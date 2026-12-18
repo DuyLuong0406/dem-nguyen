@@ -18,13 +18,7 @@ var spin := 0.0
 var stick: MeshInstance3D
 
 func _ready() -> void:
-	var c := CylinderMesh.new()
-	c.top_radius = 0.07
-	c.bottom_radius = 0.07
-	c.height = 1.0
-	stick = MeshInstance3D.new()
-	stick.mesh = c
-	stick.material_override = Fx.glow_mat(Color(0.55, 0.8, 0.3), 0.4)
+	stick = Models.make("staff", 1.0, Color.WHITE, 0.1)
 	stick.top_level = true
 	stick.visible = false
 	add_child(stick)
@@ -36,9 +30,9 @@ func _physics_process(delta: float) -> void:
 		var r: float = player.area(radius)
 		var a := (1.0 - spin / 0.3) * TAU
 		stick.visible = spin > 0.0
-		stick.scale = Vector3(1, r, 1)
+		stick.scale = Vector3(1.3, 1.3, r / 2.4)   # gậy dài bằng tầm quét
 		stick.global_position = player.global_position + Vector3(cos(a), 0.0, sin(a)) * r * 0.5 + Vector3(0, 0.9, 0)
-		stick.global_rotation = Vector3(0, -a, PI / 2)
+		stick.global_rotation = Vector3(0, atan2(-cos(a), -sin(a)), 0)
 	if timer >= player.cd(interval):
 		timer = 0.0
 		_sweep()

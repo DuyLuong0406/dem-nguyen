@@ -46,6 +46,10 @@ func _physics_process(delta: float) -> void:
 
 func _open() -> void:
 	var rings := 1 + int(player.amount_bonus) + (1 if evolved else 0)
+	var jar: MeshInstance3D = Models.make("urn", 1.0, Color(0.85, 0.75, 1.0) if evolved else Color.WHITE, 0.2)   # hũ hồn bật nắp cạnh người
+	if jar != null:
+		var side: Vector3 = player.last_move_dir.rotated(Vector3.UP, PI / 2)
+		Fx.pop_model(get_tree().current_scene, jar, player.global_position + side * 1.1 + Vector3(0, 0.3, 0), 0.4 * rings + 0.5, 0.4, 1.0)
 	for i in rings:
 		waves.append({"center": player.global_position, "t": 0.0, "hit": {}, "delay": 0.001 + i * 0.35})
 	Sound.play(get_tree(), "skill", 0.2)

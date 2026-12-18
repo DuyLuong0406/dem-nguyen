@@ -35,17 +35,11 @@ func _physics_process(delta: float) -> void:
 	var bronze := Color(1.0, 0.45, 0.2) if evolved else Color(0.85, 0.6, 0.25)
 	Fx.ring(scene, Vector3(center.x, 0.05, center.z), r, bronze, 0.35)
 	Fx.ring(scene, Vector3(center.x, 0.08, center.z), r * 0.6, bronze.lightened(0.3), 0.25)
-	# Mặt trống đồng (đĩa có ngôi sao giữa) nảy lên trên đầu nhân vật
-	var face := CylinderMesh.new()
-	face.top_radius = 0.7
-	face.bottom_radius = 0.75
-	face.height = 0.18
-	Fx.pop_mesh(scene, face, center + Vector3(0, 1.6, 0), bronze, 0.4, Vector3.ONE * 0.6, Vector3.ONE * 1.3)
-	var star := CylinderMesh.new()
-	star.top_radius = 0.25
-	star.bottom_radius = 0.25
-	star.height = 0.2
-	Fx.pop_mesh(scene, star, center + Vector3(0, 1.65, 0), Color(1.0, 0.9, 0.5), 0.4, Vector3.ONE * 0.6, Vector3.ONE * 1.3)
+	# Trống đồng hiện lên trên đầu, nảy theo nhịp đánh
+	var drum: MeshInstance3D = Models.make("drum", 1.0, Color(1.0, 0.6, 0.45) if evolved else Color.WHITE, 0.25)
+	if drum != null:
+		drum.rotation = Vector3(0.5, randf() * TAU, 0)
+		Fx.pop_model(scene, drum, center + Vector3(0, 2.0, 0), 0.5, 0.6, 1.15)
 
 var evolved := false
 

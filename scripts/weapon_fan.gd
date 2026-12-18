@@ -40,7 +40,17 @@ func _gust() -> void:
 		if is_instance_valid(e):
 			e.knockback(off.normalized() * push)
 			e.apply_slow(0.6, 1.5)
-	# Hình: vài đốm gió bay theo hướng quạt
+	# Hình: chiếc quạt ba tiêu phẩy một cái về hướng đang đi
+	var fan_mi: MeshInstance3D = Models.make("fan", 1.6, Color(1.0, 0.9, 0.6) if evolved else Color.WHITE, 0.2)
+	if fan_mi != null:
+		var yaw := atan2(-dir.x, -dir.z)
+		scene.add_child(fan_mi)
+		fan_mi.global_position = p + dir * 0.6 + Vector3(0, 1.2, 0)
+		fan_mi.rotation = Vector3(0.35, yaw + 0.7, 0)
+		var tw := fan_mi.create_tween()
+		tw.tween_property(fan_mi, "rotation:y", yaw - 0.7, 0.22).set_ease(Tween.EASE_OUT)
+		tw.tween_property(fan_mi, "scale", Vector3.ONE * 0.01, 0.12)
+		tw.tween_callback(fan_mi.queue_free)
 	if evolved:
 		Fx.ring(scene, Vector3(p.x, 0.1, p.z), r, Color(0.7, 1.0, 0.85), 0.35)
 	else:

@@ -55,11 +55,8 @@ func _densest_spot(skip: int) -> Vector3:
 	return scored[mini(skip * 3, scored.size() - 1)][1]
 
 func _drop(pos: Vector3) -> void:
-	var box := BoxMesh.new()
-	box.size = Vector3(1.0, 0.7, 1.0) * player.area_mult
-	var mi := MeshInstance3D.new()
-	mi.mesh = box
-	mi.material_override = Fx.glow_mat(Color(1.0, 0.7, 0.3) if evolved else Color(0.75, 0.5, 0.25), 0.6)
+	var mi: MeshInstance3D = Models.make("stamp", 1.2 * player.area_mult, Color(1.0, 0.8, 0.45) if evolved else Color.WHITE, 0.35 if evolved else 0.1)
+	mi.rotation.y = randf() * TAU
 	mi.top_level = true
 	add_child(mi)
 	var ground := Vector3(pos.x, 0.0, pos.z)

@@ -37,6 +37,15 @@ func _stroke(i: int) -> void:
 	var w: float = player.area(width)
 	var center := p + dir * l * 0.5
 	var a0 := Vector3(p.x, 0.08, p.z)
+	var brush_mi: MeshInstance3D = Models.make("brush", 1.5, Color(1.0, 0.9, 0.6) if evolved else Color.WHITE, 0.2)
+	if brush_mi != null:   # cây bút lướt theo nét mực
+		get_tree().current_scene.add_child(brush_mi)
+		brush_mi.global_position = a0 + Vector3(0, 0.6, 0)
+		brush_mi.rotation = Vector3(-0.6, atan2(-dir.x, -dir.z), 0)
+		var tw := brush_mi.create_tween()
+		tw.tween_property(brush_mi, "global_position", a0 + dir * l + Vector3(0, 0.6, 0), 0.25)
+		tw.tween_property(brush_mi, "scale", Vector3.ONE * 0.01, 0.1)
+		tw.tween_callback(brush_mi.queue_free)
 	Fx.streak(get_tree().current_scene, a0, a0 + dir * l, w * 1.3, Color(0.03, 0.02, 0.05, 0.9) if not evolved else Color(1.0, 0.85, 0.3), 0.6, not evolved)
 	var dmg: float = damage * player.damage_mult
 	for e: Node3D in get_tree().get_nodes_in_group("enemy"):

@@ -458,3 +458,16 @@ static func pop_node(parent: Node, mi: MeshInstance3D, pos: Vector3, duration: f
 	if mat != null:
 		tw.tween_method(func(v: float) -> void: mat.set_shader_parameter("strength", v), 1.0, 0.0, duration * 0.6)
 	tw.tween_callback(mi.queue_free)
+
+# Hiện một mô hình tạm thời: phóng to từ s0 lên s1, giữ một chút rồi thu nhỏ biến mất
+static func pop_model(parent: Node, mi: MeshInstance3D, pos: Vector3, duration: float, s0: float = 0.5, s1: float = 1.0) -> void:
+	if mi == null or parent == null:
+		return
+	parent.add_child(mi)
+	mi.global_position = pos
+	mi.scale = Vector3.ONE * s0
+	var tw := mi.create_tween()
+	tw.tween_property(mi, "scale", Vector3.ONE * s1, duration * 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_interval(duration * 0.4)
+	tw.tween_property(mi, "scale", Vector3.ONE * 0.01, duration * 0.3).set_ease(Tween.EASE_IN)
+	tw.tween_callback(mi.queue_free)

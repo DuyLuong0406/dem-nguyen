@@ -34,26 +34,12 @@ func _throw() -> void:
 	var n := count + int(player.amount_bonus)
 	for i in n:
 		var dir := base_dir.rotated(Vector3.UP, TAU * i / n)
-		var cone := CylinderMesh.new()
-		cone.top_radius = 0.02
-		cone.bottom_radius = 0.55
-		cone.height = 0.28
-		var mi := MeshInstance3D.new()
-		mi.mesh = cone
-		mi.material_override = Fx.glow_mat(Color(1.0, 0.75, 0.3) if evolved else Color(0.9, 0.82, 0.5), 0.4)
-		var rim := MeshInstance3D.new()
-		var torus := TorusMesh.new()
-		torus.inner_radius = 0.5
-		torus.outer_radius = 0.58
-		rim.mesh = torus
-		rim.position.y = -0.12
-		rim.material_override = Fx.glow_mat(Color(0.55, 0.4, 0.2), 0.0)
-		mi.add_child(rim)
+		var mi: MeshInstance3D = Models.make("hat", 1.15, Color(1.0, 0.8, 0.45) if evolved else Color.WHITE, 0.3 if evolved else 0.0)
 		mi.top_level = true
 		add_child(mi)
 		Fx.trail(mi, Color(1.0, 0.85, 0.45), 0.3, 12)
 		mi.global_position = player.global_position + Vector3(0, 0.6, 0)
-		mi.scale = Vector3.ONE * player.area_mult
+		mi.scale = Vector3.ONE * 1.3 * player.area_mult
 		hats.append({"node": mi, "dir": dir, "out": true, "dist": 0.0, "hits": []})
 
 func _move(delta: float) -> void:

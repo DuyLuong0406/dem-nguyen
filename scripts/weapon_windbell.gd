@@ -14,6 +14,13 @@ var interval := 1.8
 var evolved := false
 
 var timer := 0.0
+var bell: MeshInstance3D   # chuông gió treo lơ lửng cạnh người
+
+func _ready() -> void:
+	bell = Models.make("bell", 1.0, Color.WHITE, 0.15)
+	if bell != null:
+		bell.position = Vector3(0.75, 1.3, 0.2)
+		add_child(bell)
 
 func _physics_process(delta: float) -> void:
 	timer += delta
@@ -40,6 +47,11 @@ func _ring() -> void:
 		Fx.burst(scene, at, Color(0.6, 0.95, 0.9), 5, 0.14, 3.0, 0.3)
 		player.deal_damage(e, dmg, self)
 	Fx.ring(scene, Vector3(p.x, 0.1, p.z), 1.2, Color(0.6, 0.95, 0.9), 0.25)
+	if bell != null:   # chuông lắc qua lắc lại
+		var tw := bell.create_tween()
+		tw.tween_property(bell, "rotation:z", 0.5, 0.08)
+		tw.tween_property(bell, "rotation:z", -0.4, 0.12)
+		tw.tween_property(bell, "rotation:z", 0.0, 0.15)
 	Sound.play(get_tree(), "gem", 0.3)
 
 # Tiến hóa: Chuông Gọi Hồn

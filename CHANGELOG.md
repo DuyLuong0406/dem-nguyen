@@ -6,6 +6,7 @@ Ghi lại những gì mới trong từng giai đoạn phát triển, mới nhấ
 - Đưa project lên GitHub, thêm README và danh sách cập nhật này.
 - **Cảnh vật mới:** 9 mô hình Blender cho bản đồ trong trận: cây thông, bụi tre, cây đa rễ rủ, tảng đá rêu, mộ đất có nhang, đụn rơm, đèn đá lửa ma, miếu nhỏ mái cong, giếng làng.
 - Lưỡi liềm có hình lưỡi cong và cán gỗ thật.
+- **Vũ khí có hình thật:** 18 mô hình Blender mới: đèn lồng giấy, trống đồng có sao và cóc, phi tiêu tre, tên nỏ, nón lá, gương bát quái, bánh pháo, ấn đồng, quạt ba tiêu, chuông gió, hũ hồn, bút lông, gậy trúc, gươm, bình vôi, hoa sen, rồng giấy (đầu và đốt thân uốn theo đường bay).
 
 ## Giai đoạn 7: Âm thanh, đánh bóng, cân bằng (đang làm)
 - **Hiệu ứng:** vùng phép có vòng bùa phát sáng, nhát chém hình cung, vệt mực, tia sét, vệt đuôi cho đạn; tắt được ở chất lượng Thấp.
