@@ -106,7 +106,7 @@ void fragment() {
 # Mô hình quái dựng bằng Blender (assets/blender/build_enemies.py), nạp một lần rồi dùng chung
 const MODEL_OF := {"Ma thường": "ghost", "Ma trơi": "wisp", "Trâu ma": "buffalo", "Ma Chúa": "boss",
 	"Ma da": "drowned", "Ma lửa": "fireghost", "Cương thi": "jiangshi", "Quỷ bộc": "bomber", "Ma gương": "mirror",
-	"Ma gương con": "mirror", "Thủy quái": "waterboss", "Hồ ly chín đuôi": "fox", "Hồ ly ảo ảnh": "fox"}
+	"Ma gương con": "mirror", "Ma rước đèn": "ghost", "Thủy quái": "waterboss", "Hồ ly chín đuôi": "fox", "Hồ ly ảo ảnh": "fox"}
 static var _models := {}
 
 static func model_mesh(type_name: String) -> Mesh:
@@ -179,6 +179,10 @@ static var bomb_radius: float = 2.8
 static var bomb_dmg: float = 2.5         # nổ = sát thương chạm × hệ số này
 static var split_count: int = 2
 static var boss_attack_cd: float = 4.0   # Thủy quái / Hồ ly: giây giữa hai chiêu
+# Sự kiện (events.gd): Mưa đêm làm quái chậm, Nguyệt thực nhân kinh nghiệm
+static var global_speed_mult: float = 1.0
+static var global_xp_mult: float = 1.0
+var gold_drop: float = 0.0   # tỉ lệ chắc chắn rớt vàng thêm (Ma rước đèn)
 var steer_dir := Vector3.ZERO
 var steer_time: float = 0.0
 
@@ -216,6 +220,7 @@ func setup(type: Dictionary, hp_mult: float, dmg_mult: float, xp_mult: float, el
 	ai = type.get("ai", "")
 	lifetime = type.get("lifetime", -1.0)
 	split_left = type.get("splits", 0)
+	gold_drop = type.get("gold_drop", 0.0)
 	ai_timer = randf_range(0.5, 1.5)
 
 	if elite:
@@ -229,6 +234,8 @@ func setup(type: Dictionary, hp_mult: float, dmg_mult: float, xp_mult: float, el
 
 func _ready() -> void:
 	add_to_group("enemy")
+	if is_boss:
+		add_to_group("boss")
 	_spawn_puff.call_deferred()
 	health = max_health
 	player = get_tree().get_first_node_in_group("player")
@@ -286,7 +293,7 @@ func _physics_process(delta: float) -> void:
 	_update_separation()
 	if move_dir.length_squared() > 0.01:   # quay mặt về hướng đi
 		mesh.rotation.y = lerp_angle(mesh.rotation.y, atan2(move_dir.x, move_dir.z), minf(delta * 8.0, 1.0))
-	velocity = move_dir * speed * (slow_mult if slow_time > 0.0 else 1.0) + knock + sep * speed * sep_strength
+	velocity = move_dir * speed * global_speed_mult * (slow_mult if slow_time > 0.0 else 1.0) + knock + sep * speed * sep_strength
 	knock = knock.move_toward(Vector3.ZERO, 45.0 * delta)
 	# Quái ở xa ngoài màn hình: chỉ dời vị trí, bỏ va chạm địa hình (rất tốn khi đông)
 	if far_lod and dir.length_squared() > far_dist * far_dist:
@@ -450,11 +457,11 @@ func die() -> void:
 	if get_tree().get_node_count_in_group("gem") >= max_gems:
 		var gems := get_tree().get_nodes_in_group("gem")
 		var g: Node3D = gems[randi() % gems.size()]
-		g.value += xp_value
+		g.value += roundi(xp_value * global_xp_mult)
 		g.scale = Vector3.ONE * 1.8
 	else:
 		var gem := gem_scene.instantiate()
-		gem.value = xp_value
+		gem.value = roundi(xp_value * global_xp_mult)
 		get_parent().add_child(gem)
 		gem.global_position = Vector3(global_position.x, 0.3, global_position.z)
 
@@ -467,6 +474,8 @@ func die() -> void:
 			PICKUP.drop(get_parent(), global_position, "gold", 5)
 	elif gold_roll < gold_chance_normal:
 		PICKUP.drop(get_parent(), global_position, "gold", 1)
+	if gold_drop > 0.0 and randf() < gold_drop:
+		PICKUP.drop(get_parent(), global_position + Vector3(0.4, 0, 0), "gold", 3)
 
 	if is_boss or (is_elite and randf() < chest_drop_chance):
 		_drop_chest()
@@ -484,6 +493,7 @@ func _move(v: Vector3, delta: float, face: Vector3 = Vector3.ZERO) -> void:
 	if slow_time > 0.0:
 		slow_time -= delta
 		v *= slow_mult
+	v *= global_speed_mult
 	_update_separation()
 	var f := face if face != Vector3.ZERO else v
 	if f.length_squared() > 0.01:
@@ -515,6 +525,9 @@ func _ai_process(delta: float, dir: Vector3) -> bool:
 		"diver": _ai_diver(delta, dist, to, dir)
 		"boss_water": _ai_boss_water(delta, dist, to, dir)
 		"boss_fox": _ai_boss_fox(delta, dist, to, dir)
+		"march":   # Ma rước đèn: đi thẳng một mạch, không đuổi theo
+			_move(ai_dir * speed, delta)
+			_touch(dir)
 		_: return false
 	return true
 

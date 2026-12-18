@@ -18,6 +18,7 @@ static func spawn(parent: Node, pos: Vector3) -> void:
 	s.global_position = Vector3(pos.x, 0.0, pos.z)
 
 func _ready() -> void:
+	add_to_group("sky_lantern")
 	player = get_tree().get_first_node_in_group("player")
 	lantern = Node3D.new()
 	add_child(lantern)

@@ -3,6 +3,11 @@
 Ghi lại những gì mới trong từng giai đoạn phát triển, mới nhất ở trên cùng.
 
 ## [Chưa phát hành]
+- **Bản đồ nhỏ** góc phải trên: hồ, núi đá, quái (tinh anh màu cam, trùm màu tím), rương và Đèn trời; bấm M để ẩn/hiện.
+- **Mũi tên chỉ đường** ở mép màn hình cho trùm, rương và Đèn trời khi chúng nằm ngoài tầm nhìn, kèm khoảng cách.
+- **Sự kiện giữa trận** (mỗi 2-3 phút, không ra lúc đánh trùm): Mưa đêm (quái chậm 20%, sương dày), Nguyệt thực (trời đỏ, quái ra dồn dập, kinh nghiệm x2), Đoàn rước ma (một hàng ma cầm đèn đi ngang qua, hạ được rớt nhiều vàng).
+- **Lên cấp có sóng đẩy:** chọn thẻ xong thì cột sáng vàng bừng lên và đẩy lùi quái xung quanh cho dễ thở.
+- Menu F1: bật/tắt và chỉnh sự kiện, bản đồ nhỏ, mũi tên, lực đẩy khi lên cấp; nút gọi từng sự kiện.
 - **2 bản đồ mới:** Bãi tha ma (mộ đất, đèn lửa ma, sương xám dày, nhiều Cương thi và Ma gương, trùm mở màn Hồ ly) và Đầm lầy sen (hồ nối hồ, sen nở khắp nơi, bụi tre, nhiều Ma da, trùm mở màn Thủy quái). Mỗi bản đồ có màu đất, màu sương và cảnh vật riêng.
 - **Chọn bản đồ** ở menu chính; thắng bản trước thì mở bản sau (có thông báo khi mở). Tên bản đồ hiện trên con dấu đỏ.
 - **5 loại quái mới, mỗi con một cách đánh:** Ma lửa (đứng xa bắn cầu lửa), Ma da (lặn dưới đất nước rồi trồi lên vồ), Cương thi (nhảy cóc), Quỷ bộc (châm ngòi rồi nổ, bị hạ cũng nổ), Ma gương (vỡ thành hai con nhỏ). Xuất hiện dần từ đợt 3 đến đợt 8.

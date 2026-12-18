@@ -56,3 +56,4 @@
 | Every upgrade is strictly good | No real decisions | Trade-off items, rarity (Brotato) |
 | Weapons unrelated | No reason to build a direction | Tags and set bonuses (Brotato) |
 - Batch 3 done: scripts/maps.gd (Maps.LIST: water/rock/obstacles/props weights/lotus/ground/fog/ambient/enemy weights/first_boss), world_gen.apply_map(), Graphics reads world.map, main.set_map() regenerates, SaveData won_maps + stat maps_won, menu page _show_maps.
+- Batch 4 done: scripts/radar.gd (minimap from world fine field + edge arrows for groups chest/sky_lantern/boss), scripts/events.gd (rain/eclipse/procession; Enemy.global_speed_mult/global_xp_mult, main.spawn_rate_mult, minion 'Ma rước đèn' ai march + gold_drop), player.level_up_burst() on resume.

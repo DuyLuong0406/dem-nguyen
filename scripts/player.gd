@@ -617,6 +617,32 @@ func add_xp(amount: int) -> void:
 		leveled_up.emit()
 	xp_changed.emit(xp, xp_to_next, level)
 
+# Lên cấp xong (chọn thẻ xong): cột sáng vàng + sóng đẩy lùi quái quanh mình cho dễ thở
+static var levelup_push: float = 14.0   # F1: lực đẩy (0 = tắt)
+static var levelup_radius: float = 5.5
+
+func level_up_burst() -> void:
+	var scene := get_tree().current_scene
+	var base := Vector3(global_position.x, 0.06, global_position.z)
+	Fx.ring(scene, base, levelup_radius, Color(1.0, 0.85, 0.4), 0.45)
+	Fx.burst(scene, global_position + Vector3(0, 1.0, 0), Color(1.0, 0.85, 0.45), 24, 0.22, 7.0, 0.6, true)
+	var cyl := CylinderMesh.new()
+	cyl.top_radius = 0.5
+	cyl.bottom_radius = 0.7
+	cyl.height = 8.0
+	Fx.pop_mesh(scene, cyl, base + Vector3(0, 4.0, 0), Color(1.0, 0.85, 0.4), 0.6, Vector3(0.3, 1.0, 0.3), Vector3(1.4, 1.0, 1.4))
+	Sound.play(get_tree(), "nova")
+	if levelup_push <= 0.0:
+		return
+	for e: Node3D in get_tree().get_nodes_in_group("enemy"):
+		if not e.has_method("knockback"):
+			continue
+		var off := e.global_position - global_position
+		off.y = 0.0
+		var d := off.length()
+		if d < levelup_radius and d > 0.01:
+			e.knockback(off / d * levelup_push * (1.0 - d / levelup_radius * 0.5))
+
 # ---------- Vũ khí, kỹ năng và nâng cấp ----------
 
 func get_actives() -> Array:

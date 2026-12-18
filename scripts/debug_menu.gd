@@ -2,6 +2,9 @@ extends CanvasLayer
 
 const ENEMY_SCRIPT := preload("res://scripts/enemy.gd")
 const SHOT_SCRIPT := preload("res://scripts/enemy_shot.gd")
+const EVENTS_SCRIPT := preload("res://scripts/events.gd")
+const RADAR_SCRIPT := preload("res://scripts/radar.gd")
+const PLAYER_SCRIPT := preload("res://scripts/player.gd")
 const CHEST_SCRIPT := preload("res://scripts/chest.gd")
 const BREAKABLE_SCRIPT := preload("res://scripts/breakable.gd")
 const SETTINGS := preload("res://scripts/settings.gd")
@@ -370,6 +373,24 @@ func _apply_generic(id: String) -> void:
 # ---------- Mục: Đợt & quái ----------
 
 func _build_world() -> void:
+	_heading("Sự kiện, bản đồ nhỏ, lên cấp")
+	_check("Bật sự kiện giữa trận", EVENTS_SCRIPT.enabled, func(on): EVENTS_SCRIPT.enabled = on)
+	_button_row([
+		_button("Mưa đêm", func(): main.get_node("Events").start("rain")),
+		_button("Nguyệt thực", func(): main.get_node("Events").start("eclipse")),
+		_button("Rước ma", func(): main.get_node("Events").start("procession")),
+	])
+	_stat_row("Sự kiện: giây tối thiểu giữa 2 lần", EVENTS_SCRIPT.gap_min, 20, 600, 5, func(v): EVENTS_SCRIPT.gap_min = v)
+	_stat_row("Sự kiện: giây tối đa giữa 2 lần", EVENTS_SCRIPT.gap_max, 20, 600, 5, func(v): EVENTS_SCRIPT.gap_max = v)
+	_stat_row("Mưa đêm kéo dài (giây)", EVENTS_SCRIPT.rain_time, 5, 120, 1, func(v): EVENTS_SCRIPT.rain_time = v)
+	_stat_row("Nguyệt thực kéo dài (giây)", EVENTS_SCRIPT.eclipse_time, 5, 120, 1, func(v): EVENTS_SCRIPT.eclipse_time = v)
+	_stat_row("Số ma trong đoàn rước", EVENTS_SCRIPT.procession_size, 1, 40, 1, func(v): EVENTS_SCRIPT.procession_size = int(v))
+	_check("Bản đồ nhỏ (phím M)", RADAR_SCRIPT.minimap_on, func(on): RADAR_SCRIPT.minimap_on = on)
+	_check("Mũi tên chỉ trùm / rương / Đèn trời", RADAR_SCRIPT.arrows_on, func(on): RADAR_SCRIPT.arrows_on = on)
+	_stat_row("Bản đồ nhỏ: bán kính (m)", RADAR_SCRIPT.minimap_range, 15, 120, 5, func(v): RADAR_SCRIPT.minimap_range = v)
+	_stat_row("Lên cấp: lực đẩy quái (0 = tắt)", PLAYER_SCRIPT.levelup_push, 0, 40, 1, func(v): PLAYER_SCRIPT.levelup_push = v)
+	_stat_row("Lên cấp: bán kính đẩy", PLAYER_SCRIPT.levelup_radius, 1, 15, 0.5, func(v): PLAYER_SCRIPT.levelup_radius = v)
+
 	_heading("Đợt & quái")
 	_add_row("Nhảy tới đợt", _spin(wave_input, 1, 99, 1, func(v): wave_input = int(v)))
 	_action("Nhảy tới đợt này", func(): main.debug_set_wave(wave_input))

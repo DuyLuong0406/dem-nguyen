@@ -29,6 +29,8 @@ const ENEMY_TYPES := [
 const MINION_TYPES := [
 	{"name": "Ma gương con", "hp": 15.0, "speed": 3.4, "damage": 3.0, "xp": 1, "scale": 0.65,
 		"color": Color(0.8, 0.9, 1.0)},
+	{"name": "Ma rước đèn", "hp": 70.0, "speed": 2.6, "damage": 4.0, "xp": 3, "scale": 1.1,
+		"color": Color(1.0, 0.8, 0.45), "ai": "march", "lifetime": 26.0, "gold_drop": 0.8},
 	{"name": "Hồ ly ảo ảnh", "hp": 60.0, "speed": 3.0, "damage": 5.0, "xp": 2, "scale": 1.6,
 		"color": Color(1.0, 0.7, 0.95), "ai": "ranged", "lifetime": 12.0},
 ]
@@ -44,6 +46,8 @@ const BOSS_TYPES := [
 		"color": Color(1.0, 0.8, 0.6), "boss": true, "ai": "boss_fox"},
 ]
 var boss_order: Array = []
+var spawn_rate_mult: float = 1.0   # Nguyệt thực: < 1 = quái ra dày hơn
+const EVENTS := preload("res://scripts/events.gd")
 
 @export var enemy_scene: PackedScene
 @export var spawn_radius: float = 20.0
@@ -102,6 +106,9 @@ func _ready() -> void:
 	add_child(world)
 	world.apply_map(Maps.selected())
 	world.generate(randi() % 1000000)
+	var ev := EVENTS.new()
+	ev.name = "Events"
+	add_child(ev)
 	player.global_position = Vector3(0, 1, 0)
 	# Đặt camera ngay trên người chơi (lúc menu game tạm dừng nên camera chưa tự bám theo)
 	var cam: Camera3D = $Camera3D
@@ -327,7 +334,7 @@ func _is_elite_wave() -> bool:
 
 func _update_spawn_interval() -> void:
 	var late := maxf(elapsed / 60.0 - late_start, 0.0)
-	spawn_timer.wait_time = maxf(0.3, 1.1 - elapsed / 60.0 * 0.07) / (1.0 + late * late_spawn_boost)
+	spawn_timer.wait_time = maxf(0.3, 1.1 - elapsed / 60.0 * 0.07) / (1.0 + late * late_spawn_boost) * spawn_rate_mult
 
 func _on_new_wave() -> void:
 	_update_spawn_interval()

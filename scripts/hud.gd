@@ -1,4 +1,5 @@
 extends CanvasLayer
+const RADAR := preload("res://scripts/radar.gd")
 
 # Bảng màu chung của giao diện
 const GOLD := Color(1.0, 0.82, 0.4)
@@ -78,6 +79,9 @@ func _ready() -> void:
 	root.theme = _build_theme()
 	add_child(root)
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var radar := RADAR.new()   # bản đồ nhỏ + mũi tên chỉ trùm / rương / Đèn trời
+	radar.name = "Radar"
+	root.add_child(radar)
 
 	# Viền đỏ khi bị đánh
 	var grad := Gradient.new()
@@ -634,8 +638,11 @@ func _update_toast(delta: float) -> void:
 
 # ---------- Lên cấp ----------
 
+var burst_on_resume := false   # vừa lên cấp: chọn xong thì nổ sóng đẩy quái ra
+
 func _on_leveled_up() -> void:
 	pending_levels += 1
+	burst_on_resume = true
 	if not _choice_open():
 		_show_level_up()
 
@@ -854,6 +861,9 @@ func _show_next_or_resume() -> void:
 		_show_chest()
 	else:
 		get_tree().paused = false
+		if burst_on_resume and player != null and player.has_method("level_up_burst"):
+			burst_on_resume = false
+			player.level_up_burst()
 
 # ---------- Rương báu (chest.gd gọi qua nhóm "hud") ----------
 
