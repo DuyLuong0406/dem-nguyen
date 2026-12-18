@@ -12,6 +12,7 @@ const TABS := [
 	["Sinh tồn", ["max_hp", "armor", "recovery", "revival", "move_speed"]],
 	["Tiện ích", ["magnet", "growth", "greed", "reroll", "skip", "banish", "weapon_slot", "passive_slot"]],
 	["Mở khóa", ["unlock_hat", "unlock_mirror", "unlock_seal"]],
+	["Cây bùa", []],   # ô lấy theo nhân vật đang chọn (Shop.tree_ids)
 ]
 const ICONS := {
 	"might": "💪", "area": "🌀", "amount": "📑", "duration": "🕯", "proj_speed": "🪶", "cooldown": "🧘",
@@ -25,6 +26,7 @@ var tab_row: HBoxContainer
 var grid: GridContainer
 var detail: VBoxContainer
 var tab := 0
+var tree_note: Label
 var selected_id := ""
 
 func _ready() -> void:
@@ -72,6 +74,12 @@ func _ready() -> void:
 	tab_row = HBoxContainer.new()
 	tab_row.add_theme_constant_override("separation", 6)
 	box.add_child(tab_row)
+	tree_note = Label.new()
+	tree_note.add_theme_font_size_override("font_size", 15)
+	tree_note.add_theme_color_override("font_color", GOLD)
+	tree_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	tree_note.custom_minimum_size = Vector2(800, 0)
+	box.add_child(tree_note)
 
 	var body := HBoxContainer.new()
 	body.add_theme_constant_override("separation", 28)
@@ -104,10 +112,12 @@ func _ready() -> void:
 	refresh()
 
 func _item(id: String) -> Dictionary:
-	for it: Dictionary in Shop.ITEMS:
-		if it["id"] == id:
-			return it
-	return {}
+	return Shop.find(id)
+
+func _ids() -> Array:
+	if TABS[tab][0] == "Cây bùa":
+		return Shop.tree_ids(SaveData.selected_character()["id"])
+	return TABS[tab][1]
 
 func _pips(lv: int, mx: int) -> String:
 	return "●".repeat(lv) + "○".repeat(maxi(mx - lv, 0))
@@ -131,7 +141,9 @@ func refresh() -> void:
 	for c in grid.get_children():
 		grid.remove_child(c)
 		c.queue_free()
-	var ids: Array = TABS[tab][1]
+	var ids: Array = _ids()
+	tree_note.visible = TABS[tab][0] == "Cây bùa"
+	tree_note.text = "Cây bùa của %s: mỗi nhánh mở từ bậc I lên bậc III. Đổi nhân vật ở Chơi để xem cây khác." % SaveData.selected_character()["name"]
 	if selected_id == "" or not ids.has(selected_id):
 		selected_id = ids[0]
 	var group := ButtonGroup.new()
@@ -162,7 +174,7 @@ func refresh() -> void:
 			pic.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 			v.add_child(pic)
 		else:
-			_tile_label(v, ICONS.get(id, "✦"), 28, Color.WHITE)
+			_tile_label(v, item.get("icon", ICONS.get(id, "✦")) if Shop.req_met(item) else "🔒", 28, Color.WHITE)
 		_tile_label(v, String(item["name"]).replace("Mở khóa: ", ""), 15, UiStyle.TEXT)
 		_tile_label(v, _pips(lv, item["max"]), 14, GOLD)
 		var can: bool = Shop.can_buy(item)
@@ -216,6 +228,9 @@ func _show_detail() -> void:
 	buy.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	if maxed:
 		buy.text = "Đã tối đa"
+		buy.disabled = true
+	elif not Shop.req_met(item):
+		buy.text = "Cần mở %s trước" % Shop.find(item["req"])["name"]
 		buy.disabled = true
 	else:
 		buy.text = "Mua  •  %d vàng" % Shop.price(item)

@@ -32,6 +32,66 @@ const ITEMS := [
 ]
 
 static var price_mult: float = 1.0   # menu F1 chỉnh được
+static var tree_cost: float = 1.0    # hệ số giá cây bùa (F1)
+
+# ---------- Cây bùa: mỗi nhân vật 3 nhánh × 3 bậc, phải mở bậc trước mới mua được bậc sau ----------
+# [tên nhánh, chỉ số, [giá trị bậc 1, 2, 3]]
+const TREES := {
+	"canh_dem": [["Lồng đèn", "dmg", [0.05, 0.08, 0.12]], ["Canh gác", "hp", [0.08, 0.12, 0.2]], ["Bước đêm", "speed", [0.04, 0.06, 0.1]]],
+	"thay_phap": [["Phép thuật", "cd", [0.04, 0.06, 0.1]], ["Linh lực", "area", [0.05, 0.08, 0.12]], ["Phù chú", "dur", [0.08, 0.12, 0.2]]],
+	"vo_su": [["Quyền cước", "dmg", [0.05, 0.08, 0.12]], ["Thiết bố sam", "armor", [0.04, 0.06, 0.1]], ["Khí công", "regen", [0.3, 0.5, 0.8]]],
+	"ba_dong": [["Đồng thiếp", "luck", [0.1, 0.15, 0.25]], ["Gọi hồn", "summon", [0.08, 0.12, 0.2]], ["Lên đồng", "crit", [0.03, 0.05, 0.08]]],
+	"thay_lang": [["Bốc thuốc", "regen", [0.3, 0.5, 0.8]], ["Châm cứu", "crit", [0.03, 0.05, 0.08]], ["Thảo dược", "area", [0.05, 0.08, 0.12]]],
+	"ong_tu": [["Chuông mõ", "cd", [0.04, 0.06, 0.1]], ["Nhang khói", "summon", [0.08, 0.12, 0.2]], ["Đình làng", "armor", [0.04, 0.06, 0.1]]],
+	"linh_canh": [["Nỏ thần", "proj", [0.1, 0.15, 0.25]], ["Khiên mây", "armor", [0.04, 0.06, 0.1]], ["Bắn tỉa", "crit", [0.03, 0.05, 0.08]]],
+	"ngu_phu": [["Sóng nước", "speed", [0.04, 0.06, 0.1]], ["Quăng lưới", "magnet", [0.15, 0.2, 0.3]], ["Lặn sóng", "dash", [0.06, 0.08, 0.12]]],
+	"muc_dong": [["Học trò", "xp", [0.05, 0.08, 0.12]], ["Chăn trâu", "speed", [0.04, 0.06, 0.1]], ["Thổi sáo", "luck", [0.1, 0.15, 0.25]]],
+}
+const TREE_COSTS := [80, 160, 300]
+const STAT_TEXT := {
+	"dmg": "+%d%% sát thương", "hp": "+%d%% máu tối đa", "speed": "+%d%% tốc độ chạy", "cd": "Hồi chiêu nhanh hơn %d%%",
+	"area": "+%d%% phạm vi", "dur": "+%d%% thời gian tác dụng", "armor": "Giảm %d%% sát thương nhận",
+	"luck": "+%d%% may mắn", "summon": "+%d%% sức mạnh lính triệu hồi", "crit": "+%d%% tỉ lệ chí mạng",
+	"proj": "+%d%% tốc độ đạn", "magnet": "+%d%% tầm hút", "dash": "Lướt hồi nhanh hơn %d%%", "xp": "+%d%% kinh nghiệm",
+}
+const STAT_ICON := {
+	"dmg": "💪", "hp": "❤", "speed": "👟", "cd": "🧘", "area": "🌀", "dur": "🕯", "armor": "🥋", "regen": "💚",
+	"luck": "🍀", "summon": "🎎", "crit": "🎯", "proj": "🪶", "magnet": "🧲", "dash": "💨", "xp": "📖",
+}
+const ROMAN := ["I", "II", "III"]
+
+static func tree_item(id: String) -> Dictionary:
+	# id dạng t|<nhân vật>|<nhánh>|<bậc>
+	var p := id.split("|")
+	if p.size() != 4 or not TREES.has(p[1]):
+		return {}
+	var br: Array = TREES[p[1]][int(p[2])]
+	var tier := int(p[3])
+	var v: float = br[2][tier]
+	var desc: String = ("Hồi %.1f máu mỗi giây" % v) if br[1] == "regen" else (STAT_TEXT[br[1]] % roundi(v * 100.0))
+	return {"id": id, "name": "%s %s" % [br[0], ROMAN[tier]], "desc": desc, "max": 1,
+		"cost": roundi(TREE_COSTS[tier] * tree_cost), "icon": STAT_ICON.get(br[1], "✦"),
+		"req": ("t|%s|%s|%d" % [p[1], p[2], tier - 1]) if tier > 0 else "", "stat": br[1], "value": v}
+
+# Các ô cây bùa xếp theo hàng bậc, cột nhánh (lưới 3 cột)
+static func tree_ids(char_id: String) -> Array:
+	var out := []
+	if TREES.has(char_id):
+		for tier in 3:
+			for b in 3:
+				out.append("t|%s|%d|%d" % [char_id, b, tier])
+	return out
+
+static func find(id: String) -> Dictionary:
+	if id.begins_with("t|"):
+		return tree_item(id)
+	for it: Dictionary in ITEMS:
+		if it["id"] == id:
+			return it
+	return {}
+
+static func req_met(it: Dictionary) -> bool:
+	return it.get("req", "") == "" or level_of(it["req"]) > 0
 
 static func _levels() -> Dictionary:
 	SaveData._ensure()
@@ -56,7 +116,7 @@ static func gold() -> int:
 	return SaveData.get_stat("gold")
 
 static func can_buy(item: Dictionary) -> bool:
-	return level_of(item["id"]) < item["max"] and gold() >= price(item)
+	return req_met(item) and level_of(item["id"]) < item["max"] and gold() >= price(item)
 
 static func buy(item: Dictionary) -> bool:
 	if not can_buy(item):
@@ -98,3 +158,28 @@ static func apply_to(p: Node) -> void:
 	p.banishes += level_of("banish")
 	p.weapon_slots = mini(p.weapon_slots + level_of("weapon_slot"), p.MAX_SLOTS)
 	p.passive_slots = mini(p.passive_slots + level_of("passive_slot"), p.MAX_SLOTS)
+	# Cây bùa của nhân vật đang chọn
+	for id: String in tree_ids(SaveData.selected_character()["id"]):
+		if level_of(id) > 0:
+			var it := tree_item(id)
+			_apply_stat(p, it["stat"], it["value"])
+
+static func _apply_stat(p: Node, stat: String, v: float) -> void:
+	match stat:
+		"dmg": p.damage_mult *= 1.0 + v
+		"hp":
+			p.max_health *= 1.0 + v
+			p.health = p.max_health
+		"speed": p.speed *= 1.0 + v
+		"cd": p.cooldown_mult *= 1.0 - v
+		"area": p.area_mult += v
+		"dur": p.duration_mult += v
+		"armor": p.damage_taken_mult *= 1.0 - v
+		"regen": p.regen += v
+		"luck": p.luck += v
+		"summon": p.summon_mult += v
+		"crit": p.crit_chance += v
+		"proj": p.proj_speed_mult += v
+		"magnet": p.pickup_range *= 1.0 + v
+		"dash": p.dash_cd_mult *= 1.0 - v
+		"xp": p.xp_gain_mult += v

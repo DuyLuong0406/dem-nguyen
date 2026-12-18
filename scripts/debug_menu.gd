@@ -269,6 +269,7 @@ func _build_player() -> void:
 	_check("Bất tử", player.god_mode, func(on): player.god_mode = on)
 	_stat_row("Quái đi lượn (0 = thẳng)", ENEMY_SCRIPT.weave, 0, 1.5, 0.05, func(v): ENEMY_SCRIPT.weave = v)
 	_check("Hiệu ứng quái xuất hiện", ENEMY_SCRIPT.spawn_fx_on, func(v): ENEMY_SCRIPT.spawn_fx_on = v)
+	_stat_row("Giá cây bùa (hệ số)", Shop.tree_cost, 0.1, 3, 0.1, func(v): Shop.tree_cost = v)
 	_check("Đêm chuyển canh (ánh trăng đổi màu)", NIGHT.enabled, func(v): NIGHT.enabled = v)
 	_stat_row("Canh khuya: sát thương quái thêm", NIGHT.midnight_dmg, 0, 1, 0.05, func(v): NIGHT.midnight_dmg = v)
 	_check("Màn trùm xuất hiện", BOSS_INTRO.enabled, func(v): BOSS_INTRO.enabled = v)
