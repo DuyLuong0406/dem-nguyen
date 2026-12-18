@@ -3,6 +3,7 @@
 Ghi lại những gì mới trong từng giai đoạn phát triển, mới nhất ở trên cùng.
 
 ## [Chưa phát hành]
+- **Nút "Chơi"** thay "Bắt đầu": chọn nhân vật, bấm "Chọn bản đồ", chọn bản đồ là vào trận. Nút "Chuẩn bị" đổi thành "Cửa hàng".
 - **Menu gọn còn 5 nút:** Bắt đầu, Chuẩn bị (nhân vật, bản đồ, cửa hàng), Sổ tay (bộ sưu tập, thành tích, thống kê, xem lại phim mở đầu), Cài đặt, Thoát. Bỏ trang Hướng dẫn và các gợi ý trận đầu.
 - **Phim mở đầu không còn phụ đề:** camera rung nhẹ như quay tay, đom đóm, sương bò trên bãi tha ma, tàn lửa từ đèn lồng, người canh đêm bước tới ở cảnh cuối.
 - **Quái hiện hình theo từng loại** khi ra trong màn hình: ma thường trồi đất kèm khói, ma trơi lóe xanh, trâu ma tung bụi, ma lửa bùng lửa, ma da bắn nước, cương thi đất mộ văng, quỷ bộc khói đỏ, ma gương lấp lánh.

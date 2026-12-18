@@ -146,8 +146,13 @@ func _hub(title: String, items: Array, self_fn: Callable) -> void:
 			target.call(), 26))
 	_back_button()
 
-func _show_prepare() -> void:
-	_hub("Chuẩn bị", [["Chọn nhân vật", _show_characters], ["Chọn bản đồ", _show_maps], ["Cửa hàng", _open_shop]], _show_prepare)
+# Nút "Chơi": chọn nhân vật -> chọn bản đồ -> vào trận
+var play_flow := false
+
+func _start_flow() -> void:
+	play_flow = true
+	hub_back = Callable()
+	_show_characters()
 
 func _show_notebook() -> void:
 	_hub("Sổ tay", [["Bộ sưu tập", _show_collection], ["Thành tích", _show_achievements], ["Thống kê", _show_stats],
@@ -159,6 +164,7 @@ func _show_notebook() -> void:
 # ---------- Trang chính ----------
 
 func _show_main() -> void:
+	play_flow = false
 	_begin_page(false)
 	page.hide()
 	dim.hide()               # trang chính: thấy rõ cảnh đêm 3D phía sau
@@ -188,7 +194,7 @@ func _show_main() -> void:
 	col.add_child(gap)
 	var first: Button = null
 	for item: Array in [
-		["Bắt đầu", _on_play], ["Chuẩn bị", _show_prepare], ["Sổ tay", _show_notebook],
+		["Chơi", _start_flow], ["Cửa hàng", _open_shop], ["Sổ tay", _show_notebook],
 		["Cài đặt", _show_settings], ["Thoát game", _quit],
 	]:
 		var b := _ink_item(item[0], item[1], 34 if first == null else 23)
@@ -443,6 +449,14 @@ func _show_characters() -> void:
 	var gap := Control.new()
 	gap.custom_minimum_size = Vector2(0, 14)
 	content.add_child(gap)
+	if play_flow and unlocked_cur:
+		var next := UiStyle.primary(_button("Chọn bản đồ  ›", func() -> void:
+			SaveData.select_character(cur["id"])
+			scene3d.set_character(cur["id"])
+			hub_back = _show_characters
+			_show_maps(), Vector2(260, 52)))
+		next.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		content.add_child(next)
 	_back_button()
 
 var _skip_slide := false   # đổi nội dung tại chỗ (xem nhân vật khác) thì không trượt lại
@@ -611,13 +625,18 @@ func _show_maps() -> void:
 		d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		if open:
 			var b := Button.new()
-			b.text = "Đang chọn" if chosen else "Chọn"
-			b.disabled = chosen
+			b.text = "Chơi  ›" if play_flow else ("Đang chọn" if chosen else "Chọn")
+			b.disabled = chosen and not play_flow
 			b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 			b.pressed.connect(func() -> void:
 				Sound.play(get_tree(), "click")
 				main.set_map(m["id"])
-				_show_maps())
+				if play_flow:
+					play_flow = false
+					hub_back = Callable()
+					_on_play()
+				else:
+					_show_maps())
 			row.add_child(b)
 	_back_button()
 
