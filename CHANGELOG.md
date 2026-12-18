@@ -3,6 +3,12 @@
 Ghi lại những gì mới trong từng giai đoạn phát triển, mới nhất ở trên cùng.
 
 ## [Chưa phát hành]
+- **Đấu trường rộng hơn:** bản đồ 180 x 180 (trước 120 x 120). Viền đá xám thay bằng rặng tre hai lớp. Bên ngoài là làng quê: ruộng lúa, nhà tranh, cổng làng 4 phía, đình làng, cây đa, đống rơm, đèn lồng.
+- **Sông hồ thật:** mặt nước gợn sóng, phản chiếu cảnh vật (SSR), lấp lánh ánh trăng, có lá sen và lau sậy ven bờ.
+- **Mặt đất:** cỏ và hoa dại mọc thành đám; bãi đá thành vách đá chồng tảng.
+- **Tiến hóa có hình mới:** 18 vũ khí tiến hóa có mô hình riêng (đèn hồn xanh, trống quấn sét, nón vàng có dải lụa, ấn ngọc...), kèm cột sáng, vòng bùa và chữ tên mới.
+- **Mượt hơn:** quái trồi lên khi xuất hiện và bẹp-nảy khi trúng đòn; số sát thương bật ra; ngọc nhấp nhô, xoay, có quầng sáng; camera nhìn trước hướng chạy, rung mềm hơn.
+- **Gameplay sinh động hơn:** đếm Liên sát (mốc 50 mạng hút ngọc + thưởng vàng); sự kiện Đèn trời hạ xuống, chạm vào nhận phúc lành ngẫu nhiên.
 - **Phân thân mới:** bóng ma là bản sao trong suốt của nhân vật đang chơi, viền phát sáng, chân tan thành khói, quay mặt về phía quái khi bắn.
 - **Bảng Tab mới:** "Sổ tay trận đấu" 3 cột: chỉ số nhân vật, vũ khí kèm cấp và thanh sát thương, các hệ và bộ kèm mốc kích hoạt.
 - **Âm thanh dân gian:** làm lại toàn bộ tiếng bằng cách tự tổng hợp tiếng mõ, chiêng, trống cơm, chuông gió, xu đồng, đàn tranh, sáo trúc. Mỗi vũ khí và kỹ năng có tiếng riêng; thêm tiếng vỡ đồ, mua đồ, chọn nâng cấp; boss xuất hiện có chiêng lớn và trống dồn.

@@ -48,6 +48,8 @@ const BOSS_TYPE := {"name": "Ma Chúa", "hp": 800.0, "speed": 2.4, "damage": 14.
 @export var horde_min_gap: float = 90.0
 @export var horde_max_gap: float = 170.0
 @export var horde_base_size: int = 18
+@export var sky_lantern_gap: float = 75.0   # giây giữa hai lần Đèn trời hạ xuống (0 = tắt)
+var next_sky_lantern: float = 50.0
 
 @onready var player: Node3D = $Player
 @onready var hud: CanvasLayer = $CanvasLayer
@@ -98,6 +100,15 @@ func _ready() -> void:
 		dbg.setup(player, self, hud)
 		add_child(dbg)
 
+# Đèn trời đáp ở một chỗ đi được, cách người chơi 9-16m
+func _spawn_sky_lantern() -> void:
+	for i in 20:
+		var a := randf() * TAU
+		var pos := player.global_position + Vector3(cos(a), 0, sin(a)) * randf_range(9.0, 16.0)
+		if world.is_walkable(pos):
+			SkyLantern.spawn(self, pos)
+			return
+
 func _process(delta: float) -> void:
 	if wave_clock_running:
 		elapsed += delta
@@ -122,6 +133,9 @@ func _process(delta: float) -> void:
 		if elapsed > 600.0:
 			spawn_horde()   # sau phút 10: quái tràn gấp đôi
 		spawn_horde()
+	if spawning_enabled and sky_lantern_gap > 0.0 and elapsed >= next_sky_lantern and not player.is_dead:
+		next_sky_lantern = elapsed + sky_lantern_gap * randf_range(0.8, 1.2)
+		_spawn_sky_lantern()
 	breakable_timer -= delta
 	if breakable_timer <= 0.0:
 		breakable_timer = 2.0

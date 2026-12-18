@@ -29,6 +29,11 @@ func _ready() -> void:
 	tree_exiting.connect(_on_exit)
 
 	var drift := randf_range(-0.5, 0.5)
+	scale = Vector3.ONE * 0.3   # bật to ra rồi thu lại cho có lực
+	var pop := create_tween()
+	pop.tween_property(self, "scale", Vector3.ONE * 1.35, 0.08).set_ease(Tween.EASE_OUT)
+	pop.tween_property(self, "scale", Vector3.ONE, 0.12).set_ease(Tween.EASE_IN_OUT)
+	pop.tween_property(self, "scale", Vector3.ONE * 0.6, 0.3).set_delay(0.3)
 	var tw := create_tween().set_parallel(true)
 	tw.tween_property(self, "position:y", position.y + 1.5, 0.8).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
 	tw.tween_property(self, "position:x", position.x + drift, 0.8)

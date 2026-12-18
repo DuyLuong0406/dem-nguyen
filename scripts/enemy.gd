@@ -25,6 +25,9 @@ var size_mult: float = 1.0
 var tint := Color(0.75, 0.7, 0.85)
 var is_elite: bool = false
 var flash_time: float = 0.0
+var squash: float = 0.0    # 1 = vừa trúng đòn: bẹp xuống rồi nảy lại
+var appear: float = 0.0    # 0 -> 1: trồi lên từ mặt đất lúc mới hiện ra
+var mesh_lift: float = 0.0
 var knock := Vector3.ZERO
 
 # ---- Tách đàn: lưới không gian dùng chung, dựng lại 1 lần mỗi khung vật lý ----
@@ -210,8 +213,9 @@ func _ready() -> void:
 	max_slides = 2
 
 	var lift := 0.5 * (size_mult - 1.0)
-	mesh.scale = Vector3.ONE * size_mult
+	mesh.scale = Vector3.ONE * 0.01
 	mesh.position.y = lift
+	mesh_lift = lift
 	shape.scale = Vector3.ONE * size_mult
 	shape.position.y = lift
 	contact_range *= size_mult
@@ -231,6 +235,8 @@ func _ready() -> void:
 	collision_mask = 4 | (0 if floats else 2)
 
 func _physics_process(delta: float) -> void:
+	if squash > 0.0 or appear < 1.0:
+		_animate_body(delta)
 	if flash_time > 0.0:
 		flash_time = maxf(flash_time - delta, 0.0)
 		mesh.set_instance_shader_parameter("glow", maxf(flash_time / 0.12 * 1.5, base_glow))
@@ -363,8 +369,19 @@ func take_damage(amount: float, crit: bool = false) -> void:
 		die()
 	else:
 		flash_time = 0.12
+		squash = 1.0
 		mesh.set_instance_shader_parameter("glow", 1.5)
 		Fx.burst(scene, global_position + Vector3(0, 0.5 * size_mult, 0), Color(1.0, 0.8, 0.5), 3, 0.1, 4.0, 0.2)   # tia lửa nhỏ khi trúng đòn
+
+# Trồi lên (scale nảy kiểu "back") và bẹp-nảy khi trúng đòn, tính tay cho rẻ hơn Tween khi có hàng trăm quái
+func _animate_body(delta: float) -> void:
+	appear = minf(appear + delta * 3.0, 1.0)
+	squash = maxf(squash - delta * 7.0, 0.0)
+	var t := appear - 1.0
+	var a := 1.0 + 2.70158 * t * t * t + 1.70158 * t * t
+	var k := sin(squash * PI) * 0.28
+	mesh.scale = Vector3(1.0 + k, 1.0 - k, 1.0 + k) * size_mult * maxf(a, 0.01)
+	mesh.position.y = mesh_lift - (1.0 - appear) * 0.6
 
 # Làn khói nhỏ khi quái vừa hiện ra (gọi trễ 1 khung để vị trí đã được đặt)
 func _spawn_puff() -> void:

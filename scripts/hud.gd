@@ -19,6 +19,12 @@ var wave_label: Label
 var kills_label: Label
 var gold_label: Label
 var announce_label: Label
+# Liên sát: giết liên tục trong combo_window giây thì đếm dồn; mốc 50/100/... có thưởng
+var combo_label: Label
+var combo := 0
+var combo_timer := 0.0
+var combo_window := 2.5
+var combo_reward_every := 50
 var level_up_box: VBoxContainer
 var game_over_box: VBoxContainer
 var chest_box: VBoxContainer
@@ -184,6 +190,18 @@ func _ready() -> void:
 	announce_label.offset_bottom = 289
 	announce_label.add_theme_constant_override("outline_size", 8)
 	announce_label.modulate.a = 0.0
+
+	combo_label = _make_label(34, root)
+	UiStyle.title(combo_label, 34)
+	combo_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	combo_label.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT)
+	combo_label.offset_left = -330
+	combo_label.offset_right = -28
+	combo_label.offset_top = -120
+	combo_label.offset_bottom = -60
+	combo_label.add_theme_constant_override("outline_size", 8)
+	combo_label.pivot_offset = Vector2(300, 30)
+	combo_label.modulate.a = 0.0
 
 	# Thanh máu boss: giữa trên, dưới đồng hồ; chỉ hiện khi có boss
 	boss_panel = _make_panel()
@@ -537,8 +555,36 @@ func _update_heartbeat(delta: float) -> void:
 		damage_tween = create_tween()
 		damage_tween.tween_property(damage_flash, "modulate:a", 0.0, 0.7)
 
+func on_kill_combo() -> void:
+	combo += 1
+	combo_timer = combo_window
+	if combo < 5:
+		return
+	combo_label.text = "LIÊN SÁT x%d" % combo
+	var heat := clampf(combo / 150.0, 0.0, 1.0)   # càng dồn càng đỏ rực
+	combo_label.add_theme_color_override("font_color", Color(1.0, 0.9, 0.55).lerp(Color(1.0, 0.35, 0.2), heat))
+	combo_label.modulate.a = 1.0
+	combo_label.scale = Vector2.ONE * (1.25 + heat * 0.25)
+	if combo_reward_every > 0 and combo % combo_reward_every == 0 and player != null:
+		for g in get_tree().get_nodes_in_group("gem"):
+			g.pull = true
+		player.add_gold(combo / combo_reward_every * 5)
+		announce("LIÊN SÁT %d! Hút ngọc + %d vàng" % [combo, combo / combo_reward_every * 5], Color(1.0, 0.6, 0.3))
+
+func _update_combo(delta: float) -> void:
+	if combo == 0:
+		return
+	combo_label.scale = combo_label.scale.lerp(Vector2.ONE, 1.0 - exp(-12.0 * delta))
+	combo_timer -= delta
+	if combo_timer < 0.6:
+		combo_label.modulate.a = maxf(combo_timer / 0.6, 0.0)
+	if combo_timer <= 0.0:
+		combo = 0
+		combo_label.modulate.a = 0.0
+
 func _process(delta: float) -> void:
 	_update_toast(delta)
+	_update_combo(delta)
 	choice_dim.visible = _choice_open()
 	boss_panel.modulate.a = 0.0 if choice_dim.visible else 1.0
 	announce_label.visible = not choice_dim.visible

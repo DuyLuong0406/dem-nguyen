@@ -12,8 +12,20 @@ func _ready() -> void:
 	player = get_tree().get_first_node_in_group("player")
 	if value >= 5:
 		scale = Vector3.ONE * 1.8
+	_body = get_child(0) as Node3D
+	_phase = randf() * TAU
+	var halo := Fx.glow_sprite(Color(0.3, 1.0, 0.45), 0.9, 0.45)   # quầng sáng xanh lục quanh ngọc
+	halo.position.y = 0.05
+	add_child(halo)
+
+var _body: Node3D
+var _phase := 0.0
 
 func _physics_process(delta: float) -> void:
+	if _body != null:   # ngọc nhấp nhô và xoay chậm
+		_phase += delta
+		_body.position.y = sin(_phase * 3.0) * 0.08
+		_body.rotation.y = _phase * 1.5
 	if player == null:
 		return
 	var to_player := player.global_position - global_position

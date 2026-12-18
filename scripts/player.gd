@@ -594,6 +594,7 @@ func start_dash(dir: Vector3, distance: float, time: float) -> void:
 
 func add_kill(elite: bool = false) -> void:
 	kills += 1
+	get_tree().call_group("hud", "on_kill_combo")
 	var newly := SaveData.add_stat("total_kills")
 	if elite:
 		newly += SaveData.add_stat("elite_kills")
