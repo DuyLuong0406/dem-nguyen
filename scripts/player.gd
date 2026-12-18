@@ -451,6 +451,7 @@ var skips: int = 2
 var banishes: int = 2
 var banished: Array = []   # id gốc của món bị loại (vd "lightning", "armor")
 var talisman_evolved: bool = false
+var talisman_on: bool = true   # nhân vật có vũ khí riêng thì không có Bùa phóng
 var thorns: float = 0.0            # Gai mây: số cấp phản đòn
 var dodge: float = 0.0             # Áo tơi: tỉ lệ né (tối đa 50%)
 var curse: float = 0.0             # Lời nguyền: quái nhiều máu và đánh đau hơn
@@ -859,7 +860,7 @@ func _evolution_partner(passive_id: String) -> String:
 	for wid: String in EVOLUTIONS:
 		if EVOLUTIONS[wid]["passive"] != passive_id:
 			continue
-		if wid == "talisman" and not talisman_evolved:
+		if wid == "talisman" and talisman_on and not talisman_evolved:
 			return "Bùa phóng"
 		if weapons.has(wid) and not weapons[wid].evolved:
 			return weapons[wid].weapon_name
@@ -875,7 +876,7 @@ func get_evolvable() -> Array:
 			for up: Dictionary in GENERIC_UPGRADES:
 				if up["id"] == passive:
 					max_n = up.get("max", 3)
-			if not talisman_evolved and have >= max_n:
+			if talisman_on and not talisman_evolved and have >= max_n:
 				list.append(wid)
 		elif weapons.has(wid):
 			var w: Node3D = weapons[wid]
@@ -969,7 +970,9 @@ func apply_character(c: Dictionary) -> void:
 	health_changed.emit(health, max_health)
 	body_mat.albedo_color = c["color"]
 	set_model(c["id"])
-	if c["start"] != "":
+	if c["start"] != "":   # chỉ 1 vũ khí đầu trận: vũ khí riêng thay cho Bùa phóng
+		talisman_on = false
+		shoot_timer.stop()
 		_add_weapon(c["start"])
 
 # ---------- Mô hình nhân vật (assets/models/characters/<id>.glb, dựng bằng Blender) ----------
@@ -1197,7 +1200,7 @@ func get_stats() -> Dictionary:
 
 func _on_shoot_timer_timeout() -> void:
 	shoot_timer.wait_time = cd(fire_interval) * (0.66 if talisman_evolved else 1.0)   # đọc lại mỗi phát để nâng cấp hồi chiêu có hiệu lực ngay
-	if is_dead:
+	if is_dead or not talisman_on:
 		return
 	var target := _find_nearest_enemy()
 	if target != null:

@@ -414,12 +414,12 @@ func _show_characters() -> void:
 		b.toggle_mode = true
 		b.button_group = group
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.text = ("●  " if unlocked else "🔒  ") + (c["name"] if unlocked else "Chưa mở")
+		b.text = ("●  " if unlocked else "🔒  ") + c["name"]
 		if c["id"] == selected["id"]:
 			b.text += "   ✓"
 		for st in ["normal", "hover", "pressed", "focus", "disabled"]:
 			b.add_theme_stylebox_override(st, UiStyle.tile(st))
-		b.add_theme_color_override("font_color", c["color"] if unlocked else UiStyle.TEXT_MUTED)
+		b.add_theme_color_override("font_color", c["color"] if unlocked else Color(UiStyle.TEXT_MUTED, 0.45))
 		b.add_theme_color_override("font_pressed_color", Color.WHITE)
 		b.add_theme_color_override("font_hover_color", Color.WHITE)
 		b.custom_minimum_size = Vector2(220, 42)
@@ -620,9 +620,10 @@ func _show_maps() -> void:
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 14)
 		cell.add_child(row)
-		var swatch := ColorRect.new()   # ô màu đất + sương của bản đồ
-		swatch.custom_minimum_size = Vector2(56, 56)
-		swatch.color = (m["ground"] as Color).lerp(m["fog"], 0.4) if open else Color(0.15, 0.15, 0.17)
+		var swatch := TextureRect.new()   # tranh nhỏ vẽ tay: đất, ao nước, trăng của bản đồ
+		swatch.texture = _map_thumb(m, open)
+		swatch.custom_minimum_size = Vector2(96, 60)
+		swatch.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		row.add_child(swatch)
 		var box := VBoxContainer.new()
 		box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -634,20 +635,58 @@ func _show_maps() -> void:
 		d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		if open:
 			var b := Button.new()
-			b.text = "Chơi  ›" if play_flow else ("Đang chọn" if chosen else "Chọn")
-			b.disabled = chosen and not play_flow
+			b.text = "Đang chọn" if chosen else "Chọn"
+			b.disabled = chosen
 			b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 			b.pressed.connect(func() -> void:
 				Sound.play(get_tree(), "click")
 				main.set_map(m["id"])
-				if play_flow:
-					play_flow = false
-					hub_back = Callable()
-					_on_play()
-				else:
-					_show_maps())
+				_show_maps())
 			row.add_child(b)
+	if play_flow:   # nút Chơi tách riêng, to, nằm dưới danh sách
+		var go := UiStyle.primary(Button.new())
+		go.text = "Chơi  ›   %s" % Maps.selected()["name"]
+		go.custom_minimum_size = Vector2(340, 60)
+		go.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		go.add_theme_font_size_override("font_size", 24)
+		go.pressed.connect(func() -> void:
+			Sound.play(get_tree(), "click")
+			play_flow = false
+			hub_back = Callable()
+			_on_play())
+		content.add_child(go)
+		(func() -> void: if is_instance_valid(go): go.grab_focus()).call_deferred()
 	_back_button()
+
+# Tranh thu nhỏ của bản đồ, sinh bằng nhiễu theo màu bản đồ; chưa mở thì xám mờ
+func _map_thumb(m: Dictionary, open: bool) -> ImageTexture:
+	var w := 96
+	var h := 60
+	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
+	var n := FastNoiseLite.new()
+	n.seed = hash(m["id"])
+	n.frequency = 0.06
+	var ground: Color = m["ground"]
+	var fog: Color = m["fog"]
+	var water := Color(0.12, 0.2, 0.35)
+	for y in h:
+		for x in w:
+			var v := n.get_noise_2d(x, y)
+			var c := ground.lerp(fog, 0.25 + 0.3 * float(y) / h)   # xa thì sương dày
+			if v > 0.32:
+				c = water.lerp(Color(0.5, 0.6, 0.8), (v - 0.32) * 1.2)
+			elif v < -0.4:
+				c = c.darkened(0.35)   # bụi cây, đá
+			c = c.lightened(clampf(1.0 - Vector2(x - 72, y - 14).length() / 26.0, 0.0, 1.0) * 0.35)   # quầng trăng
+			if Vector2(x - 72, y - 14).length() < 6.0:
+				c = Color(1.0, 0.95, 0.8)
+			var edge := minf(minf(x, w - 1 - x), minf(y, h - 1 - y))
+			var a := clampf(edge / 3.0 + n.get_noise_2d(x * 3.0, y * 3.0) * 0.6, 0.0, 1.0)   # mép tranh loang
+			if not open:
+				var g := c.get_luminance() * 0.5
+				c = Color(g, g, g)
+			img.set_pixel(x, y, Color(c, a))
+	return ImageTexture.create_from_image(img)
 
 func _progress_text(a: Dictionary) -> String:
 	var v := SaveData.achievement_progress(a)
@@ -802,10 +841,8 @@ func _fit_page(right: bool) -> void:
 		page.offset_right = w
 
 func _sheet(right: bool) -> StyleBox:
-	var s := UiStyle.sheet()
-	if right:   # trục cuộn nằm bên trái khi trang áp mép phải
-		s.border_width_right = 0
-		s.border_width_left = 6
+	var s := UiStyle.sheet(right)
+	if right:   # mép xé nằm bên trái khi trang áp mép phải
 		s.content_margin_left = 44
 		s.content_margin_right = 56
 	return s

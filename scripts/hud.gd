@@ -503,7 +503,7 @@ func _update_inventory() -> void:
 	var talisman_name := "Thiên Bùa" if player.talisman_evolved else "Bùa phóng"
 	# Mỗi món: [biểu tượng, chữ nhỏ ở góc (cấp / ★ / ✦), tên + cấp để hiện khi rê chuột]
 	var t_mark := "✦" if player.talisman_evolved else ("★" if evo_ready.has("talisman") else "")
-	var weapons: Array = [[player.icon("talisman"), t_mark, talisman_name, "talisman"]]
+	var weapons: Array = [[player.icon("talisman"), t_mark, talisman_name, "talisman"]] if player.talisman_on else []
 	for id: String in player.weapons:
 		var w: Node3D = player.weapons[id]
 		var lv := "✦" if w.get("evolved") else ("★" if evo_ready.has(id) else str(w.level))
@@ -528,7 +528,8 @@ func _fill_row(row: HBoxContainer, items: Array, slots: int, color: Color) -> vo
 		cell.custom_minimum_size = Vector2(32, 32)
 		cell.add_theme_stylebox_override("panel", UiStyle.seal(color, i < items.size()))
 		row.add_child(cell)
-		if i >= items.size():
+		if i >= items.size():   # ô trống: mờ dần về cuối hàng, đỡ thành lưới ô vuông cứng
+			cell.modulate.a = maxf(0.55 - (i - items.size()) * 0.12, 0.12)
 			continue
 		var item: Array = items[i]
 		cell.tooltip_text = item[2]

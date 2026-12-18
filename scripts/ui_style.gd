@@ -231,13 +231,48 @@ static func tile(state: String) -> StyleBoxFlat:
 	return s
 
 # Trang menu dạng cuộn: mực loang đậm, mép phải là trục cuộn gỗ
-static func sheet() -> StyleBoxFlat:
-	var s := StyleBoxFlat.new()
-	s.bg_color = Color(0.045, 0.035, 0.05, 0.93)
-	s.border_width_right = 6
-	s.border_color = Color(0.36, 0.17, 0.08)
-	s.shadow_color = Color(0, 0, 0, 0.5)
-	s.shadow_size = 18
+static var _sheet_tex: ImageTexture
+static var _sheet_tex_flip: ImageTexture
+
+# Tấm giấy dó nhuộm mực: vân mực loang, mép phải xé răng cưa có nét cọ nâu, thay cho hộp phẳng viền thẳng
+static func sheet(flip: bool = false) -> StyleBox:
+	if _sheet_tex == null:
+		var w := 256
+		var h := 512
+		var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
+		var n := FastNoiseLite.new()
+		n.seed = 7
+		n.frequency = 0.012
+		n.fractal_octaves = 4
+		var fib := FastNoiseLite.new()   # sợi giấy: nhiễu dãn dọc
+		fib.seed = 3
+		fib.frequency = 0.09
+		for y in h:
+			var edge_j := n.get_noise_1d(y * 3.0) * 7.0 + n.get_noise_1d(y * 17.0) * 3.0
+			for x in w:
+				var wash := n.get_noise_2d(x, y) * 0.5 + 0.5
+				var fiber := fib.get_noise_2d(x * 0.15, y * 1.6) * 0.5 + 0.5
+				var c := Color(0.05, 0.04, 0.055).lerp(Color(0.1, 0.07, 0.07), wash * 0.8 + fiber * 0.15)
+				var a := 0.94
+				var d := float(w - x) - (18.0 + edge_j)   # khoảng cách tới mép xé
+				if d < 0.0:
+					a = 0.0
+				elif d < 6.0:   # nét cọ nâu đỏ dọc mép
+					c = Color(0.42, 0.18, 0.08).lerp(Color(0.25, 0.1, 0.05), fiber)
+					a = clampf(d / 1.5, 0.0, 1.0) * (0.75 + fiber * 0.25)
+				elif d < 14.0:   # bóng mờ sát mép
+					c = c.darkened(0.35 * (1.0 - (d - 6.0) / 8.0))
+				img.set_pixel(x, y, Color(c, a))
+		_sheet_tex = ImageTexture.create_from_image(img)
+		img.flip_x()   # bản lật cho trang áp mép phải
+		_sheet_tex_flip = ImageTexture.create_from_image(img)
+	var s := StyleBoxTexture.new()
+	s.texture = _sheet_tex_flip if flip else _sheet_tex
+	if flip:
+		s.texture_margin_left = 40
+	else:
+		s.texture_margin_right = 40
+	s.axis_stretch_vertical = StyleBoxTexture.AXIS_STRETCH_MODE_TILE_FIT
 	s.content_margin_left = 56
 	s.content_margin_right = 44
 	s.content_margin_top = 34

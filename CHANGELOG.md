@@ -3,6 +3,9 @@
 Ghi lại những gì mới trong từng giai đoạn phát triển, mới nhất ở trên cùng.
 
 ## [Chưa phát hành]
+- Màn chọn bản đồ: nút "Chơi" tách riêng thành nút to bên dưới danh sách, mỗi bản đồ chỉ còn nút "Chọn".
+- Nhân vật có vũ khí riêng giờ chỉ bắt đầu với vũ khí đó, không kèm Bùa phóng nữa (Người canh đêm vẫn dùng Bùa phóng).
+- Đồ họa bớt máy móc: trang menu thành giấy dó nhuộm mực có mép xé và nét cọ; bản đồ có tranh nhỏ vẽ theo màu đất, ao, trăng; nhân vật chưa mở vẫn hiện tên mờ; ô vũ khí trống trên HUD mờ dần.
 - **Chế độ Vô tận:** thắng xong bấm "Tiếp tục: Vô tận" để chơi tiếp trong đêm không bao giờ sáng (2 phút một trùm, kẹt ở canh khuya). Điểm = quái hạ + 10 mỗi giây sống thêm + 25 mỗi cấp. Bảng 10 điểm cao nhất ở màn kết thúc và Sổ tay > Thống kê.
 - **Cây bùa trong Cửa hàng:** mỗi nhân vật có cây riêng 3 nhánh × 3 bậc (ví dụ Bà đồng: Đồng thiếp, Gọi hồn, Lên đồng), mở bậc trước mới mua được bậc sau, chỉ có hiệu lực khi chơi nhân vật đó. Giá chỉnh trong F1.
 - **Đêm trôi qua 5 canh:** ánh trăng đổi từ cam chạng vạng sang xanh thẫm nửa đêm rồi hồng lúc gần sáng, trăng lên cao dần; báo "Canh một... Canh năm" trên màn hình. Canh ba, canh tư quái gây thêm tới 15% sát thương (chỉnh trong F1).
