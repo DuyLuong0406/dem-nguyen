@@ -309,21 +309,23 @@ func _sync_panel(panel: Control, box: Control) -> void:
 	panel.visible = box.visible
 
 func _make_stats_panel() -> void:
+	# Lớp phủ tối toàn màn hình, giữa là tờ "Sổ tay trận đấu"
 	stats_panel = PanelContainer.new()
-	stats_panel.set_anchors_preset(Control.PRESET_CENTER)
-	stats_panel.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	stats_panel.grow_vertical = Control.GROW_DIRECTION_BOTH
-	stats_panel.custom_minimum_size = Vector2(440, 0)
+	stats_panel.set_anchors_preset(Control.PRESET_FULL_RECT)
+	var dim := StyleBoxFlat.new()
+	dim.bg_color = Color(0.02, 0.01, 0.03, 0.72)
+	stats_panel.add_theme_stylebox_override("panel", dim)
 	stats_panel.hide()
 	root.add_child(stats_panel)
-
-	var margin := MarginContainer.new()
-	for side in ["left", "right", "top", "bottom"]:
-		margin.add_theme_constant_override("margin_" + side, 16)
-	stats_panel.add_child(margin)
-
+	var center := CenterContainer.new()
+	stats_panel.add_child(center)
+	var sheet := PanelContainer.new()
+	sheet.custom_minimum_size = Vector2(1120, 620)
+	sheet.add_theme_stylebox_override("panel", UiStyle.ink_panel(22))
+	center.add_child(sheet)
 	stats_content = VBoxContainer.new()
-	margin.add_child(stats_content)
+	stats_content.add_theme_constant_override("separation", 12)
+	sheet.add_child(stats_content)
 
 func _clear(container: Node) -> void:
 	for child in container.get_children():
@@ -1057,54 +1059,231 @@ func _toggle_stats() -> void:
 
 func _build_stats() -> void:
 	_clear(stats_content)
-
+	# Đầu trang: tên sổ + các con số chính của trận
+	var head := HBoxContainer.new()
+	head.add_theme_constant_override("separation", 18)
+	stats_content.add_child(head)
 	var title := Label.new()
-	title.text = "CHỈ SỐ NHÂN VẬT"
-	title.add_theme_font_size_override("font_size", 22)
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	stats_content.add_child(title)
+	title.text = "Sổ tay trận đấu"
+	UiStyle.title(title, 40)
+	head.add_child(title)
+	var spacer := Control.new()
+	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	head.add_child(spacer)
+	for chip: Array in [["Thời gian", _fmt_time(elapsed)], ["Đợt", str(wave)], ["Đã hạ", str(player.kills)], ["Sát thương/giây", str(roundi(player.dps))]]:
+		var box := VBoxContainer.new()
+		box.add_theme_constant_override("separation", -2)
+		head.add_child(box)
+		_tab_label(box, chip[1], 26, UiStyle.TEXT).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_tab_label(box, chip[0], 12, UiStyle.TEXT_MUTED).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	var line := ColorRect.new()
+	line.color = Color(UiStyle.INK_LINE, 0.7)
+	line.custom_minimum_size = Vector2(0, 2)
+	stats_content.add_child(line)
 
-	# Gom dữ liệu: phần trận đấu + phần do người chơi cung cấp + nâng cấp đã chọn
-	var sections := {
-		"Trận đấu": [
-			["Thời gian sống sót", _fmt_time(elapsed)],
-			["Đợt hiện tại", str(wave)],
-			["Kẻ địch đã hạ", str(player.kills)],
-		]
-	}
-	sections.merge(player.get_stats())
+	var cols := HBoxContainer.new()
+	cols.add_theme_constant_override("separation", 26)
+	cols.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	stats_content.add_child(cols)
+	_tab_character(_tab_column(cols, "Nhân vật", 300))
+	_tab_weapons(_tab_column(cols, "Vũ khí & kỹ năng", 420))
+	_tab_synergy(_tab_column(cols, "Hệ & bộ", 330))
 
-	sections["Nâng cấp đã chọn"] = player.get_taken_upgrades()
-
-	for section_name in sections:
-		stats_content.add_child(HSeparator.new())
-		var heading := Label.new()
-		heading.text = section_name
-		heading.add_theme_color_override("font_color", GOLD)
-		stats_content.add_child(heading)
-
-		var entries: Array = sections[section_name]
-		if entries.is_empty():
-			var empty := Label.new()
-			empty.text = "(chưa có)"
-			empty.modulate = Color(1, 1, 1, 0.5)
-			stats_content.add_child(empty)
-			continue
-
-		var grid := GridContainer.new()
-		grid.columns = 2
-		stats_content.add_child(grid)
-		for entry in entries:
-			var name_label := Label.new()
-			name_label.text = entry[0]
-			name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			grid.add_child(name_label)
-			var value_label := Label.new()
-			value_label.text = entry[1]
-			value_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-			grid.add_child(value_label)
-
+	var foot := HBoxContainer.new()
+	stats_content.add_child(foot)
+	_tab_label(foot, "◆ dấu ✦ là đã tiến hóa, ★ là đủ điều kiện tiến hóa (mở rương)", 12, UiStyle.TEXT_MUTED)
+	var sp2 := Control.new()
+	sp2.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	foot.add_child(sp2)
 	var close_btn := Button.new()
-	close_btn.text = "Đóng (Tab)"
+	close_btn.text = "Đóng  [Tab]"
+	UiStyle.quiet(close_btn)
 	close_btn.pressed.connect(_toggle_stats)
-	stats_content.add_child(close_btn)
+	foot.add_child(close_btn)
+
+func _tab_label(parent: Node, text: String, size: int, color: Color) -> Label:
+	var l := Label.new()
+	l.text = text
+	l.add_theme_font_size_override("font_size", size)
+	l.add_theme_color_override("font_color", color)
+	l.add_theme_constant_override("outline_size", 0)
+	parent.add_child(l)
+	return l
+
+# Một cột: tiêu đề có gạch chu sa + vùng cuộn
+func _tab_column(parent: Node, heading: String, width: float) -> VBoxContainer:
+	var col := VBoxContainer.new()
+	col.custom_minimum_size = Vector2(width, 0)
+	col.add_theme_constant_override("separation", 6)
+	parent.add_child(col)
+	var h := _tab_label(col, heading, 20, UiStyle.GOLD)
+	h.add_theme_font_override("font", UiStyle.font_bold)
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	col.add_child(scroll)
+	var body := VBoxContainer.new()
+	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	body.add_theme_constant_override("separation", 6)
+	scroll.add_child(body)
+	return body
+
+func _tab_character(body: VBoxContainer) -> void:
+	var top := HBoxContainer.new()
+	top.add_theme_constant_override("separation", 10)
+	body.add_child(top)
+	var seal := PanelContainer.new()
+	seal.custom_minimum_size = Vector2(46, 46)
+	seal.add_theme_stylebox_override("panel", UiStyle.disc(UiStyle.RED, UiStyle.GOLD, 2))
+	top.add_child(seal)
+	var lv := _tab_label(seal, str(player.level), 20, UiStyle.TEXT)
+	lv.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lv.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	var hpbox := VBoxContainer.new()
+	hpbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	top.add_child(hpbox)
+	_tab_label(hpbox, "Máu  %d / %d" % [ceili(player.health), ceili(player.max_health)], 15, UiStyle.TEXT)
+	var bar := ProgressBar.new()
+	bar.show_percentage = false
+	bar.custom_minimum_size = Vector2(0, 14)
+	bar.max_value = player.max_health
+	bar.value = player.health
+	bar.add_theme_stylebox_override("fill", UiStyle.brush_fill(HP_COLOR))
+	bar.add_theme_stylebox_override("background", UiStyle.brush_bg())
+	hpbox.add_child(bar)
+	var stats: Dictionary = player.get_stats()
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 10)
+	grid.add_theme_constant_override("v_separation", 2)
+	body.add_child(grid)
+	for e: Array in stats["Nhân vật"]:
+		if e[0] in ["Cấp", "Máu"]:
+			continue
+		var n := _tab_label(grid, e[0], 14, UiStyle.TEXT_MUTED)
+		n.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_tab_label(grid, e[1], 14, UiStyle.TEXT).horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	var taken: Array = player.get_taken_upgrades()
+	if not taken.is_empty():
+		_tab_label(body, "Nâng cấp chung", 14, UiStyle.GOLD)
+		var flow := HFlowContainer.new()
+		body.add_child(flow)
+		for t: Array in taken:
+			var chip := PanelContainer.new()
+			chip.add_theme_stylebox_override("panel", UiStyle.tile("normal"))
+			flow.add_child(chip)
+			_tab_label(chip, "%s %s" % [t[0], t[1]], 12, UiStyle.TEXT)
+
+func _tab_weapons(body: VBoxContainer) -> void:
+	var evo_ready: Array = player.get_evolvable()
+	var rows: Array = [["talisman", "Thiên Bùa Vạn Tiễn" if player.talisman_evolved else "Bùa phóng", -1, -1, player.talisman_evolved]]
+	for id: String in player.weapons:
+		var w: Node3D = player.weapons[id]
+		rows.append([id, w.weapon_name, w.level, w.max_level, bool(w.get("evolved"))])
+	var top := 1.0
+	for r: Array in rows:
+		top = maxf(top, _tab_damage_of(r[0]))
+	for r: Array in rows:
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 10)
+		body.add_child(row)
+		var cell := PanelContainer.new()
+		cell.custom_minimum_size = Vector2(46, 46)
+		cell.add_theme_stylebox_override("panel", UiStyle.seal(GOLD, true))
+		row.add_child(cell)
+		var pic := Icons.rect(r[0], 40)
+		if pic != null:
+			cell.add_child(pic)
+		var info := VBoxContainer.new()
+		info.add_theme_constant_override("separation", 1)
+		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(info)
+		var name_row := HBoxContainer.new()
+		info.add_child(name_row)
+		_tab_label(name_row, r[1], 15, UiStyle.TEXT)
+		if r[4]:
+			_tab_label(name_row, "  ✦ Tiến hóa", 12, Color(1.0, 0.6, 0.25))
+		elif evo_ready.has(r[0]):
+			_tab_label(name_row, "  ★ Sẵn sàng tiến hóa", 12, Color(1.0, 0.6, 0.25))
+		if int(r[3]) > 0:
+			var pips := ""
+			for k in int(r[3]):
+				pips += "●" if k < int(r[2]) else "○"
+			_tab_label(name_row, "   " + pips, 11, GOLD)
+		var dmg := _tab_damage_of(r[0])
+		var bar_row := HBoxContainer.new()
+		bar_row.add_theme_constant_override("separation", 8)
+		info.add_child(bar_row)
+		var bar := ProgressBar.new()
+		bar.show_percentage = false
+		bar.custom_minimum_size = Vector2(250, 10)
+		bar.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		bar.max_value = top
+		bar.value = dmg
+		bar.add_theme_stylebox_override("fill", UiStyle.brush_fill(Color(0.85, 0.3, 0.18)))
+		bar.add_theme_stylebox_override("background", StyleBoxEmpty.new())
+		bar_row.add_child(bar)
+		_tab_label(bar_row, "%d st" % roundi(dmg), 12, UiStyle.TEXT_MUTED)
+	# Vật phẩm bị động: lưới ô có số cấp
+	var passives: Array = []
+	for up: Dictionary in player.GENERIC_UPGRADES:
+		var n: int = player.upgrade_counts.get(up["id"], 0)
+		if up.get("slot", true) and n > 0:
+			passives.append([up["id"], up["name"], n])
+	if passives.is_empty():
+		return
+	_tab_label(body, "Vật phẩm bị động", 14, UiStyle.GOLD)
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", 14)
+	body.add_child(grid)
+	for pv: Array in passives:
+		var h := HBoxContainer.new()
+		h.add_theme_constant_override("separation", 6)
+		grid.add_child(h)
+		var pic := Icons.rect(pv[0], 28)
+		if pic != null:
+			h.add_child(pic)
+		_tab_label(h, "%s  cấp %d" % [pv[1], pv[2]], 13, UiStyle.TEXT)
+
+func _tab_damage_of(id: String) -> float:
+	if id == "talisman":
+		return float(player.damage_by.get("talisman", 0.0))
+	var w: Variant = player.weapons.get(id)
+	return float(player.damage_by.get(w, 0.0)) if w != null else 0.0
+
+func _tab_synergy(body: VBoxContainer) -> void:
+	var syn: Node = player.synergy
+	var any := false
+	for pair: Array in [[syn.TRAITS, syn.trait_counts, syn.trait_tier, syn.TRAIT_STEPS, ""], [syn.SETS, syn.set_counts, syn.set_tier, syn.SET_STEPS, "Bộ "]]:
+		var defs: Dictionary = pair[0]
+		var steps: Array = pair[3]
+		for key: String in defs:
+			var n: int = pair[1].get(key, 0)
+			if n == 0:
+				continue
+			any = true
+			var ti: int = pair[2].get(key, 0)
+			var card := PanelContainer.new()
+			card.add_theme_stylebox_override("panel", UiStyle.tile("pressed" if ti > 0 else "normal"))
+			body.add_child(card)
+			var v := VBoxContainer.new()
+			v.add_theme_constant_override("separation", 1)
+			card.add_child(v)
+			var hr := HBoxContainer.new()
+			v.add_child(hr)
+			var nm := _tab_label(hr, "%s %s%s" % [defs[key]["icon"], pair[4], key], 15, UiStyle.TEXT if ti > 0 else UiStyle.TEXT_MUTED)
+			nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			var marks := ""
+			for st: int in steps:   # mốc đã đạt sáng, mốc chưa đạt mờ
+				marks += ("◆%d " if n >= st else "◇%d ") % st
+			_tab_label(hr, marks, 12, GOLD if ti > 0 else UiStyle.TEXT_MUTED)
+			var cur := _tab_label(v, defs[key]["desc"][ti - 1] if ti > 0 else "Cần %d món để kích hoạt (đang có %d)" % [steps[0], n], 12, UiStyle.TEXT if ti > 0 else UiStyle.TEXT_MUTED)
+			cur.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			cur.custom_minimum_size = Vector2(300, 0)
+			if ti > 0 and ti < steps.size():
+				var nx := _tab_label(v, "Mốc %d: %s" % [steps[ti], defs[key]["desc"][ti]], 11, UiStyle.TEXT_MUTED)
+				nx.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+				nx.custom_minimum_size = Vector2(300, 0)
+	if not any:
+		_tab_label(body, "Chưa có hệ nào. Gom 2 món cùng hệ để kích hoạt nha!", 13, UiStyle.TEXT_MUTED).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

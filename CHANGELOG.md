@@ -3,6 +3,8 @@
 Ghi lại những gì mới trong từng giai đoạn phát triển, mới nhất ở trên cùng.
 
 ## [Chưa phát hành]
+- **Phân thân mới:** bóng ma là bản sao trong suốt của nhân vật đang chơi, viền phát sáng, chân tan thành khói, quay mặt về phía quái khi bắn.
+- **Bảng Tab mới:** "Sổ tay trận đấu" 3 cột: chỉ số nhân vật, vũ khí kèm cấp và thanh sát thương, các hệ và bộ kèm mốc kích hoạt.
 - **Âm thanh dân gian:** làm lại toàn bộ tiếng bằng cách tự tổng hợp tiếng mõ, chiêng, trống cơm, chuông gió, xu đồng, đàn tranh, sáo trúc. Mỗi vũ khí và kỹ năng có tiếng riêng; thêm tiếng vỡ đồ, mua đồ, chọn nâng cấp; boss xuất hiện có chiêng lớn và trống dồn.
 - **Nhạc nền mới:** 3 bài (menu, trận, boss) có câu nhạc rõ ràng theo ngũ cung, với sáo, đàn bầu, đàn tranh, trống cơm, mõ và chiêng.
 - Giới hạn số âm kêu cùng lúc (mặc định 24) để không tụt FPS; mọi âm được tạo sẵn ở luồng phụ nên không khựng.
