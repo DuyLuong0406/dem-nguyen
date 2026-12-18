@@ -594,7 +594,7 @@ func _show_guide() -> void:
 	var parts := [
 		["Điều khiển", [
 			"W A S D: di chuyển",
-			"Space / Q / E / R / F / C / V / Z / G: kỹ năng chủ động (khi đã nhặt)",
+			"Space / Q / E / R / F / C / V / Z / G / X / B: kỹ năng chủ động (khi đã nhặt)",
 			"Tab: xem chỉ số nhân vật",
 			"Esc: tạm dừng",
 		]],

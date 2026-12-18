@@ -127,6 +127,19 @@ def build(cid):
         ball(parts, mat("tassel", RED), 0.06, (0, 0, 2.22), seg=6, rings=4)
         box(parts, mat("crossbow", (0.4, 0.27, 0.15)), (0.06, 0.55, 0.06), (0.45, -0.25, 1.0))
         box(parts, mat("bow", (0.3, 0.2, 0.12)), (0.5, 0.05, 0.05), (0.45, -0.5, 1.0))
+    elif cid == "ngu_phu":   # Ngư phủ: áo xanh bạc màu, nón lá rộng vành, tù và đeo hông, mái chèo
+        base_body(parts, (0.3, 0.5, 0.6), (0.55, 0.4, 0.2))
+        hair(parts, False)
+        cyl(parts, mat("straw", STRAW), 0.62, 0.02, 0.26, (0, 0, 1.98), 12)
+        cyl(parts, mat("conch", (0.95, 0.85, 0.7)), 0.1, 0.02, 0.3, (-0.38, -0.08, 0.95), 6, (0, 1.2, 0.3))
+        cyl(parts, mat("oar", (0.5, 0.35, 0.18)), 0.03, 0.03, 1.7, (0.5, 0.05, 1.0), 6, (0.15, 0, 0))
+        box(parts, mat("oar", (0.5, 0.35, 0.18)), (0.16, 0.04, 0.4), (0.5, 0.08, 0.25))
+    elif cid == "muc_dong":   # Mục đồng: áo nâu ngắn, nón nhỏ, sáo trúc, con quay đỏ
+        base_body(parts, (0.55, 0.38, 0.2), (0.3, 0.55, 0.3), 0.9)
+        hair(parts, True)
+        cyl(parts, mat("straw", STRAW), 0.4, 0.02, 0.24, (0, 0, 1.97), 10)
+        cyl(parts, mat("flute", (0.75, 0.7, 0.4)), 0.025, 0.025, 0.5, (-0.36, -0.12, 1.05), 6, (0, 1.4, 0))
+        cyl(parts, mat("top", RED), 0.12, 0.01, 0.16, (0.42, -0.1, 0.86), 8)
     # gộp thành một khối
     bpy.ops.object.select_all(action="DESELECT")
     for p in parts:
@@ -138,7 +151,7 @@ def build(cid):
     bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
     return o
 
-IDS = ["canh_dem", "thay_phap", "vo_su", "ba_dong", "thay_lang", "ong_tu", "linh_canh"]
+IDS = ["canh_dem", "thay_phap", "vo_su", "ba_dong", "thay_lang", "ong_tu", "linh_canh", "ngu_phu", "muc_dong"]
 os.makedirs(OUT, exist_ok=True)
 for cid in IDS:
     clear()
@@ -152,7 +165,7 @@ if PREVIEW:
     MATS.clear()
     for i, cid in enumerate(IDS):
         o = build(cid)
-        o.location.x = (i - 3) * 1.1
+        o.location.x = (i - 4) * 1.1
     bpy.ops.object.camera_add(location=(0, -9.5, 2.6), rotation=(math.radians(84), 0, 0))
     cam = bpy.context.object
     cam.data.lens = 40

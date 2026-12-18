@@ -52,6 +52,7 @@ func start(id: String) -> void:
 		_end()
 	active = id
 	last = id
+	SaveData.add_stat("events_seen")
 	next_at = main.elapsed + randf_range(gap_min, gap_max)
 	match id:
 		"rain":

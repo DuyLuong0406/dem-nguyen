@@ -470,6 +470,13 @@ static func _build_all_music() -> void:
 	_store_track("battle", _build_track({
 		"bpm": 116, "bars": 16, "scale": [0, 2, 4, 7, 9], "root": 220.0, "lead": "bau",
 		"density": 0.8, "seed": 23, "drums": 1, "drone": false, "gong_every": 8}))
+	# Nhạc riêng từng bản đồ: Bãi tha ma trầm buồn (điệu oán), Đầm lầy sen thong thả (điệu bắc, đàn tranh)
+	_store_track("battle_tha_ma", _build_track({
+		"bpm": 104, "bars": 16, "scale": [0, 3, 5, 7, 10], "root": 207.6, "lead": "flute",
+		"density": 0.7, "seed": 51, "drums": 1, "drone": true, "gong_every": 4}))
+	_store_track("battle_dam_lay", _build_track({
+		"bpm": 112, "bars": 16, "scale": [0, 2, 5, 7, 9], "root": 246.9, "lead": "bau",
+		"density": 0.75, "seed": 67, "drums": 1, "drone": false, "gong_every": 8}))
 	_store_track("boss", _build_track({
 		"bpm": 138, "bars": 16, "scale": [0, 3, 5, 7, 10], "root": 196.0, "lead": "flute",
 		"density": 0.95, "seed": 37, "drums": 2, "drone": true, "gong_every": 4}))

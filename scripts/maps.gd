@@ -12,7 +12,7 @@ const LIST := [
 		"water": 0.32, "rock": -0.45, "obstacles": 300, "props": {},
 		"ground": Color(0.27, 0.35, 0.22), "fog": Color(0.12, 0.14, 0.24), "fog_density": 0.012,
 		"ambient": Color(0.42, 0.48, 0.68), "bg": Color(0.03, 0.035, 0.07),
-		"enemies": {}, "first_boss": "Ma Chúa"},
+		"enemies": {}, "first_boss": "Ma Chúa", "music": "battle"},
 	{"id": "tha_ma", "name": "Bãi tha ma",
 		"desc": "Nghĩa địa cũ đầy mộ đất và đèn lửa ma, sương xám dày. Cương thi và Ma gương lảng vảng khắp nơi.",
 		"water": 0.55, "rock": -0.32, "obstacles": 380,
@@ -21,7 +21,7 @@ const LIST := [
 		"ground": Color(0.25, 0.27, 0.23), "fog": Color(0.2, 0.22, 0.24), "fog_density": 0.022,
 		"ambient": Color(0.45, 0.5, 0.55), "bg": Color(0.04, 0.045, 0.05),
 		"enemies": {"Cương thi": 2.5, "Ma gương": 2.0, "Ma thường": 1.3, "Ma da": 0.4, "Trâu ma": 0.6},
-		"first_boss": "Hồ ly chín đuôi"},
+		"first_boss": "Hồ ly chín đuôi", "music": "battle_tha_ma"},
 	{"id": "dam_lay", "name": "Đầm lầy sen",
 		"desc": "Đầm nước mênh mông, sen nở khắp nơi, lối đi quanh co giữa các hồ. Ma da rình dưới nước.",
 		"water": 0.08, "rock": -0.75, "obstacles": 220,
@@ -30,8 +30,15 @@ const LIST := [
 		"ground": Color(0.21, 0.3, 0.2), "fog": Color(0.09, 0.17, 0.19), "fog_density": 0.017,
 		"ambient": Color(0.38, 0.52, 0.6), "bg": Color(0.02, 0.045, 0.06),
 		"enemies": {"Ma da": 3.0, "Ma trơi": 1.5, "Ma lửa": 0.6, "Trâu ma": 0.7}, "lotus": 0.35,
-		"first_boss": "Thủy quái"},
+		"first_boss": "Thủy quái", "music": "battle_dam_lay"},
 ]
+
+# Nhạc trận của bản đồ đang chơi
+static func battle_track(tree: SceneTree) -> String:
+	var s := tree.current_scene
+	if s != null and "world" in s and s.world != null:
+		return String(s.world.map.get("music", "battle"))
+	return "battle"
 
 static func get_map(id: String) -> Dictionary:
 	for m: Dictionary in LIST:

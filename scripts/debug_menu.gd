@@ -519,6 +519,8 @@ func _build_sound() -> void:
 	_button_row([_button("Phát thử", func(): Sound.play(get_tree(), test_sound, 0.0)),
 		_button("Nhạc menu", func(): Sound.music(get_tree(), "menu")),
 		_button("Nhạc trận", func(): Sound.music(get_tree(), "battle")),
+		_button("Nhạc tha ma", func(): Sound.music(get_tree(), "battle_tha_ma")),
+		_button("Nhạc đầm sen", func(): Sound.music(get_tree(), "battle_dam_lay")),
 		_button("Nhạc boss", func(): Sound.music(get_tree(), "boss"))])
 
 func _on_pause_toggled(on: bool) -> void:

@@ -3,6 +3,13 @@
 Ghi lại những gì mới trong từng giai đoạn phát triển, mới nhất ở trên cùng.
 
 ## [Chưa phát hành]
+- **4 vũ khí mới:** Gạo muối (rắc hình quạt về phía quái gần nhất), Tù và (thổi sóng âm đẩy lùi), Con quay (những con quay tự đuổi quái), Chông tre (cắm hàng chông dưới chân quái). Mỗi món có một dạng tiến hóa: Gạo Nếp Thần, Tù Và Gọi Gió, Con Quay Gió Lốc, Trận Chông Bát Quái.
+- **2 kỹ năng mới:** Chiêng đồng [X] (đánh chiêng làm choáng quái quanh mình) và Nén hương [B] (cắm hương tạo vùng hồi máu, làm chậm và đốt quái). Cả hai đều tiến hóa được.
+- **6 nâng cấp phụ mới:** Ống tiền, Khăn rằn, Nghé con, Sừng trâu, Hạt sen, Vòng bạc (mỗi món là "cặp" tiến hóa của một vũ khí/kỹ năng mới).
+- **2 nhân vật mới:** Ngư phủ (chạy nhanh, hút đồ xa, khởi đầu với Tù và; mở khi gặp 5 sự kiện) và Mục đồng (thêm kinh nghiệm và may mắn, khởi đầu với Con quay; mở khi hạ Hồ ly chín đuôi). Có mô hình Blender riêng.
+- **12 thành tích mới:** thắng từng bản đồ, hạ trùm mới, diệt quái mới, gặp sự kiện, lên cấp 50...
+- **Nhạc riêng từng bản đồ:** Bãi tha ma trầm buồn có trống đều, Đầm lầy sen thong thả nhẹ nhàng. Nghe thử trong F1.
+- 12 biểu tượng mới cho vũ khí/kỹ năng/nâng cấp; Hướng dẫn thêm phím X và B.
 - **Bản đồ nhỏ** góc phải trên: hồ, núi đá, quái (tinh anh màu cam, trùm màu tím), rương và Đèn trời; bấm M để ẩn/hiện.
 - **Mũi tên chỉ đường** ở mép màn hình cho trùm, rương và Đèn trời khi chúng nằm ngoài tầm nhìn, kèm khoảng cách.
 - **Sự kiện giữa trận** (mỗi 2-3 phút, không ra lúc đánh trùm): Mưa đêm (quái chậm 20%, sương dày), Nguyệt thực (trời đỏ, quái ra dồn dập, kinh nghiệm x2), Đoàn rước ma (một hàng ma cầm đèn đi ngang qua, hạ được rớt nhiều vàng).

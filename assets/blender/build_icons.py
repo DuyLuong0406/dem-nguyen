@@ -38,6 +38,32 @@ def icon(*ids):
         return f
     return deco
 
+# ---- Đợt 5: vũ khí, kỹ năng, vật phẩm mới ----
+@icon("rice")
+def _(): return P("M14 34 C14 50 50 50 50 34 Z", BROWN) + E(32, 34, 18, 5, "#ffffff") + C(26, 26, 1.6, PAPER) + C(33, 22, 1.6, PAPER) + C(40, 27, 1.6, PAPER) + C(30, 16, 1.4, PAPER)
+@icon("conch")
+def _(): return P("M14 40 C12 26 26 14 42 16 L52 12 L48 24 C50 36 40 48 26 48 C20 48 15 45 14 40 Z", "#f2d6b3") + P("M22 40 C24 32 32 26 42 24", "none") + P("M20 34 C24 28 30 24 36 22", "none", 'stroke-opacity="0.5"')
+@icon("top")
+def _(): return P("M14 26 L50 26 L32 54 Z", RED) + R(14, 22, 36, 6, GOLD, 2) + L((32, 22), (32, 10)) + P("M24 40 L40 40", "none", 'stroke-opacity="0.5"')
+@icon("spike")
+def _(): return P("M12 50 L18 24 L24 50 Z", GREEN) + P("M26 50 L32 14 L38 50 Z", GREEN) + P("M40 50 L46 28 L52 50 Z", GREEN) + L((10, 50), (54, 50))
+@icon("gong")
+def _(): return C(32, 34, 17, GOLD) + C(32, 34, 6, BROWN) + L((14, 14), (50, 14)) + L((22, 14), (24, 18)) + L((42, 14), (40, 18)) + L((48, 50), (56, 40))
+@icon("incense")
+def _(): return L((32, 54), (32, 26)) + C(32, 24, 2.5, RED) + P("M32 20 C26 14 38 10 32 4", "none", 'stroke-opacity="0.5"') + P("M18 54 L46 54 L42 46 L22 46 Z", BROWN)
+@icon("ong_tien")
+def _(): return R(22, 12, 20, 42, "#c9b26a", 4) + L((22, 26), (42, 26)) + L((22, 40), (42, 40)) + R(28, 16, 8, 3, INK, 1)
+@icon("khan_ran")
+def _(): return P("M10 24 L54 24 L50 44 L14 44 Z", "#e9e2d0") + P("M18 24 L22 44 M30 24 L30 44 M42 24 L38 44", "none") + P("M12 32 L52 32 M13 38 L51 38", "none", 'stroke-opacity="0.6"')
+@icon("nghe")
+def _(): return P("M16 40 C14 30 24 22 32 26 C36 16 48 18 48 28 C54 32 52 44 42 46 C32 50 20 50 16 40 Z", ORANGE) + L((30, 30), (30, 42)) + L((40, 28), (42, 40))
+@icon("sung_trau")
+def _(): return P("M10 22 C14 40 24 46 30 44 L28 38 C22 38 18 32 16 20 Z", "#e7dcc0") + P("M54 22 C50 40 40 46 34 44 L36 38 C42 38 46 32 48 20 Z", "#e7dcc0") + E(32, 46, 6, 4, GRAY)
+@icon("hat_sen")
+def _(): return C(22, 34, 8, "#e6d6a6") + C(40, 30, 8, "#e6d6a6") + C(31, 44, 8, "#e6d6a6") + C(22, 34, 2, GREEN) + C(40, 30, 2, GREEN) + C(31, 44, 2, GREEN)
+@icon("vong_bac")
+def _(): return C(32, 34, 16, "none") + C(32, 34, 11, "none") + P("M28 14 L32 20 L36 14 Z", "#cfd6de")
+
 @icon("talisman")
 def _(): return R(22, 12, 20, 40, "#f3d46b") + P("M27 20 L37 20 M32 20 L32 44 M27 28 L37 32 M27 36 L37 40", "none", 'stroke-opacity="1"').replace(INK, RED, 1)
 @icon("orbit")

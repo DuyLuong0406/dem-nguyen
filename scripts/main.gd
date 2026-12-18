@@ -215,7 +215,7 @@ func start_run() -> void:
 	Shop.apply_to(player)   # cộng nâng cấp vĩnh viễn đã mua
 	player.apply_character(SaveData.selected_character())
 	get_tree().paused = false
-	Sound.music(get_tree(), "battle")
+	Sound.music(get_tree(), Maps.battle_track(get_tree()))
 
 # Menu tạm dừng / màn kết thúc: cất vàng rồi tải lại cảnh, hiện menu chính
 func go_to_main_menu() -> void:

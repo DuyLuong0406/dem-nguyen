@@ -29,6 +29,18 @@ const ACHIEVEMENTS := [
 	{"id": "win_nightmare", "name": "Ác mộng tan biến", "desc": "Thắng 1 trận ở độ khó Ác mộng", "stat": "wins_nightmare", "need": 1, "gold": 800},
 	{"id": "evolve_10", "name": "Bậc thầy tiến hóa", "desc": "Tiến hóa tổng cộng 10 vũ khí", "stat": "evolutions", "need": 10, "gold": 300},
 	{"id": "all_chars", "name": "Cả làng cùng canh", "desc": "Thắng với 4 nhân vật khác nhau", "stat": "chars_won", "need": 4, "gold": 600},
+	{"id": "map_tha_ma", "name": "Gác mộ", "desc": "Thắng ở Bãi tha ma", "stat": "win_tha_ma", "need": 1, "gold": 400},
+	{"id": "map_dam_lay", "name": "Chèo qua đầm", "desc": "Thắng ở Đầm lầy sen", "stat": "win_dam_lay", "need": 1, "gold": 500},
+	{"id": "all_maps", "name": "Khắp chốn", "desc": "Thắng ở cả 3 bản đồ", "stat": "maps_won", "need": 3, "gold": 600},
+	{"id": "boss_water", "name": "Thuần phục Thủy quái", "desc": "Hạ Thủy quái", "stat": "k_waterboss", "need": 1, "gold": 200},
+	{"id": "boss_fox", "name": "Đuổi Hồ ly", "desc": "Hạ Hồ ly chín đuôi", "stat": "k_fox", "need": 1, "gold": 200, "char": "muc_dong"},
+	{"id": "boss_10", "name": "Diệt trùm", "desc": "Hạ tổng cộng 10 trùm", "stat": "boss_kills", "need": 10, "gold": 400},
+	{"id": "bomber_50", "name": "Gỡ ngòi", "desc": "Hạ 50 Quỷ bộc", "stat": "k_bomber", "need": 50, "gold": 150},
+	{"id": "diver_100", "name": "Vớt ma da", "desc": "Hạ 100 Ma da", "stat": "k_diver", "need": 100, "gold": 150},
+	{"id": "jiangshi_100", "name": "Dán bùa", "desc": "Hạ 100 Cương thi", "stat": "k_jiangshi", "need": 100, "gold": 150},
+	{"id": "events_5", "name": "Đêm nhiều chuyện lạ", "desc": "Trải qua 5 sự kiện giữa trận", "stat": "events_seen", "need": 5, "gold": 150, "char": "ngu_phu"},
+	{"id": "procession_30", "name": "Cướp lộc rước ma", "desc": "Hạ 30 Ma rước đèn", "stat": "k_procession", "need": 30, "gold": 200},
+	{"id": "level_50", "name": "Tu thành chính quả", "desc": "Đạt cấp 50 trong một trận", "stat": "best_level", "need": 50, "gold": 400},
 	{"id": "gold_1000", "name": "Phú hộ", "desc": "Mang về tổng cộng 1000 vàng", "stat": "gold_earned", "need": 1000, "gold": 200},
 ]
 
@@ -64,6 +76,12 @@ const CHARACTERS := [
 	{"id": "linh_canh", "name": "Lính canh", "color": Color(0.7, 0.7, 0.75),
 		"desc": "Lính canh thành, giáp dày, bắn nỏ giỏi.", "perks": "Giảm 15% sát thương nhận  •  Chạy chậm 5%  •  Có sẵn Nỏ thần",
 		"start": "crossbow", "unlock": "elite_25"},
+	{"id": "ngu_phu", "name": "Ngư phủ", "color": Color(0.45, 0.65, 0.75),
+		"desc": "Quen sông nước, thổi tù và gọi bạn chài.", "perks": "Tốc chạy +10%  •  Nam châm +30%  •  Máu tối đa -10  •  Có sẵn Tù và",
+		"start": "conch", "unlock": "events_5"},
+	{"id": "muc_dong", "name": "Mục đồng", "color": Color(0.75, 0.6, 0.35),
+		"desc": "Cậu bé chăn trâu lanh lợi, chơi quay giỏi nhất xóm.", "perks": "Kinh nghiệm +15%  •  May mắn +10%  •  Máu tối đa -15  •  Có sẵn Con quay",
+		"start": "top", "unlock": "boss_fox"},
 ]
 
 static var data: Dictionary = {}
@@ -204,6 +222,7 @@ static func record_map_win(id: String) -> void:
 	if not data["won_maps"].has(id):
 		data["won_maps"].append(id)
 	set_max("maps_won", data["won_maps"].size())
+	set_max("win_" + id, 1)
 
 # ---------- Cài đặt ----------
 

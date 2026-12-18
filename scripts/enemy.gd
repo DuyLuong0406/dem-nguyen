@@ -108,6 +108,8 @@ const MODEL_OF := {"Ma thường": "ghost", "Ma trơi": "wisp", "Trâu ma": "buf
 	"Ma da": "drowned", "Ma lửa": "fireghost", "Cương thi": "jiangshi", "Quỷ bộc": "bomber", "Ma gương": "mirror",
 	"Ma gương con": "mirror", "Ma rước đèn": "ghost", "Thủy quái": "waterboss", "Hồ ly chín đuôi": "fox", "Hồ ly ảo ảnh": "fox"}
 static var _models := {}
+const STAT_OF := {"Quỷ bộc": "k_bomber", "Ma da": "k_diver", "Cương thi": "k_jiangshi",
+	"Thủy quái": "k_waterboss", "Hồ ly chín đuôi": "k_fox", "Ma rước đèn": "k_procession"}
 
 static func model_mesh(type_name: String) -> Mesh:
 	var kind: String = MODEL_OF.get(type_name, "")
@@ -435,10 +437,12 @@ func die() -> void:
 		_split()
 	Sound.play(get_tree(), "boss_die" if is_boss else "kill")
 	if is_boss:
-		Sound.music(get_tree(), "battle")
+		Sound.music(get_tree(), Maps.battle_track(get_tree()))
 	if player != null:
 		player.add_kill(is_elite or is_boss)
 		player.synergy.on_kill(self)
+	if STAT_OF.has(boss_name):   # đếm riêng vài loại cho thành tích
+		SaveData.add_stat(STAT_OF[boss_name])
 	if is_boss:
 		SaveData.add_stat("boss_kills")
 		Fx.shake(get_tree(), 0.6)

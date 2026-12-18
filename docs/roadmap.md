@@ -31,6 +31,8 @@
 - Demo plan (7 batches, approved 2026-12-18): 1 cleanup, 2 new enemies + 2 bosses, 3 two new maps, 4 gameplay/HUD/visual, 5 content, 6 auto balance, 7 tutorial + .exe.
 - Batch 1 done: 0 GDScript warnings; world_gen fine field (water_f/rock_f, 0.5 m, blur + noise wobble) drives shader mask, collision (_fine_rects), is_walkable and reeds; foam plane back (F1).
 - Batch 2 done: enemy `ai` key (ranged/diver/hopper/bomber/splitter via `splits`, boss_water/boss_fox) in enemy.gd, `enemy_shot.gd` (distance-checked bullets), main.BOSS_TYPES shuffled per run, MINION_TYPES + main.spawn_minion(); 7 new models in build_enemies.py.
+- Batch 3-4 done: `maps.gd` (3 maps, unlock by winning), `radar.gd` minimap/arrows, `events.gd` (rain/eclipse/procession), level-up push.
+- Batch 5 done: weapons rice/conch/top/spike, skills gong [X]/incense [B], 6 paired passives, chars ngu_phu/muc_dong, 12 achievements (enemy.STAT_OF kill stats), per-map music via map "music" key + `Maps.battle_track()`.
 
 ## Stages
 - 3.5b Gentle hills (optional; skipped for now — needs gravity and terrain snapping everywhere).

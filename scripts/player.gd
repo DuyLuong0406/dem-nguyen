@@ -36,6 +36,12 @@ const GENERIC_UPGRADES := [
 	{"id": "chuoi_hat", "name": "Chuỗi hạt", "desc": "Phạm vi +6%", "max": 4},
 	{"id": "an_tin", "name": "Ấn tín", "desc": "Hiệu lực +8%: hiệu ứng tồn tại lâu hơn", "max": 4},
 	{"id": "tough", "name": "Da đồng", "desc": "Sau khi bị đánh, bất tử lâu hơn 0.1 giây", "max": 4},
+	{"id": "ong_tien", "name": "Ống tiền tre", "desc": "Nhặt thêm 10% vàng, may mắn +5%", "max": 4},
+	{"id": "khan_ran", "name": "Khăn rằn", "desc": "Tốc chạy +5%, né đòn +2%", "max": 4},
+	{"id": "nghe", "name": "Củ nghệ", "desc": "Hồi 0.1 máu mỗi giây, máu tối đa +8", "max": 4},
+	{"id": "sung_trau", "name": "Sừng trâu", "desc": "Sát thương +6%, giảm 2% sát thương nhận", "max": 4},
+	{"id": "hat_sen", "name": "Hạt sen", "desc": "Hồi chiêu -3% (tính vào trần -30%), kinh nghiệm +5%", "max": 4},
+	{"id": "vong_bac", "name": "Vòng bạc", "desc": "+10% sát thương lên tinh anh và trùm, giảm 2% sát thương nhận", "max": 4},
 	# Vật phẩm đánh đổi (5e): không chiếm ô, mỗi món lấy 1 lần, có cái giá. Xuất hiện từ cấp 5.
 	{"id": "dog_blood", "name": "Máu chó mực", "desc": "Được: +30% sát thương lên tinh anh, boss  •  Mất: -15% máu tối đa", "max": 1, "slot": false, "tradeoff": true},
 	{"id": "effigy", "name": "Hình nhân thế mạng", "desc": "Được: +25% kinh nghiệm  •  Mất: +15% Lời nguyền (quái mạnh hơn)", "max": 1, "slot": false, "tradeoff": true},
@@ -57,6 +63,8 @@ const ICONS := {
 	"sandals": "🩴", "bia_da": "🪨", "kiem_dao": "🍑", "chuoi_hat": "📿", "an_tin": "🧧",
 	"brush": "🖌", "dragon": "🐉", "staff": "🎍", "sickle": "🌾", "dragonform": "🐲", "trap": "🪤", "kite": "🪁", "crossbow": "🏹", "fan": "🪭", "lotus": "🪷", "windbell": "🎐", "candle": "🕯", "urn": "⚱",
 	"slayer": "⚔", "tough": "🗿", "thorns": "🌵", "dodge": "🧥", "gold_bag": "💰",
+	"rice": "🍚", "conch": "🐚", "top": "🪀", "spike": "🎋", "gong": "🪘", "incense": "🧧",
+	"ong_tien": "🎍", "khan_ran": "🧣", "nghe": "🫚", "sung_trau": "🐃", "hat_sen": "🌰", "vong_bac": "💍",
 	"dog_blood": "🐕", "effigy": "🎎", "ngai": "🌿", "garlic": "🧄", "wood_bell": "🪵", "joss": "💴",
 }
 const ICON_DEFAULT := "✨"
@@ -95,6 +103,12 @@ const WEAPON_TAGS := {
 	"windbell": ["Âm hồn", "Thần linh"],
 	"candle": ["Âm hồn", "Lửa"],
 	"urn": ["Âm hồn", "Bùa chú"],
+	"rice": ["Bùa chú", "Thần linh"],
+	"conch": ["Lôi", "Thủy"],
+	"top": ["Binh khí", "Mộc"],
+	"spike": ["Mộc", "Binh khí"],
+	"gong": ["Lôi", "Thần linh"],
+	"incense": ["Âm hồn", "Thần linh"],
 	# Kỹ năng chủ động cũng có tộc
 	"dash": ["Lửa"],
 	"nova": ["Thần linh", "Lôi"],
@@ -142,6 +156,12 @@ const EVOLUTIONS := {
 	"lotus": {"passive": "xp_gain", "name": "Sen Ngàn Cánh", "desc": "Thêm 2 hoa sen, nở rộng hơn 40%, sát thương x1.5"},
 	"windbell": {"passive": "thorns", "name": "Chuông Gọi Hồn", "desc": "Đánh thêm 4 quái mỗi tiếng, sát thương x1.6"},
 	"candle": {"passive": "greed", "name": "Nến Vạn Hồn", "desc": "Thêm 3 đốm lửa ma, sát thương x1.5"},
+	"rice": {"passive": "ong_tien", "name": "Gạo Nếp Thần", "desc": "Quạt gạo rộng gấp đôi, sát thương x1.8, làm chậm quái"},
+	"conch": {"passive": "sung_trau", "name": "Tù Và Gọi Gió", "desc": "Thổi cùng lúc 3 hướng, sát thương x1.6, xa thêm 3m"},
+	"top": {"passive": "khan_ran", "name": "Con Quay Gió Lốc", "desc": "Thêm 2 con quay to hơn, sát thương x1.7"},
+	"spike": {"passive": "nghe", "name": "Trận Chông Bát Quái", "desc": "Chông mọc 4 hướng, dài thêm 3 cọc, sát thương x1.5"},
+	"gong": {"passive": "hat_sen", "name": "Chiêng Thần Đông Sơn", "desc": "Sát thương x2, rộng thêm 3m, đẩy bật quái"},
+	"incense": {"passive": "vong_bac", "name": "Hương Trầm Ngũ Phúc", "desc": "Khói rộng thêm 2m, sát thương x2, hồi máu gấp đôi"},
 	"urn": {"passive": "revive", "name": "Hũ Thất Tinh", "desc": "Mỗi lần mở hũ thêm 1 vòng hồn, sát thương x2"},
 }
 
@@ -297,6 +317,36 @@ const WEAPONS := {
 		"name": "Bùa phong ấn", "kind": "active",
 		"desc": "[F] Làm chậm 60% mọi quái xung quanh trong vài giây",
 		"script": preload("res://scripts/skill_seal.gd"),
+	},
+	"rice": {
+		"name": "Gạo muối", "kind": "weapon",
+		"desc": "Ném vốc gạo muối tỏa hình quạt vào quái gần nhất, trúng mọi quái trong quạt",
+		"script": preload("res://scripts/weapon_rice.gd"),
+	},
+	"conch": {
+		"name": "Tù và", "kind": "weapon",
+		"desc": "Thổi tù và, sóng âm hình nón lan xa về phía trước, đánh và đẩy bật quái",
+		"script": preload("res://scripts/weapon_conch.gd"),
+	},
+	"top": {
+		"name": "Con quay", "kind": "weapon",
+		"desc": "Thả con quay gỗ xoáy trên đất, tự lao từ quái này sang quái khác",
+		"script": preload("res://scripts/weapon_top.gd"),
+	},
+	"spike": {
+		"name": "Chông tre", "kind": "weapon",
+		"desc": "Chông tre trồi lên thành hàng tới chỗ quái, đâm và giữ chân quái",
+		"script": preload("res://scripts/weapon_spike.gd"),
+	},
+	"gong": {
+		"name": "Chiêng đồng", "kind": "active",
+		"desc": "[X] Đánh chiêng: quái quanh bạn đứng sững vài giây và mất máu",
+		"script": preload("res://scripts/skill_gong.gd"),
+	},
+	"incense": {
+		"name": "Nén hương", "kind": "active",
+		"desc": "[B] Cắm nén hương: khói hồi máu cho bạn, làm chậm và đốt quái trong vòng",
+		"script": preload("res://scripts/skill_incense.gd"),
 	},
 	"soul": {
 		"name": "Thu hồn", "kind": "active",
@@ -840,6 +890,14 @@ func apply_character(c: Dictionary) -> void:
 		"linh_canh":
 			damage_taken_mult *= 0.85
 			speed *= 0.95
+		"ngu_phu":
+			speed *= 1.1
+			pickup_range *= 1.3
+			max_health -= 10.0
+		"muc_dong":
+			xp_gain_mult += 0.15
+			luck += 0.1
+			max_health -= 15.0
 	health = max_health
 	health_changed.emit(health, max_health)
 	body_mat.albedo_color = c["color"]
@@ -968,6 +1026,26 @@ func apply_upgrade(id: String, m: float = 1.0) -> void:
 			thorns += m
 		"dodge":
 			dodge = minf(dodge + 0.04 * m, 0.3)
+		"ong_tien":
+			gold_mult += 0.1 * m
+			luck += 0.05 * m
+		"khan_ran":
+			speed *= 1.0 + 0.05 * m
+			dodge = minf(dodge + 0.02 * m, 0.3)
+		"nghe":
+			regen += 0.1 * m
+			max_health += 8.0 * m
+			health += 8.0 * m
+			health_changed.emit(health, max_health)
+		"sung_trau":
+			damage_mult *= 1.0 + 0.06 * m
+			damage_taken_mult *= pow(0.98, m)
+		"hat_sen":
+			cooldown_mult *= pow(0.97, m)
+			xp_gain_mult += 0.05 * m
+		"vong_bac":
+			slayer_mult += 0.1 * m
+			damage_taken_mult *= pow(0.98, m)
 		# ---- Vật phẩm đánh đổi ----
 		"dog_blood":
 			slayer_mult += 0.3 * m
