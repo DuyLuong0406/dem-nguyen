@@ -33,6 +33,7 @@
 - Batch 2 done: enemy `ai` key (ranged/diver/hopper/bomber/splitter via `splits`, boss_water/boss_fox) in enemy.gd, `enemy_shot.gd` (distance-checked bullets), main.BOSS_TYPES shuffled per run, MINION_TYPES + main.spawn_minion(); 7 new models in build_enemies.py.
 - Batch 3-4 done: `maps.gd` (3 maps, unlock by winning), `radar.gd` minimap/arrows, `events.gd` (rain/eclipse/procession), level-up push.
 - Batch 5 done: weapons rice/conch/top/spike, skills gong [X]/incense [B], 6 paired passives, chars ngu_phu/muc_dong, 12 achievements (enemy.STAT_OF kill stats), per-map music via map "music" key + `Maps.battle_track()`.
+- Batch 6 done: `tools/balance_bot.gd` (16-dir danger kiting bot; env BOT_SAFE = invuln first 2 min, BOT_OLD, BOT_DEBUG; run headless with `--fixed-fps 60` + override.cfg custom user dir). Finding: bot dies early, but past min 2 snowballs; tuned late_start 6, late_hp_accel 0.6, XP `xp_accel` 2.5 from lvl 10 -> wins at lvl ~50-58. Maps even.
 
 ## Stages
 - 3.5b Gentle hills (optional; skipped for now — needs gravity and terrain snapping everywhere).

@@ -72,10 +72,10 @@ const EVENTS := preload("res://scripts/events.gd")
 @export var dmg_accel: float = 0.008
 # Đàn quái: vào lúc ngẫu nhiên, một bầy ma ùa tới từ một hướng
 # Cuối trận (từ phút late_start): quái ra nhanh, đông, trâu hơn; hồi máu bị Âm khí giảm
-@export var late_start: float = 8.0
-@export var late_hp_accel: float = 0.06       # máu cộng thêm × (phút sau late_start)²
-@export var late_spawn_boost: float = 0.25
-@export var spawn_speedup: float = 0.085     # mỗi phút: khoảng cách giữa các lượt sinh quái ngắn lại bấy nhiêu giây    # mỗi phút sau late_start: tốc sinh quái +25%
+@export var late_start: float = 6.0
+@export var late_hp_accel: float = 0.6       # máu cộng thêm × (phút sau late_start)²
+@export var late_spawn_boost: float = 0.25    # mỗi phút sau late_start: tốc sinh quái +25%
+@export var spawn_speedup: float = 0.085     # mỗi phút: khoảng cách giữa các lượt sinh quái ngắn lại bấy nhiêu giây
 @export var heal_penalty: float = 0.3         # Âm khí: giảm 30% hồi máu
 @export var horde_min_gap: float = 90.0
 @export var horde_max_gap: float = 170.0

@@ -3,6 +3,8 @@
 Ghi lại những gì mới trong từng giai đoạn phát triển, mới nhất ở trên cùng.
 
 ## [Chưa phát hành]
+- **Cân bằng bằng bot tự chơi** (tools/balance_bot.gd, chạy bằng tools/balance_bot.ps1, dùng save riêng): 3 bản đồ khó ngang nhau, nhưng cuối trận trước đây quá dễ (thắng ở cấp 80-118 mà gần đầy máu). Giờ "cuối trận" bắt đầu từ phút 6 thay vì 8, máu quái cuối trận tăng mạnh hơn nhiều, và từ cấp 10 trở đi lên cấp chậm hẳn (thắng ở khoảng cấp 50-58). Chỉnh trong F1.
+- Sửa lỗi hiệu ứng Đốt đôi khi báo lỗi khi quái đang cháy bị xóa.
 - **Khó hơn:** quái đánh đau hơn ngay từ đầu (sát thương x1,4) và tăng nhanh gấp đôi theo thời gian; máu quái tăng nhanh hơn khoảng 40%; quái ra dày hơn và nhanh dần đều. Lên cấp cần nhiều kinh nghiệm hơn, cấp càng cao càng chậm. Chỉnh tất cả trong F1.
 - **4 vũ khí mới:** Gạo muối (rắc hình quạt về phía quái gần nhất), Tù và (thổi sóng âm đẩy lùi), Con quay (những con quay tự đuổi quái), Chông tre (cắm hàng chông dưới chân quái). Mỗi món có một dạng tiến hóa: Gạo Nếp Thần, Tù Và Gọi Gió, Con Quay Gió Lốc, Trận Chông Bát Quái.
 - **2 kỹ năng mới:** Chiêng đồng [X] (đánh chiêng làm choáng quái quanh mình) và Nén hương [B] (cắm hương tạo vùng hồi máu, làm chậm và đốt quái). Cả hai đều tiến hóa được.

@@ -368,7 +368,8 @@ var level: int = 1
 var xp_to_next: int = 6
 static var xp_base: float = 6.0     # kinh nghiệm cần cho cấp 2
 static var xp_step: float = 4.0     # mỗi cấp cần thêm bấy nhiêu
-static var xp_accel: float = 0.08   # cộng thêm × (cấp - 1)², cấp cao lên chậm hơn
+static var xp_accel: float = 2.5    # từ cấp 10: cộng thêm × (cấp - 10)², cấp cao lên chậm hẳn
+static var xp_accel_from: int = 10
 var projectile_count: int = 1
 var damage_mult: float = 1.0
 var invuln_time: float = 0.0
@@ -666,7 +667,7 @@ func add_xp(amount: int) -> void:
 	while xp >= xp_to_next:
 		xp -= xp_to_next
 		level += 1
-		xp_to_next = roundi(xp_base + (level - 1) * xp_step + pow(level - 1, 2.0) * xp_accel)
+		xp_to_next = roundi(xp_base + (level - 1) * xp_step + pow(maxi(level - xp_accel_from, 0), 2.0) * xp_accel)
 		leveled_up.emit()
 	xp_changed.emit(xp, xp_to_next, level)
 

@@ -253,7 +253,7 @@ func _physics_process(delta: float) -> void:
 	# Đốt
 	_burn_tick += delta
 	if _burn_tick >= 0.5 and not burning.is_empty():
-		for e: Node in burning.keys():
+		for e in burning.keys():   # không ghi kiểu: quái đã bị xóa vẫn nằm trong danh sách
 			if not is_instance_valid(e) or e.health <= 0.0:
 				burning.erase(e)
 				continue
