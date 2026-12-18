@@ -312,6 +312,7 @@ func spawn_boss() -> void:
 	add_child(boss)
 	boss.global_position = pos
 	hud.show_boss(boss)
+	load("res://scripts/boss_intro.gd").play(self, boss)
 	hud.announce("%s XUẤT HIỆN!" % type["name"].to_upper(), Color(0.85, 0.4, 1.0))
 	Sound.play(get_tree(), "boss", 0.0)
 	Sound.music(get_tree(), "boss")
