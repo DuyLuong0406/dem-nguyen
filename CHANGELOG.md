@@ -3,6 +3,8 @@
 Ghi lại những gì mới trong từng giai đoạn phát triển, mới nhất ở trên cùng.
 
 ## [Chưa phát hành]
+- **2 bản đồ mới:** Bãi tha ma (mộ đất, đèn lửa ma, sương xám dày, nhiều Cương thi và Ma gương, trùm mở màn Hồ ly) và Đầm lầy sen (hồ nối hồ, sen nở khắp nơi, bụi tre, nhiều Ma da, trùm mở màn Thủy quái). Mỗi bản đồ có màu đất, màu sương và cảnh vật riêng.
+- **Chọn bản đồ** ở menu chính; thắng bản trước thì mở bản sau (có thông báo khi mở). Tên bản đồ hiện trên con dấu đỏ.
 - **5 loại quái mới, mỗi con một cách đánh:** Ma lửa (đứng xa bắn cầu lửa), Ma da (lặn dưới đất nước rồi trồi lên vồ), Cương thi (nhảy cóc), Quỷ bộc (châm ngòi rồi nổ, bị hạ cũng nổ), Ma gương (vỡ thành hai con nhỏ). Xuất hiện dần từ đợt 3 đến đợt 8.
 - **2 trùm mới:** Thủy quái (phun nước theo vạch, gọi Ma da, vòng sóng) và Hồ ly chín đuôi (quạt lửa đuôi, lướt ngang, gọi ảo ảnh). Mỗi trận các trùm ra theo thứ tự ngẫu nhiên, không trùng nhau.
 - Mô hình Blender riêng cho 7 loại mới, tiếng riêng (phụt lửa, ngòi nổ, nổ, tõm nước, gương vỡ, trùm gầm), mục "Ma quỷ" trong Hướng dẫn.

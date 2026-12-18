@@ -191,6 +191,20 @@ static func record_char_win(id: String) -> void:
 		data["won_chars"].append(id)
 	set_max("chars_won", data["won_chars"].size())
 
+# ---------- Bản đồ ----------
+
+static func has_won_map(id: String) -> bool:
+	_ensure()
+	return data.get("won_maps", []).has(id)
+
+static func record_map_win(id: String) -> void:
+	_ensure()
+	if not data.has("won_maps"):
+		data["won_maps"] = []
+	if not data["won_maps"].has(id):
+		data["won_maps"].append(id)
+	set_max("maps_won", data["won_maps"].size())
+
 # ---------- Cài đặt ----------
 
 static func get_setting(key: String, default_value: Variant) -> Variant:
@@ -216,6 +230,8 @@ static func unlock_all() -> void:
 	for a: Dictionary in ACHIEVEMENTS:
 		if not data["achievements"].has(a["id"]):
 			data["achievements"].append(a["id"])
+	for m: Dictionary in Maps.LIST:
+		record_map_win(m["id"])
 	save()
 
 static func reset() -> void:

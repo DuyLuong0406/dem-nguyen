@@ -100,6 +100,7 @@ var diff_dmg: float = 1.0     # hệ số sát thương quái theo độ khó (F
 func _ready() -> void:
 	world = WORLD_GEN.new()
 	add_child(world)
+	world.apply_map(Maps.selected())
 	world.generate(randi() % 1000000)
 	player.global_position = Vector3(0, 1, 0)
 	# Đặt camera ngay trên người chơi (lúc menu game tạm dừng nên camera chưa tự bám theo)
@@ -185,7 +186,19 @@ func _update_breakables() -> void:
 			b.global_position = Vector3(pos.x, 0.0, pos.z)
 
 # Bấm Bắt đầu ở menu (hoặc Chơi lại): cộng nâng cấp cửa hàng + chỉ số nhân vật rồi chạy
+# Đổi bản đồ (menu chọn bản đồ): sinh lại thế giới + màu đêm
+func set_map(id: String) -> void:
+	SaveData.set_setting("map", id)
+	SaveData.save()
+	if world.map.get("id", "") == id:
+		return
+	world.apply_map(Maps.get_map(id))
+	debug_regenerate(randi() % 1000000)
+	SETTINGS.apply(get_tree())
+
 func start_run() -> void:
+	if world.map.get("id", "") != Maps.selected()["id"]:
+		set_map(Maps.selected()["id"])
 	difficulty = SaveData.difficulty_index()
 	var d: Dictionary = SaveData.DIFFICULTIES[difficulty]
 	diff_hp = d["hp"]
@@ -271,6 +284,13 @@ func spawn_boss() -> void:
 	if boss_order.is_empty():
 		boss_order = BOSS_TYPES.duplicate()
 		boss_order.shuffle()
+		if bosses_spawned <= 1:   # trùm mở màn theo bản đồ
+			var fb: String = world.map.get("first_boss", "")
+			for b: Dictionary in boss_order:
+				if b["name"] == fb:
+					boss_order.erase(b)
+					boss_order.push_front(b)
+					break
 	var type: Dictionary = boss_order.pop_front().duplicate()
 	type["hp"] = boss_hp * type["hp"] / 800.0 * (1.0 + bosses_spawned * boss_hp_growth)
 	var mult := get_multipliers()
@@ -293,6 +313,12 @@ func _win() -> void:
 	if difficulty >= 3:
 		SaveData.add_stat("wins_nightmare")
 	SaveData.record_char_win(SaveData.selected_character()["id"])
+	var mid: String = world.map.get("id", "lang")
+	var first_win := not SaveData.has_won_map(mid)
+	SaveData.record_map_win(mid)
+	var nxt := Maps.index_of(mid) + 1
+	if first_win and nxt < Maps.LIST.size():
+		hud.announce("MỞ BẢN ĐỒ MỚI: %s" % Maps.LIST[nxt]["name"].to_upper(), Color(1.0, 0.85, 0.4))
 	_bank_gold()
 	hud.show_victory()
 
@@ -319,17 +345,20 @@ func _on_new_wave() -> void:
 	player.announce_unlocks(newly)
 
 
+func _type_weight(t: Dictionary) -> float:
+	return float(t["weight"]) * float(world.map.get("enemies", {}).get(t["name"], 1.0))
+
 func _pick_type() -> Dictionary:
-	var total := 0
+	var total := 0.0
 	for t: Dictionary in ENEMY_TYPES:
 		if t["min_wave"] <= wave:
-			total += t["weight"]
-	var roll := randi() % total
+			total += _type_weight(t)
+	var roll := randf() * total
 	for t: Dictionary in ENEMY_TYPES:
 		if t["min_wave"] > wave:
 			continue
-		roll -= t["weight"]
-		if roll < 0:
+		roll -= _type_weight(t)
+		if roll < 0.0:
 			return t
 	return ENEMY_TYPES[0]
 

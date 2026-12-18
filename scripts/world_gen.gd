@@ -24,6 +24,7 @@ var foam_on := true          # bọt sóng ven bờ (F1)
 var foam_strength := 1.0
 
 var world_seed: int = 0
+var map: Dictionary = {}   # bản đồ đang dùng (Maps.LIST), apply_map() đặt
 var cells: int = 0
 var grid := PackedByteArray()
 var obstacles: Array = []   # [{pos: Vector2, r: float}]
@@ -268,7 +269,7 @@ func _build_ground() -> void:
 	var ground := MeshInstance3D.new()
 	ground.mesh = plane
 	ground_mat = StandardMaterial3D.new()
-	ground_mat.albedo_color = Color(0.27, 0.35, 0.22)
+	ground_mat.albedo_color = map.get("ground", Color(0.27, 0.35, 0.22))
 	ground.material_override = ground_mat
 	add_child(ground)
 
@@ -385,14 +386,24 @@ static func prop_mesh(kind: String) -> Mesh:
 		_prop_meshes[kind] = m
 	return _prop_meshes[kind]
 
+# Đổi sang bản đồ khác (gọi trước generate): ngưỡng hồ / đá, số chướng ngại, trọng số cảnh vật
+func apply_map(m: Dictionary) -> void:
+	map = m
+	water_threshold = m.get("water", 0.32)
+	rock_threshold = m.get("rock", -0.45)
+	obstacle_count = m.get("obstacles", 300)
+
+func _prop_weight(pr: Array) -> float:
+	return float(map.get("props", {}).get(pr[0], pr[1]))
+
 func _make_prop(body: Node3D, rng: RandomNumberGenerator) -> float:
 	var total := 0.0
 	for pr: Array in PROPS:
-		total += float(pr[1])
+		total += _prop_weight(pr)
 	var pick := rng.randf() * total
 	var chosen: Array = PROPS[0]
 	for pr: Array in PROPS:
-		pick -= float(pr[1])
+		pick -= _prop_weight(pr)
 		if pick <= 0.0:
 			chosen = pr
 			break
@@ -763,7 +774,7 @@ func _build_shore() -> void:
 				var v := fine_value(water_f, q.x, q.y)
 				if v >= 95 and v <= 140 and rng.randf() < 0.3:
 					reeds.append(_xf(Vector3(q.x, 0.0, q.y), rng.randf() * TAU, rng.randf_range(0.5, 0.8)))
-			if rng.randf() < 0.12:
+			if rng.randf() < float(map.get("lotus", 0.12)):
 				var q2 := c + Vector2(rng.randf_range(-0.6, 0.6), rng.randf_range(-0.6, 0.6))
 				if fine_value(water_f, q2.x, q2.y) >= 175:
 					pads.append(_xf(Vector3(q2.x, 0.12, q2.y), rng.randf() * TAU, rng.randf_range(0.6, 1.0)))

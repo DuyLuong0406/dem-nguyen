@@ -157,7 +157,7 @@ func _show_main() -> void:
 	col.add_child(gap)
 	var first: Button = null
 	for item: Array in [
-		["Bắt đầu", _on_play], ["Chọn nhân vật", _show_characters], ["Cửa hàng", _open_shop],
+		["Bắt đầu", _on_play], ["Chọn nhân vật", _show_characters], ["Chọn bản đồ", _show_maps], ["Cửa hàng", _open_shop],
 		["Bộ sưu tập", _show_collection], ["Thành tích", _show_achievements], ["Hướng dẫn", _show_guide],
 		["Cài đặt", _show_settings], ["Thống kê", _show_stats], ["Thoát game", _quit],
 	]:
@@ -186,6 +186,7 @@ func _show_main() -> void:
 	m.add_child(box)
 	var c: Dictionary = SaveData.selected_character()
 	_label_in(box, c["name"], 20, Color(1.0, 0.92, 0.8)).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_label_in(box, Maps.selected()["name"], 16, Color(0.85, 0.95, 1.0)).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_label_in(box, "%d vàng" % Shop.gold(), 17, GOLD).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	var d: Dictionary = SaveData.DIFFICULTIES[SaveData.difficulty_index()]
 	var row := HBoxContainer.new()
@@ -533,6 +534,48 @@ func _show_achievements() -> void:
 			var c: Dictionary = SaveData.get_character(a["char"])
 			_label_in(box, "Thưởng: mở khóa nhân vật %s" % c["name"], 13, Color(0.5, 1.0, 0.6))
 		_label_in(box, "Thưởng: %d vàng" % a.get("gold", 0), 13, GOLD)
+	_back_button()
+
+# ---------- Chọn bản đồ ----------
+
+func _show_maps() -> void:
+	_begin_page(true)
+	_page_title("Chọn bản đồ")
+	_label("Thắng một bản đồ để mở bản tiếp theo.", 15, MUTED)
+	var list := _scroll_list(Vector2(760, 420))
+	var cur: String = Maps.selected()["id"]
+	for i in Maps.LIST.size():
+		var m: Dictionary = Maps.LIST[i]
+		var open := Maps.is_unlocked(m["id"])
+		var chosen: bool = m["id"] == cur
+		var cell := PanelContainer.new()
+		cell.add_theme_stylebox_override("panel", _card_box(GOLD if chosen else Color(0, 0, 0, 0)))
+		list.add_child(cell)
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 14)
+		cell.add_child(row)
+		var swatch := ColorRect.new()   # ô màu đất + sương của bản đồ
+		swatch.custom_minimum_size = Vector2(56, 56)
+		swatch.color = (m["ground"] as Color).lerp(m["fog"], 0.4) if open else Color(0.15, 0.15, 0.17)
+		row.add_child(swatch)
+		var box := VBoxContainer.new()
+		box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		box.add_theme_constant_override("separation", 3)
+		row.add_child(box)
+		var won := SaveData.has_won_map(m["id"])
+		_label_in(box, ("🔒 " if not open else "") + m["name"] + ("  ✔ đã thắng" if won else ""), 20, GOLD if chosen else Color(0.95, 0.92, 0.85))
+		var d := _label_in(box, m["desc"] if open else "Thắng bản đồ \"%s\" để mở." % Maps.LIST[i - 1]["name"], 14, Color(1, 1, 1, 0.8 if open else 0.5))
+		d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		if open:
+			var b := Button.new()
+			b.text = "Đang chọn" if chosen else "Chọn"
+			b.disabled = chosen
+			b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			b.pressed.connect(func() -> void:
+				Sound.play(get_tree(), "click")
+				main.set_map(m["id"])
+				_show_maps())
+			row.add_child(b)
 	_back_button()
 
 func _progress_text(a: Dictionary) -> String:

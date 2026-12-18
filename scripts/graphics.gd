@@ -17,10 +17,14 @@ static func apply(tree: SceneTree, quality: int) -> void:
 		we.environment = Environment.new()
 		scene.add_child(we)
 	var env := we.environment
+	var map: Dictionary = {}   # màu đêm riêng của bản đồ đang chơi
+	var w = scene.get("world")
+	if w != null and "map" in w:
+		map = w.map
 	env.background_mode = Environment.BG_COLOR
-	env.background_color = Color(0.03, 0.035, 0.07)
+	env.background_color = map.get("bg", Color(0.03, 0.035, 0.07))
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color(0.42, 0.48, 0.68)
+	env.ambient_light_color = map.get("ambient", Color(0.42, 0.48, 0.68))
 	env.ambient_light_energy = 0.75
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	env.tonemap_exposure = 1.05
@@ -34,8 +38,8 @@ static func apply(tree: SceneTree, quality: int) -> void:
 	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SOFTLIGHT
 	env.fog_enabled = quality >= 1
 	env.fog_mode = Environment.FOG_MODE_EXPONENTIAL
-	env.fog_light_color = Color(0.12, 0.14, 0.24)
-	env.fog_density = 0.012
+	env.fog_light_color = map.get("fog", Color(0.12, 0.14, 0.24))
+	env.fog_density = map.get("fog_density", 0.012)
 	env.fog_sky_affect = 0.0
 	env.ssao_enabled = quality >= 2
 	env.ssr_enabled = quality >= 1   # mặt hồ phản chiếu cây cối, đèn lồng, nhân vật

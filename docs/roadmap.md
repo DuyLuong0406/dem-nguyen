@@ -55,3 +55,4 @@
 | Fully random choices | No control over bad rolls | Reroll/Skip/Banish, Luck (VS) |
 | Every upgrade is strictly good | No real decisions | Trade-off items, rarity (Brotato) |
 | Weapons unrelated | No reason to build a direction | Tags and set bonuses (Brotato) |
+- Batch 3 done: scripts/maps.gd (Maps.LIST: water/rock/obstacles/props weights/lotus/ground/fog/ambient/enemy weights/first_boss), world_gen.apply_map(), Graphics reads world.map, main.set_map() regenerates, SaveData won_maps + stat maps_won, menu page _show_maps.
