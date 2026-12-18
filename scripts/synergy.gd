@@ -16,6 +16,7 @@ const TRAITS := {
 	"Thần linh": {"icon": "🙏", "stats": {"damage_taken_mult": [-0.04, -0.08, -0.12]}, "desc": ["Giảm 4% sát thương nhận", "Giảm 8% sát thương nhận", "Giảm 12% sát thương nhận, hồi sinh 1 lần"]},
 	"Thủy": {"icon": "💧", "stats": {}, "desc": ["Đánh trúng làm chậm quái 20%", "Làm chậm 35%", "10% đóng băng quái 1.2 giây"]},
 	"Mộc": {"icon": "🌳", "stats": {}, "desc": ["Đánh trúng có 12% rễ cây trói quái 0.8 giây", "Trói 20%, quái bị trói nhận thêm 25% sát thương", "Trói 30%, rễ lan sang 2 quái gần đó"]},
+	"Triệu hồi": {"icon": "🎎", "stats": {"summon_mult": [0.15, 0.3, 0.5], "summon_life": [0.0, 0.25, 0.25], "summon_bonus": [0, 0, 1]}, "desc": ["Lính triệu hồi mạnh hơn 15%", "Mạnh hơn 30%, tồn tại lâu hơn 25%", "Mạnh hơn 50%, mọi vũ khí triệu hồi thêm 1 lính"]},
 	"Âm hồn": {"icon": "👻", "stats": {}, "desc": ["Quái chết có 5% hóa hồn đánh giúp", "8% hóa hồn, hồn mạnh hơn", "12% hóa hồn, hồn rất mạnh"]},
 }
 
@@ -108,8 +109,8 @@ func _apply_stats(group: String, stats: Dictionary, t: int) -> void:
 		var had: float = applied.get(key, 0.0)
 		if want == had:
 			continue
-		if stat == "amount_bonus":
-			player.amount_bonus += int(want) - int(had)
+		if stat == "amount_bonus" or stat == "summon_bonus":
+			player.set(stat, int(player.get(stat)) + int(want) - int(had))
 		elif stat == "max_health":
 			player.max_health += want - had
 			player.health = minf(player.health + maxf(want - had, 0.0), player.max_health)

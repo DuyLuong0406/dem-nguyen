@@ -3,6 +3,10 @@
 Ghi lại những gì mới trong từng giai đoạn phát triển, mới nhất ở trên cùng.
 
 ## [Chưa phát hành]
+- **Nhóm Triệu hồi mới** (tộc 🎎 Triệu hồi: lính mạnh hơn, sống lâu hơn, bậc 3 thêm 1 lính):
+  - Vũ khí: Hình nhân giấy (tiến hóa Thiên Binh Giấy), Chó đá giữ cổng (cắn làm choáng, tiến hóa Nghê Đá Thần), Bầy quạ đen (bổ nhào mổ quái, tiến hóa Quạ Lửa).
+  - Kỹ năng: Gọi Thần Đất [T] (ông Địa dậm đất làm choáng), Âm binh [Y] (hàng âm binh càn quét theo hướng chạy).
+  - Nâng cấp phụ: Bùa sai khiến, Nhang triệu hồi. Rồng giấy giờ cũng thuộc tộc Triệu hồi.
 - **Nút "Chơi"** thay "Bắt đầu": chọn nhân vật, bấm "Chọn bản đồ", chọn bản đồ là vào trận. Nút "Chuẩn bị" đổi thành "Cửa hàng".
 - **Menu gọn còn 5 nút:** Bắt đầu, Chuẩn bị (nhân vật, bản đồ, cửa hàng), Sổ tay (bộ sưu tập, thành tích, thống kê, xem lại phim mở đầu), Cài đặt, Thoát. Bỏ trang Hướng dẫn và các gợi ý trận đầu.
 - **Phim mở đầu không còn phụ đề:** camera rung nhẹ như quay tay, đom đóm, sương bò trên bãi tha ma, tàn lửa từ đèn lồng, người canh đêm bước tới ở cảnh cuối.

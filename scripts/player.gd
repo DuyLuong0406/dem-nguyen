@@ -41,6 +41,8 @@ const GENERIC_UPGRADES := [
 	{"id": "nghe", "name": "Củ nghệ", "desc": "Hồi 0.1 máu mỗi giây, máu tối đa +8", "max": 4},
 	{"id": "sung_trau", "name": "Sừng trâu", "desc": "Sát thương +6%, giảm 2% sát thương nhận", "max": 4},
 	{"id": "hat_sen", "name": "Hạt sen", "desc": "Hồi chiêu -3% (tính vào trần -30%), kinh nghiệm +5%", "max": 4},
+	{"id": "bua_sai", "name": "Bùa sai khiến", "desc": "Lính triệu hồi mạnh hơn 12%, tồn tại lâu hơn 10%", "max": 4},
+	{"id": "nhang_th", "name": "Nhang triệu hồi", "desc": "Cấp 2 và cấp 4: thêm 1 lính cho mọi vũ khí triệu hồi; lính mạnh hơn 5%", "max": 4},
 	{"id": "vong_bac", "name": "Vòng bạc", "desc": "+10% sát thương lên tinh anh và trùm, giảm 2% sát thương nhận", "max": 4},
 	# Vật phẩm đánh đổi (5e): không chiếm ô, mỗi món lấy 1 lần, có cái giá. Xuất hiện từ cấp 5.
 	{"id": "dog_blood", "name": "Máu chó mực", "desc": "Được: +30% sát thương lên tinh anh, boss  •  Mất: -15% máu tối đa", "max": 1, "slot": false, "tradeoff": true},
@@ -64,6 +66,7 @@ const ICONS := {
 	"brush": "🖌", "dragon": "🐉", "staff": "🎍", "sickle": "🌾", "dragonform": "🐲", "trap": "🪤", "kite": "🪁", "crossbow": "🏹", "fan": "🪭", "lotus": "🪷", "windbell": "🎐", "candle": "🕯", "urn": "⚱",
 	"slayer": "⚔", "tough": "🗿", "thorns": "🌵", "dodge": "🧥", "gold_bag": "💰",
 	"rice": "🍚", "conch": "🐚", "top": "🪀", "spike": "🎋", "gong": "🪘", "incense": "🧧",
+	"paper": "🎎", "stonedog": "🐕", "crows": "🐦", "earthgod": "🧓", "ghostarmy": "🗡", "bua_sai": "📜", "nhang_th": "🪔",
 	"ong_tien": "🎍", "khan_ran": "🧣", "nghe": "🫚", "sung_trau": "🐃", "hat_sen": "🌰", "vong_bac": "💍",
 	"dog_blood": "🐕", "effigy": "🎎", "ngai": "🌿", "garlic": "🧄", "wood_bell": "🪵", "joss": "💴",
 }
@@ -95,7 +98,12 @@ const WEAPON_TAGS := {
 	"fan": ["Thủy", "Thần linh"],
 	"lotus": ["Thủy", "Mộc"],
 	"brush": ["Bùa chú", "Mộc"],
-	"dragon": ["Lửa", "Thủy"],
+	"dragon": ["Lửa", "Thủy", "Triệu hồi"],
+	"paper": ["Triệu hồi", "Bùa chú"],
+	"stonedog": ["Triệu hồi", "Thần linh"],
+	"crows": ["Triệu hồi", "Âm hồn"],
+	"earthgod": ["Triệu hồi", "Thần linh"],
+	"ghostarmy": ["Triệu hồi", "Âm hồn"],
 	"staff": ["Mộc", "Binh khí"],
 	"sickle": ["Binh khí", "Mộc"],
 	"dragonform": ["Lửa", "Thủy"],
@@ -158,6 +166,11 @@ const EVOLUTIONS := {
 	"candle": {"passive": "greed", "name": "Nến Vạn Hồn", "desc": "Thêm 3 đốm lửa ma, sát thương x1.5"},
 	"rice": {"passive": "ong_tien", "name": "Gạo Nếp Thần", "desc": "Quạt gạo rộng gấp đôi, sát thương x1.8, làm chậm quái"},
 	"conch": {"passive": "sung_trau", "name": "Tù Và Gọi Gió", "desc": "Thổi cùng lúc 3 hướng, sát thương x1.6, xa thêm 3m"},
+	"paper": {"passive": "bua_sai", "name": "Thiên Binh Giấy", "desc": "Thêm 2 hình nhân cầm giáo vàng, sát thương x1.8"},
+	"stonedog": {"passive": "nhang_th", "name": "Nghê Đá Thần", "desc": "Cắn lan ra xung quanh, choáng lâu hơn, thêm 1 con"},
+	"crows": {"passive": "crit", "name": "Quạ Lửa", "desc": "Thêm 2 quạ lửa, mổ làm quái cháy, sát thương x2"},
+	"earthgod": {"passive": "armor", "name": "Thổ Địa Hộ Làng", "desc": "Sát thương x2, dậm rộng thêm 2m, ở lại thêm 4 giây"},
+	"ghostarmy": {"passive": "duration", "name": "Âm Binh Thiên Lôi", "desc": "Thêm 3 âm binh, càn xa hơn, sát thương x2"},
 	"top": {"passive": "khan_ran", "name": "Con Quay Gió Lốc", "desc": "Thêm 2 con quay to hơn, sát thương x1.7"},
 	"spike": {"passive": "nghe", "name": "Trận Chông Bát Quái", "desc": "Chông mọc 4 hướng, dài thêm 3 cọc, sát thương x1.5"},
 	"gong": {"passive": "hat_sen", "name": "Chiêng Thần Đông Sơn", "desc": "Sát thương x2, rộng thêm 3m, đẩy bật quái"},
@@ -328,6 +341,31 @@ const WEAPONS := {
 		"desc": "Thổi tù và, sóng âm hình nón lan xa về phía trước, đánh và đẩy bật quái",
 		"script": preload("res://scripts/weapon_conch.gd"),
 	},
+	"paper": {
+		"name": "Hình nhân giấy", "kind": "weapon",
+		"desc": "[Triệu hồi] Gọi hình nhân giấy dán bùa chạy theo đánh quái gần nhất",
+		"script": preload("res://scripts/weapon_paper.gd"),
+	},
+	"stonedog": {
+		"name": "Chó đá giữ cổng", "kind": "weapon",
+		"desc": "[Triệu hồi] Chó đá lao vào cắn, mỗi cú cắn làm quái choáng",
+		"script": preload("res://scripts/weapon_stonedog.gd"),
+	},
+	"crows": {
+		"name": "Bầy quạ đen", "kind": "weapon",
+		"desc": "[Triệu hồi] Bầy quạ lượn quanh bạn rồi bổ nhào mổ quái",
+		"script": preload("res://scripts/weapon_crows.gd"),
+	},
+	"earthgod": {
+		"name": "Gọi Thần Đất", "kind": "active",
+		"desc": "[T] [Triệu hồi] Ông Địa hiện ra vài giây, dậm đất làm choáng quái xung quanh",
+		"script": preload("res://scripts/skill_earthgod.gd"),
+	},
+	"ghostarmy": {
+		"name": "Âm binh", "kind": "active",
+		"desc": "[Y] [Triệu hồi] Một hàng âm binh cầm giáo càn quét theo hướng bạn chạy",
+		"script": preload("res://scripts/skill_ghostarmy.gd"),
+	},
 	"top": {
 		"name": "Con quay", "kind": "weapon",
 		"desc": "Thả con quay gỗ xoáy trên đất, tự lao từ quái này sang quái khác",
@@ -399,6 +437,9 @@ var xp_gain_mult: float = 1.0
 var cooldown_mult: float = 1.0
 # ---- Chỉ số chung (giai đoạn 5a): mọi vũ khí và kỹ năng đọc qua các hàm bên dưới ----
 var area_mult: float = 1.0          # Phạm vi
+var summon_mult: float = 1.0        # sát thương lính triệu hồi
+var summon_life: float = 1.0        # thời gian tồn tại của lính
+var summon_bonus: int = 0           # thêm lính
 var amount_bonus: int = 0           # Số lượng
 var duration_mult: float = 1.0      # Hiệu lực
 var proj_speed_mult: float = 1.0    # Tốc độ đạn
@@ -1069,6 +1110,13 @@ func apply_upgrade(id: String, m: float = 1.0) -> void:
 		"hat_sen":
 			cooldown_mult *= pow(0.97, m)
 			xp_gain_mult += 0.05 * m
+		"bua_sai":
+			summon_mult += 0.12 * m
+			summon_life += 0.1 * m
+		"nhang_th":
+			summon_mult += 0.05 * m
+			if upgrade_counts.get("nhang_th", 0) in [2, 4]:
+				summon_bonus += 1
 		"vong_bac":
 			slayer_mult += 0.1 * m
 			damage_taken_mult *= pow(0.98, m)
