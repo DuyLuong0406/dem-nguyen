@@ -1,0 +1,16 @@
+# Godot 4
+.godot/
+/android/
+
+# Claude Code: personal notes and session state
+CLAUDE.local.md
+docs/handoff.md
+.claude/settings.local.json
+
+# Temp files and exports
+*.tmp
+*.translation
+export.cfg
+export_credentials.cfg
+/build/
+/exports/

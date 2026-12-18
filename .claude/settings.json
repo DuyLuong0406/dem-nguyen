@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./.godot/**)",
+      "Read(./**/*.import)",
+      "Read(./**/*.uid)"
+    ]
+  }
+}

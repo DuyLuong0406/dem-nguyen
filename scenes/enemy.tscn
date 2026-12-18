@@ -1,0 +1,18 @@
+[gd_scene format=3 uid="uid://ds65f3ygedrvb"]
+
+[ext_resource type="Script" uid="uid://8yj4m7tcuoio" path="res://scripts/enemy.gd" id="1_7p1mj"]
+[ext_resource type="PackedScene" uid="uid://0pf584a5h12x" path="res://scenes/xp_gem.tscn" id="2_md0e3"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_3vyb7"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_g2els"]
+
+[node name="Enemy" type="CharacterBody3D" unique_id=468509590]
+script = ExtResource("1_7p1mj")
+gem_scene = ExtResource("2_md0e3")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=1453095993]
+mesh = SubResource("BoxMesh_3vyb7")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=1884738467]
+shape = SubResource("BoxShape3D_g2els")

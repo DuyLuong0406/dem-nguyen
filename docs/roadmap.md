@@ -1,0 +1,51 @@
+# Roadmap
+
+## Progress
+- Done: stage 1 (movement, camera, chasing enemies), 2 (auto-fire, HP, XP), 3 (level-up, 3 enemy types, waves + elites, UI, stats screen, 4 weapons, 4 active skills, passives, VFX, unlocks, F1 debug menu), 3.5a (procedural world: lakes, rock fields, obstacles, border), 4 (win at 12 min, boss "Ma Chúa" every 5 min with telegraphed charge, chests from elites 30% / bosses 100% giving 1-3 random upgrades; also rebalance + themed HUD), gold + meta shop (gold drops from enemies/breakables/chests, 12 permanent shop items incl. +weapon/+passive slots, start screen; 4 default slots each, max 8, actives share weapon slots; new weapons Trống đồng / Phi tiêu tre / Rắc vôi; new passives Túi gấm / Kiếm trừ tà / Da đồng).
+5a (global stats area/cooldown/amount/duration/proj speed/luck read by every weapon & active; Bùa phóng-only upgrades became global passives; HUD inventory slots; hordes at random times; quadratic enemy scaling; less gold from enemies, more from fewer breakables).
+- Current: —
+- Also done: 5d (reroll/skip/banish, 2 each per run, more via shop; banished ids in `player.banished`).
+- Also done: 5c (8 evolutions in `player.EVOLUTIONS`: max-level weapon + paired passive, next chest evolves one; Bùa phóng needs Bùa nhân bản max).
+- Also done: 5e (rarity tiers on passive cards via `player.roll_rarity()`, 6 trade-off items + curse stat, weapon tags `WEAPON_TAGS` with set bonuses `recompute_set_bonuses()`), plus distinct visuals per weapon/skill (helpers `Fx.glow_mat`, `Fx.pop_mesh`).
+- Also done: main menu rework (`main_menu.gd`: menu hides in-game HUD, Esc pause menu, character select, collection via `SaveData.mark_seen`, 14 achievements in `SaveData.ACHIEVEMENTS` with toast in hud, settings in `settings.gd`). Shop + character now apply in `main.start_run()`.
+- Also done: 5f (weapons `weapon_hat.gd` boomerang, `weapon_mirror.gd` rotating beams, active `skill_seal.gd` [F] slow via `enemy.apply_slow`, passives thorns/dodge via `take_damage(amount, source)`, 2 new evolutions).
+- Also done: stage 6 polish (difficulty `SaveData.DIFFICULTIES` scaling `main.diff_hp/diff_dmg` + gold, shop unlock items for hat/mirror/seal via `SaveData.SHOP_UNLOCKS`, achievement gold rewards + 4 new, Stats page, end screen damage table from `player.damage_by` via `deal_damage(enemy, base, src)`).
+- Also done: emoji icons `player.ICONS` / `player.icon(id)` in HUD slots (no names, tooltip), skill bar, level-up cards, chest, collection.
+- Stage 7 (part 1) done: `sound.gd` (`Sound.play/music`, synthesized SFX + pentatonic music built in a worker thread, overridable by `res://sounds/<name>.ogg|wav|mp3`), fade transitions (`main.fade_then`), low-HP heartbeat, spawn puffs, bigger crits, caps on damage/speed/max_hp/magnet (bot runs showed max_hp stacking to 2000+).
+- Also done: dash rework (min cd 2s, lv3 hit dmg, lv5 fire trail), per-item max levels 3-7 with final-level spike, slots 5→10 (weapons and passives), new firecracker/whip/stamp weapons + holywater [C]/clone [V] actives with evolutions, DPS-measured balance (band: L1 20-110, max 330-780, evolved 1000-1850 vs 40 dummies).
+- Perf + HUD pass: enemies no longer physics-collide with each other (spatial-grid separation, F1 tunable), gems merge past 250 (F1), lower FX/damage-number caps, vsync uses MAILBOX; headless bench 240 enemies + 8 weapons 12.5→5.75 ms/frame. HUD compacted (no panels, small cells, 💀/🪙 icons, debug line only with F1 open). Note: Windows throttles unfocused Godot windows to 40 FPS on Duy's laptop, so measure headless.
+- Synergy pass (scripts/synergy.gd): TFT-style traits on weapons+actives (7 tags incl. new Thủy/Âm hồn, tiers 2/4/6) and Mayhem-style passive sets (6 sets, tiers 2/4, new passives Dép mo/Diều sáo); HUD line shows active ones, Tab shows details. Heal nerf (regen 0.3, lifesteal 0.5% cap 4%, potion 25, Âm khí -30% heal from min 8). Late game: from min 8 faster/denser spawns + extra HP, double hordes after min 10, max 300 enemies. 6 new weapons: crossbow, fan, lotus, windbell, candle, urn (+evolutions). All tunables in F1.
+- Look & content pass: UiStyle (scripts/ui_style.gd, procedural lacquer/paper/ink textures, fonts in fonts/ = Be Vietnam Pro + Dancing Script, OFL), menu backdrop with moon + lanterns, Graphics (scripts/graphics.gd: night env, glow, fog, player lantern light, fireflies, ground noise; quality setting Thấp/Vừa/Cao). Enemies share one ShaderMaterial (instance uniforms + rim). Cooldown cap 30% total (player.MIN_CD_MULT). New: 3 characters, 4 weapons (brush, dragon, staff, sickle), 2 actives (dragonform [Z], trap [G]), trait Mộc, set Trấn thủ + 4 passives.
+- Projectiles stop at walls (player.is_blocked point query, layer 4); breakables join group "enemy" with stub props so every weapon breaks them (auto-aim skips them). Assets batch 1: assets/blender/build_characters.py (run Blender 4.5 headless) exports 7 low-poly characters to assets/models/characters/<id>.glb; player.set_model() swaps the capsule, faces move dir, red flash via overlay shader. Next batches: enemies, scenery, SVG icons.
+- Assets batch 2: assets/blender/build_enemies.py exports ghost/wisp/buffalo/boss .glb with vertex colors; enemy.model_mesh() caches mesh per type (MODEL_OF), shared shader multiplies tint*COLOR, floating bob in vertex(), faces move dir. No measurable perf cost (300 enemies).
+- VS-style scaling: min_alive_base/per_min top-up, count +1 per 2 min, hp_growth .18/accel .02, elite_hp_mult 5, boss_hp 1600 (+60% per later boss). Elites: orange base glow + red ground ring (elite_glow F1). Lotus raised above water (z-fight). Defensive nerfs: armor 6% (cap total 50% via MIN_DMG_TAKEN), regen .2, lifesteal .3%/cap 1% (ngai raises cap), max_hp +20, dodge 4%, Thần linh/Huyết mạch lower.
+- Main menu redo: scripts/menu_scene.gd (SubViewport own 3D world: hero model + lantern light, wisps, đình, bamboo, moon); main_layer left-aligned calligraphy title + flat ink menu items (_ink_item), red seal bottom-right (character, gold, difficulty). Sub pages/pause keep the old centered panel with dim.
+- UI overhaul Part A: UiStyle design system (Button = ink underline, "Primary" type variation = red seal, "Quiet", tile(), sheet()). Menu sub pages are full-height ink sheets docked left (characters docked right, menu_scene.focus shifts camera + spins hero), calligraphy _page_title, _fit_page + slide-in. Characters = list + detail + preview. shop_ui rewritten: 4 tabs, icon tiles with pips/price, detail + buy. Next: Part B (in-run HUD, level-up, chest, pause, end), Part C (SVG icons).
+- UI overhaul Part B: theme panel = UiStyle.ink_panel (no gold lacquer). HUD: level in red disc seal, brush-stroke HP/boss bars (brush_fill), timer in moon disc, round skill slots with radial TextureProgressBar cooldown + key seal, choice_dim. Level-up = horizontal paper talisman cards (_talisman_card, keys 1-4, trait chips parsed from desc). Chest rows with seal icons, primary Nhận. End screen: 4 big stats, brush bar damage chart, button row. Pause = left ink sheet with run info.
+- UI overhaul Part C: assets/blender/build_icons.py (plain python) writes 82 ink-badge SVG icons to assets/icons/<id>.svg; Icons.tex/rect (scripts/icons.gd) with emoji fallback. Used in HUD inventory, skill slots, kills/gold, level-up cards, chest, shop tiles/detail, collection. New icon = add an @icon function and rerun the script.
+- VFX pass: fx.gd soft additive glow particles + shaders (area runes, ring, slash arc, ink streak, bolt, trail, hit flash, pop_node). Zones (aura/lime/lotus/holywater/trap/shield/seal) use Fx.area; sword/staff slash arcs, sickle = procedural C-blade mesh + wood handle, whip/brush streaks, lightning/clone bolts, trails on talisman/crossbow/dart/candle/sickle/hat/dragon. Fx.trails/hit_flashes off on quality Thấp + F1. 300 enemies: +0.1 ms.
+- Next: more balance passes from Duy playtests; real audio assets.
+
+## Stages
+- 3.5b Gentle hills (optional; skipped for now — needs gravity and terrain snapping everywhere).
+- 4 Boss, win condition (survive X minutes), chests dropped by elites and bosses.
+- 5 Deep upgrade system (lessons below):
+  - 5a Global stats every weapon reads (damage, area, cooldown, amount, duration, projectile speed, luck…). Must come before 5f.
+  - 5b Limited slots (weapons + passive items); passive items with levels 1-5.
+  - 5c Weapon evolution: max-level weapon + paired passive → open chest → evolved weapon.
+  - 5d Reroll / Skip / Banish with limited uses; Luck gives a chance of a 4th choice.
+  - 5e Weapon tags with set bonuses, rarity, trade-off items.
+  - 5f New weapons, skills, items.
+- 6 Meta-progression: currency, unlock shop, characters, main menu, collection.
+- 7 Audio, polish, balance.
+
+## Lessons from Vampire Survivors and Brotato
+| Now | Problem | Fix |
+|---|---|---|
+| Multishot / fire rate only affect starting weapon | Upgrades lose value with other weapons | Global stats all weapons read (VS) |
+| Passives stack, simple caps | No "item" feel, no evolution pairs | Passive items with levels (VS) |
+| Unlimited weapons | Late runs all look the same | Limited slots (VS) |
+| No long-term goal inside a run | No peak moment | Evolutions via chests (VS) |
+| Fully random choices | No control over bad rolls | Reroll/Skip/Banish, Luck (VS) |
+| Every upgrade is strictly good | No real decisions | Trade-off items, rarity (Brotato) |
+| Weapons unrelated | No reason to build a direction | Tags and set bonuses (Brotato) |

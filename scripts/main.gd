@@ -1,0 +1,362 @@
+extends Node3D
+
+const DEBUG_MENU := preload("res://scripts/debug_menu.gd")
+const WORLD_GEN := preload("res://scripts/world_gen.gd")
+const BREAKABLE := preload("res://scripts/breakable.gd")
+const MAIN_MENU := preload("res://scripts/main_menu.gd")
+const SETTINGS := preload("res://scripts/settings.gd")
+# Mỗi loại quái: chỉ số gốc + đợt bắt đầu xuất hiện + trọng số ngẫu nhiên
+const ENEMY_TYPES := [
+	{"name": "Ma thường", "hp": 25.0, "speed": 3.0, "damage": 3.0, "xp": 1, "scale": 1.0,
+		"color": Color(0.75, 0.7, 0.85), "min_wave": 1, "weight": 10},
+	{"name": "Ma trơi", "hp": 10.0, "speed": 4.8, "damage": 3.0, "xp": 1, "scale": 0.7,
+		"color": Color(0.35, 0.95, 0.8), "min_wave": 2, "weight": 5},
+	{"name": "Trâu ma", "hp": 60.0, "speed": 1.8, "damage": 6.0, "xp": 4, "scale": 1.5,
+		"color": Color(0.55, 0.35, 0.2), "min_wave": 4, "weight": 3, "floats": false},
+]
+# Boss: to, chậm, máu trâu, biết gồng rồi lao tới (hành vi nằm trong enemy.gd)
+const BOSS_TYPE := {"name": "Ma Chúa", "hp": 800.0, "speed": 2.4, "damage": 14.0, "xp": 60, "scale": 2.8,
+	"color": Color(0.4, 0.12, 0.5), "boss": true}
+
+@export var enemy_scene: PackedScene
+@export var spawn_radius: float = 20.0
+@export var wave_duration: float = 45.0   # giây mỗi đợt
+@export var elite_wave_every: int = 3     # cứ mỗi N đợt có một đợt tinh anh
+@export var max_enemies: int = 300
+@export var win_minutes: float = 12.0     # sống đủ bấy nhiêu phút là thắng
+@export var boss_every_minutes: float = 5.0   # boss xuất hiện ở phút 5, 10, ... (trước giờ thắng)
+@export var boss_hp: float = 1600.0           # máu gốc của boss, vẫn nhân theo thời gian
+@export var max_breakables: int = 5           # số chum/vò/đèn lồng tối đa quanh người chơi
+# Cân bằng: mỗi phút quái mạnh thêm bao nhiêu (menu F1 chỉnh được)
+# Hệ số = đầu trận + tăng đều × phút + tăng tốc × phút²: đầu trận yếu, về sau mạnh dần nhanh hơn
+@export var hp_start: float = 0.6
+@export var hp_growth: float = 0.18
+@export var hp_accel: float = 0.02
+@export var boss_hp_growth: float = 0.6   # mỗi boss sau có thêm 60% máu so với boss đầu
+# Kiểu Vampire Survivors: luôn giữ tối thiểu ngần này quái quanh người chơi, tăng theo phút
+@export var min_alive_base: int = 12
+@export var min_alive_per_min: float = 14.0
+@export var dmg_start: float = 0.7
+@export var dmg_growth: float = 0.03
+@export var dmg_accel: float = 0.004
+# Đàn quái: vào lúc ngẫu nhiên, một bầy ma ùa tới từ một hướng
+# Cuối trận (từ phút late_start): quái ra nhanh, đông, trâu hơn; hồi máu bị Âm khí giảm
+@export var late_start: float = 8.0
+@export var late_hp_accel: float = 0.06       # máu cộng thêm × (phút sau late_start)²
+@export var late_spawn_boost: float = 0.25    # mỗi phút sau late_start: tốc sinh quái +25%
+@export var heal_penalty: float = 0.3         # Âm khí: giảm 30% hồi máu
+@export var horde_min_gap: float = 90.0
+@export var horde_max_gap: float = 170.0
+@export var horde_base_size: int = 18
+
+@onready var player: Node3D = $Player
+@onready var hud: CanvasLayer = $CanvasLayer
+@onready var spawn_timer: Timer = $SpawnTimer
+
+var world: Node3D
+var elapsed: float = 0.0
+var wave: int = 1
+var spawning_enabled: bool = true      # menu debug điều khiển
+var wave_clock_running: bool = true    # menu debug điều khiển
+var run_won: bool = false
+var bosses_spawned: int = 0
+var breakable_timer: float = 0.0
+var next_horde: float = 0.0
+var gold_banked: bool = false
+var menu: CanvasLayer
+var difficulty: int = 1
+var diff_hp: float = 1.0      # hệ số máu quái theo độ khó (F1 chỉnh được)
+var diff_dmg: float = 1.0     # hệ số sát thương quái theo độ khó (F1 chỉnh được)
+
+func _ready() -> void:
+	world = WORLD_GEN.new()
+	add_child(world)
+	world.generate(randi() % 1000000)
+	player.global_position = Vector3(0, 1, 0)
+	# Đặt camera ngay trên người chơi (lúc menu game tạm dừng nên camera chưa tự bám theo)
+	var cam: Camera3D = $Camera3D
+	cam.global_position = player.global_position + cam.offset
+	SETTINGS.apply(get_tree())
+	hud.setup(player)
+	menu = MAIN_MENU.new()
+	menu.setup(hud, player, self)
+	add_child(menu)
+	if hud.quick_restart:
+		hud.quick_restart = false
+		start_run()
+	else:
+		menu.open_main_menu()
+		Sound.music(get_tree(), "menu")
+	_make_fade()
+	player.died.connect(_bank_gold)
+	next_horde = randf_range(horde_min_gap, horde_max_gap)
+	_update_spawn_interval()
+	hud.update_wave(wave, elapsed, _is_elite_wave())
+
+	if OS.is_debug_build():
+		var dbg: CanvasLayer = DEBUG_MENU.new()
+		dbg.setup(player, self, hud)
+		add_child(dbg)
+
+func _process(delta: float) -> void:
+	if wave_clock_running:
+		elapsed += delta
+		if player.heal_mult == 1.0 and heal_penalty > 0.0 and elapsed >= late_start * 60.0:
+			player.heal_mult = 1.0 - heal_penalty
+			hud.announce("ÂM KHÍ DÂNG CAO! Hồi máu giảm %d%%" % roundi(heal_penalty * 100.0), Color(0.7, 0.5, 1.0))
+	var new_wave := int(elapsed / wave_duration) + 1
+	if new_wave != wave:
+		wave = new_wave
+		_on_new_wave()
+	hud.win_seconds = win_minutes * 60.0
+	hud.update_wave(wave, elapsed, _is_elite_wave())
+	if not run_won and not player.is_dead and elapsed >= win_minutes * 60.0:
+		_win()
+	var next_boss := (bosses_spawned + 1) * boss_every_minutes * 60.0
+	if next_boss < win_minutes * 60.0 and elapsed >= next_boss:
+		bosses_spawned += 1
+		spawn_boss()
+
+	if spawning_enabled and elapsed >= next_horde:
+		next_horde = elapsed + randf_range(horde_min_gap, horde_max_gap) * (0.5 if elapsed > 600.0 else 1.0)
+		if elapsed > 600.0:
+			spawn_horde()   # sau phút 10: quái tràn gấp đôi
+		spawn_horde()
+	breakable_timer -= delta
+	if breakable_timer <= 0.0:
+		breakable_timer = 2.0
+		_update_breakables()
+
+# Rải vật phá được quanh người chơi (ngoài tầm nhìn), xóa cái ở quá xa
+func _update_breakables() -> void:
+	var list := get_tree().get_nodes_in_group("breakable")
+	var count := 0
+	for b: Node3D in list:
+		if b.global_position.distance_to(player.global_position) > 45.0:
+			b.queue_free()
+		else:
+			count += 1
+	if count < max_breakables:
+		var pos := _find_spawn_pos(randf_range(12.0, 22.0))
+		if pos != Vector3.INF:
+			var b: Node3D = BREAKABLE.new()
+			add_child(b)
+			b.global_position = Vector3(pos.x, 0.0, pos.z)
+
+# Bấm Bắt đầu ở menu (hoặc Chơi lại): cộng nâng cấp cửa hàng + chỉ số nhân vật rồi chạy
+func start_run() -> void:
+	difficulty = SaveData.difficulty_index()
+	var d: Dictionary = SaveData.DIFFICULTIES[difficulty]
+	diff_hp = d["hp"]
+	diff_dmg = d["dmg"]
+	player.gold_mult *= d["gold"]
+	SaveData.run_achievements.clear()
+	Shop.apply_to(player)   # cộng nâng cấp vĩnh viễn đã mua
+	player.apply_character(SaveData.selected_character())
+	get_tree().paused = false
+	Sound.music(get_tree(), "battle")
+
+# Menu tạm dừng / màn kết thúc: cất vàng rồi tải lại cảnh, hiện menu chính
+func go_to_main_menu() -> void:
+	_bank_gold()
+	hud.quick_restart = false
+	fade_then(func() -> void:
+		get_tree().paused = false
+		get_tree().reload_current_scene())
+
+# Màn đen mờ dần khi vào cảnh, tối dần trước khi tải lại cảnh
+var fade_rect: ColorRect
+func _make_fade() -> void:
+	var layer := CanvasLayer.new()
+	layer.layer = 200
+	layer.process_mode = Node.PROCESS_MODE_ALWAYS
+	add_child(layer)
+	fade_rect = ColorRect.new()
+	fade_rect.color = Color.BLACK
+	fade_rect.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	layer.add_child(fade_rect)
+	fade_rect.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var t := fade_rect.create_tween()
+	t.tween_property(fade_rect, "color:a", 0.0, 0.5)
+
+func fade_then(action: Callable) -> void:
+	fade_rect.mouse_filter = Control.MOUSE_FILTER_STOP   # chặn bấm thêm trong lúc chuyển cảnh
+	var t := fade_rect.create_tween()
+	t.tween_property(fade_rect, "color:a", 1.0, 0.35)
+	t.tween_callback(action)
+
+# Hết trận (thắng, thua hay bỏ về menu): cộng vàng vào ví và ghi kỷ lục cho thành tích
+func _bank_gold() -> void:
+	if gold_banked:
+		return
+	gold_banked = true
+	SaveData.add_stat("gold", player.gold)
+	SaveData.add_stat("gold_earned", player.gold)
+	SaveData.add_stat("runs")
+	SaveData.set_max("best_time", int(elapsed))
+	SaveData.set_max("best_level", player.level)
+	SaveData.add_stat("play_time", int(elapsed))
+	SaveData.save()
+
+# Một bầy ma (thường + ma trơi) xuất hiện thành hình vòng cung ở một hướng rồi ùa tới
+func spawn_horde() -> void:
+	var size := horde_base_size + roundi(elapsed / 60.0 * 2.0)
+	var mult := get_multipliers()
+	var center_angle := randf() * TAU
+	var placed := 0
+	for i in size:
+		if get_tree().get_nodes_in_group("enemy").size() >= max_enemies:
+			break
+		var angle := center_angle + randf_range(-0.6, 0.6)
+		var dist := randf_range(15.0, 19.0)
+		var pos := player.global_position + Vector3(cos(angle), 0.0, sin(angle)) * dist
+		pos.y = 0.5
+		if not world.is_walkable(pos, 1.0):
+			continue
+		var type: Dictionary = ENEMY_TYPES[1] if randf() < 0.4 else ENEMY_TYPES[0]
+		var enemy := enemy_scene.instantiate()
+		enemy.setup(type, mult["hp"], mult["dmg"], mult["xp"], false)
+		add_child(enemy)
+		enemy.global_position = pos
+		placed += 1
+	if placed > 0:
+		hud.announce("ĐÀN MA ÙA TỚI!", Color(0.7, 0.85, 1.0))
+		Fx.shake(get_tree(), 0.3)
+
+func spawn_boss() -> void:
+	var pos := _find_spawn_pos(14.0)
+	if pos == Vector3.INF:
+		pos = player.global_position + Vector3(14.0, 0.0, 0.0)
+	var type := BOSS_TYPE.duplicate()
+	type["hp"] = boss_hp * (1.0 + bosses_spawned * boss_hp_growth)
+	var mult := get_multipliers()
+	var boss := enemy_scene.instantiate()
+	boss.setup(type, mult["hp"], mult["dmg"], mult["xp"], false)
+	add_child(boss)
+	boss.global_position = pos
+	hud.show_boss(boss)
+	hud.announce("%s XUẤT HIỆN!" % type["name"].to_upper(), Color(0.85, 0.4, 1.0))
+	Sound.play(get_tree(), "boss", 0.0)
+	Sound.music(get_tree(), "boss")
+	Fx.shake(get_tree(), 0.4)
+
+func _win() -> void:
+	Sound.music(get_tree(), "")
+	run_won = true
+	SaveData.add_stat("wins")
+	if difficulty >= 2:
+		SaveData.add_stat("wins_hard")
+	if difficulty >= 3:
+		SaveData.add_stat("wins_nightmare")
+	SaveData.record_char_win(SaveData.selected_character()["id"])
+	_bank_gold()
+	hud.show_victory()
+
+func _is_elite_wave() -> bool:
+	return wave % elite_wave_every == 0
+
+func _update_spawn_interval() -> void:
+	var late := maxf(elapsed / 60.0 - late_start, 0.0)
+	spawn_timer.wait_time = maxf(0.3, 1.1 - elapsed / 60.0 * 0.07) / (1.0 + late * late_spawn_boost)
+
+func _on_new_wave() -> void:
+	_update_spawn_interval()
+	var text := "ĐỢT %d" % wave
+	var color := Color.WHITE
+	for t: Dictionary in ENEMY_TYPES:
+		if t["min_wave"] == wave:
+			text += " - %s xuất hiện!" % t["name"]
+	if _is_elite_wave():
+		text = "ĐỢT %d: TINH ANH XUẤT HIỆN!" % wave
+		color = Color(1.0, 0.35, 0.3)
+	hud.announce(text, color)
+	var newly := SaveData.set_max("best_wave", wave)
+	SaveData.save()
+	player.announce_unlocks(newly)
+
+
+func _pick_type() -> Dictionary:
+	var total := 0
+	for t: Dictionary in ENEMY_TYPES:
+		if t["min_wave"] <= wave:
+			total += t["weight"]
+	var roll := randi() % total
+	for t: Dictionary in ENEMY_TYPES:
+		if t["min_wave"] > wave:
+			continue
+		roll -= t["weight"]
+		if roll < 0:
+			return t
+	return ENEMY_TYPES[0]
+
+func _on_spawn_timer_timeout() -> void:
+	if not spawning_enabled:
+		return
+	if get_tree().get_nodes_in_group("enemy").size() >= max_enemies:
+		return
+	var minutes := elapsed / 60.0
+	var late := maxf(minutes - late_start, 0.0)
+	var count := 1 + floori(minutes / 2.0) + floori(late / 1.5)   # cứ 2 phút thêm 1 con mỗi lượt; cuối trận thêm nữa
+	# Ít quái quá thì bù nhanh cho đủ mức tối thiểu (màn hình luôn đông dần theo thời gian)
+	var alive := get_tree().get_nodes_in_group("enemy").size()
+	var target := mini(max_enemies, min_alive_base + int(minutes * min_alive_per_min))
+	if alive < target:
+		count += mini(target - alive, 6)
+	count = mini(count, max_enemies - alive)
+	for i in count:
+		_spawn_enemy()
+
+func get_multipliers() -> Dictionary:
+	var minutes := elapsed / 60.0
+	return {
+		"hp": (hp_start + minutes * hp_growth + minutes * minutes * hp_accel + pow(maxf(minutes - late_start, 0.0), 2.0) * late_hp_accel) * (1.0 + player.curse) * diff_hp,
+		"dmg": (dmg_start + minutes * dmg_growth + minutes * minutes * dmg_accel) * (1.0 + player.curse) * diff_dmg,
+		"xp": 1.0 + minutes * 0.2,
+	}
+	
+# forced_type / force_elite / distance chỉ dùng cho menu debug; sinh quái bình thường để trống
+func _spawn_enemy(forced_type: Dictionary = {}, force_elite: bool = false, distance: float = -1.0) -> void:
+	var r := spawn_radius if distance < 0.0 else distance
+	var pos := _find_spawn_pos(r)
+	if pos == Vector3.INF:
+		return   # không tìm được chỗ hợp lệ lần này, bỏ qua
+
+	var mult := get_multipliers()
+	var elite := force_elite or (_is_elite_wave() and randf() < 0.2)
+	var type: Dictionary = forced_type if not forced_type.is_empty() else _pick_type()
+
+	var enemy := enemy_scene.instantiate()
+	enemy.setup(type, mult["hp"], mult["dmg"], mult["xp"], elite)
+	add_child(enemy)
+	enemy.global_position = pos
+
+# Thử vài góc ngẫu nhiên quanh người chơi; ở góc bản đồ thì thu nhỏ bán kính
+func _find_spawn_pos(r: float) -> Vector3:
+	for attempt in 16:
+		var rr := r if attempt < 10 else r * 0.7
+		var angle := randf() * TAU
+		var pos := player.global_position + Vector3(cos(angle), 0.0, sin(angle)) * rr
+		pos.y = 0.5
+		if world.is_walkable(pos, 1.0):
+			return pos
+	return Vector3.INF
+
+# ---------- Hàm cho menu debug ----------
+
+func debug_set_wave(w: int) -> void:
+	wave = maxi(1, w)
+	elapsed = (wave - 1) * wave_duration
+	_on_new_wave()
+	hud.update_wave(wave, elapsed, _is_elite_wave())
+
+func debug_regenerate(seed_value: int) -> void:
+	for e: Node in get_tree().get_nodes_in_group("enemy"):
+		e.queue_free()
+	for g: Node in get_tree().get_nodes_in_group("gem"):
+		g.queue_free()
+	world.generate(seed_value)
+	player.global_position = Vector3(0, 1, 0)
+
+func debug_spawn(type_index: int, count: int, elite: bool) -> void:
+	for i in count:
+		_spawn_enemy(ENEMY_TYPES[type_index], elite, randf_range(7.0, 11.0))

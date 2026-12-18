@@ -1,0 +1,24 @@
+[gd_scene format=3 uid="uid://dv2vwhilxun4a"]
+
+[ext_resource type="Script" uid="uid://cymbvniria1fl" path="res://scripts/player.gd" id="1_3vyb7"]
+[ext_resource type="PackedScene" uid="uid://prnwwljwccjq" path="res://scenes/projectile.tscn" id="2_g2els"]
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_lhhir"]
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_r6inr"]
+
+[node name="Player" type="CharacterBody3D" unique_id=1302852062 groups=["player"]]
+script = ExtResource("1_3vyb7")
+projectile_scene = ExtResource("2_g2els")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=552865445]
+mesh = SubResource("CapsuleMesh_lhhir")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="." unique_id=984480170]
+shape = SubResource("CapsuleShape3D_r6inr")
+
+[node name="ShootTimer" type="Timer" parent="." unique_id=2124414861]
+wait_time = 0.8
+autostart = true
+
+[connection signal="timeout" from="ShootTimer" to="." method="_on_shoot_timer_timeout"]

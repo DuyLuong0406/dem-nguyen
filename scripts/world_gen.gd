@@ -1,0 +1,283 @@
+extends Node3D
+
+const CELL := 2.0          # kích thước một ô lưới
+const HALF := 60.0         # nửa cạnh bản đồ (bản đồ 120 x 120)
+const START_CLEAR := 12.0  # bán kính luôn trống quanh điểm xuất phát
+
+const EMPTY := 0
+const WATER := 1
+const ROCK := 2
+
+# Bit của collision layer: layer 2 = 2, layer 3 = 4
+const LAYER_WATER := 2
+const LAYER_SOLID := 4
+
+const DIRS := [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]
+
+# Các thông số chỉnh được (menu debug cũng chỉnh được)
+var water_threshold := 0.32   # cao hơn = ít hồ hơn
+var rock_threshold := -0.45   # thấp hơn = ít bãi đá hơn
+var obstacle_count := 140
+var obstacle_spacing := 3.0
+
+var world_seed: int = 0
+var cells: int = 0
+var grid := PackedByteArray()
+var obstacles: Array = []   # [{pos: Vector2, r: float}]
+var _materials: Dictionary = {}
+
+func generate(seed_value: int) -> void:
+	world_seed = seed_value
+	for child in get_children():
+		remove_child(child)
+		child.queue_free()
+	obstacles.clear()
+
+	cells = int(HALF * 2.0 / CELL)
+	grid.resize(cells * cells)
+	grid.fill(EMPTY)
+
+	var noise := FastNoiseLite.new()
+	noise.seed = seed_value
+	noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
+	noise.frequency = 0.035
+
+	for z in cells:
+		for x in cells:
+			var i := z * cells + x
+			if x == 0 or z == 0 or x == cells - 1 or z == cells - 1:
+				grid[i] = ROCK   # viền bản đồ
+				continue
+			var p := cell_center(x, z)
+			if p.length() < START_CLEAR:
+				continue
+			var n := noise.get_noise_2d(p.x, p.y)
+			if n > water_threshold:
+				grid[i] = WATER
+			elif n < rock_threshold:
+				grid[i] = ROCK
+
+	_fill_unreachable()
+	_build_ground()
+	_build_cells(WATER)
+	_build_cells(ROCK)
+
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	_place_obstacles(rng)
+
+# ---------- Truy vấn (main.gd dùng để sinh quái) ----------
+
+func cell_center(x: int, z: int) -> Vector2:
+	return Vector2(-HALF + (x + 0.5) * CELL, -HALF + (z + 0.5) * CELL)
+
+func world_to_cell(pos: Vector3) -> Vector2i:
+	return Vector2i(floori((pos.x + HALF) / CELL), floori((pos.z + HALF) / CELL))
+
+func get_cell(c: Vector2i) -> int:
+	if c.x < 0 or c.y < 0 or c.x >= cells or c.y >= cells:
+		return ROCK
+	return grid[c.y * cells + c.x]
+
+# Vị trí có đứng được không: ô trống và không sát chướng ngại vật
+func is_walkable(pos: Vector3, margin: float = 0.8) -> bool:
+	if get_cell(world_to_cell(pos)) != EMPTY:
+		return false
+	var p := Vector2(pos.x, pos.z)
+	for o: Dictionary in obstacles:
+		var r: float = o["r"] + margin
+		if p.distance_squared_to(o["pos"]) < r * r:
+			return false
+	return true
+
+# ---------- Sinh địa hình ----------
+
+# Loang từ điểm xuất phát: ô trống nào không tới được thì lấp thành đá
+func _fill_unreachable() -> void:
+	var visited := PackedByteArray()
+	visited.resize(cells * cells)
+	visited.fill(0)
+	var start := world_to_cell(Vector3.ZERO)
+	var queue: Array[Vector2i] = [start]
+	visited[start.y * cells + start.x] = 1
+	var head := 0
+	while head < queue.size():
+		var c := queue[head]
+		head += 1
+		for d: Vector2i in DIRS:
+			var nb := c + d
+			if nb.x < 0 or nb.y < 0 or nb.x >= cells or nb.y >= cells:
+				continue
+			var i := nb.y * cells + nb.x
+			if visited[i] == 1 or grid[i] != EMPTY:
+				continue
+			visited[i] = 1
+			queue.append(nb)
+	for i in cells * cells:
+		if grid[i] == EMPTY and visited[i] == 0:
+			grid[i] = ROCK
+
+var ground_mat: StandardMaterial3D
+
+func ground_material() -> StandardMaterial3D:
+	return ground_mat
+
+func _build_ground() -> void:
+	var plane := PlaneMesh.new()
+	plane.size = Vector2(HALF * 2.0 + 60.0, HALF * 2.0 + 60.0)
+	var ground := MeshInstance3D.new()
+	ground.mesh = plane
+	ground_mat = StandardMaterial3D.new()
+	ground_mat.albedo_color = Color(0.27, 0.35, 0.22)
+	ground.material_override = ground_mat
+	add_child(ground)
+
+# Gộp các ô liền nhau trên cùng một hàng thành một hình chữ nhật,
+# để có ít khối va chạm hơn, rồi vẽ tất cả bằng một MultiMesh (một lệnh vẽ)
+func _build_cells(type: int) -> void:
+	var rects: Array[Rect2] = []
+	for z in cells:
+		var x := 0
+		while x < cells:
+			if grid[z * cells + x] != type:
+				x += 1
+				continue
+			var start := x
+			while x < cells and grid[z * cells + x] == type:
+				x += 1
+			rects.append(Rect2(-HALF + start * CELL, -HALF + z * CELL, (x - start) * CELL, CELL))
+	if rects.is_empty():
+		return
+
+	var height := 0.1 if type == WATER else 1.6
+	var mat := _mat(Color(0.1, 0.2, 0.36) if type == WATER else Color(0.36, 0.34, 0.33))
+	if type == WATER and not mat.emission_enabled:   # mặt hồ bóng, ánh trăng lấp lánh nhẹ
+		mat.metallic = 0.3
+		mat.roughness = 0.08
+		mat.emission_enabled = true
+		mat.emission = Color(0.12, 0.2, 0.35)
+		mat.emission_energy_multiplier = 0.35
+	if type == WATER:
+		mat.roughness = 0.15
+
+	var mm := MultiMesh.new()
+	mm.transform_format = MultiMesh.TRANSFORM_3D
+	mm.mesh = BoxMesh.new()
+	mm.instance_count = rects.size()
+	for i in rects.size():
+		var r := rects[i]
+		var center := Vector3(r.position.x + r.size.x / 2.0, height / 2.0, r.position.y + r.size.y / 2.0)
+		mm.set_instance_transform(i, Transform3D(Basis.from_scale(Vector3(r.size.x, height, r.size.y)), center))
+	var mmi := MultiMeshInstance3D.new()
+	mmi.multimesh = mm
+	mmi.material_override = mat
+	add_child(mmi)
+
+	var body := StaticBody3D.new()
+	body.collision_layer = LAYER_WATER if type == WATER else LAYER_SOLID
+	body.collision_mask = 0
+	add_child(body)
+	for r in rects:
+		var box := BoxShape3D.new()
+		box.size = Vector3(r.size.x, 3.0, r.size.y)
+		var cs := CollisionShape3D.new()
+		cs.shape = box
+		cs.position = Vector3(r.position.x + r.size.x / 2.0, 1.5, r.position.y + r.size.y / 2.0)
+		body.add_child(cs)
+
+# ---------- Chướng ngại vật ----------
+
+func _place_obstacles(rng: RandomNumberGenerator) -> void:
+	var density := FastNoiseLite.new()
+	density.seed = world_seed + 1
+	density.frequency = 0.05
+	var placed := 0
+	var tries := 0
+	while placed < obstacle_count and tries < obstacle_count * 40:
+		tries += 1
+		var p := Vector2(rng.randf_range(-HALF, HALF), rng.randf_range(-HALF, HALF))
+		if p.length() < START_CLEAR:
+			continue
+		# Mọc thành cụm: nơi noise mật độ cao thì dễ được chấp nhận hơn
+		var d := (density.get_noise_2d(p.x, p.y) + 1.0) * 0.5
+		if rng.randf() > d * d * 2.0:
+			continue
+		if not is_walkable(Vector3(p.x, 0.0, p.y), obstacle_spacing):
+			continue
+		_spawn_obstacle(p, rng)
+		placed += 1
+
+func _spawn_obstacle(p: Vector2, rng: RandomNumberGenerator) -> void:
+	var body := StaticBody3D.new()
+	body.collision_layer = LAYER_SOLID
+	body.collision_mask = 0
+	body.position = Vector3(p.x, 0.0, p.y)
+	body.rotation.y = rng.randf() * TAU
+	add_child(body)
+
+	var roll := rng.randf()
+	var radius: float
+	if roll < 0.55:
+		radius = _make_tree(body, rng)
+	elif roll < 0.85:
+		radius = _make_rock(body, rng)
+	else:
+		radius = _make_grave(body)
+
+	# Va chạm hình trụ để quái trượt quanh dễ dàng
+	var shape := CylinderShape3D.new()
+	shape.radius = radius
+	shape.height = 3.0
+	var cs := CollisionShape3D.new()
+	cs.shape = shape
+	cs.position.y = 1.5
+	body.add_child(cs)
+	obstacles.append({"pos": p, "r": radius})
+
+func _make_tree(body: Node3D, rng: RandomNumberGenerator) -> float:
+	var s := rng.randf_range(0.8, 1.4)
+	var trunk := CylinderMesh.new()
+	trunk.top_radius = 0.2 * s
+	trunk.bottom_radius = 0.28 * s
+	trunk.height = 1.2 * s
+	_add_mesh(body, trunk, Color(0.4, 0.27, 0.17), 0.6 * s)
+	var crown := CylinderMesh.new()
+	crown.top_radius = 0.0      # bán kính đỉnh 0 = hình nón
+	crown.bottom_radius = 1.1 * s
+	crown.height = 2.4 * s
+	_add_mesh(body, crown, Color(0.16, 0.32, 0.18), 2.4 * s)
+	return 0.45 * s
+
+func _make_rock(body: Node3D, rng: RandomNumberGenerator) -> float:
+	var r := rng.randf_range(0.6, 1.3)
+	var sphere := SphereMesh.new()
+	sphere.radius = r
+	sphere.height = r * 2.0
+	sphere.radial_segments = 8   # ít mặt cho trông góc cạnh kiểu low-poly
+	sphere.rings = 4
+	_add_mesh(body, sphere, Color(0.45, 0.45, 0.47), r * 0.35, Vector3(1.0, 0.7, 0.85))
+	return r * 0.9
+
+func _make_grave(body: Node3D) -> float:
+	var stone := BoxMesh.new()
+	stone.size = Vector3(0.8, 1.1, 0.25)
+	_add_mesh(body, stone, Color(0.62, 0.62, 0.6), 0.55)
+	var mound := BoxMesh.new()
+	mound.size = Vector3(1.0, 0.25, 1.6)
+	_add_mesh(body, mound, Color(0.35, 0.28, 0.2), 0.12)
+	return 0.6
+
+func _add_mesh(parent: Node3D, mesh: Mesh, color: Color, y: float, scale_v: Vector3 = Vector3.ONE) -> void:
+	var mi := MeshInstance3D.new()
+	mi.mesh = mesh
+	mi.material_override = _mat(color)
+	mi.position.y = y
+	mi.scale = scale_v
+	parent.add_child(mi)
+
+func _mat(color: Color) -> StandardMaterial3D:
+	if not _materials.has(color):
+		var m := StandardMaterial3D.new()
+		m.albedo_color = color
+		_materials[color] = m
+	return _materials[color]

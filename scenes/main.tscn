@@ -1,0 +1,44 @@
+[gd_scene format=3 uid="uid://to4045yt8rbg"]
+
+[ext_resource type="Script" uid="uid://cg2b1tnesjooe" path="res://scripts/camera_follow.gd" id="1_0wfyh"]
+[ext_resource type="Script" uid="uid://nokh36wu4j0j" path="res://scripts/main.gd" id="1_sugp2"]
+[ext_resource type="PackedScene" uid="uid://ds65f3ygedrvb" path="res://scenes/enemy.tscn" id="2_jyhfs"]
+[ext_resource type="PackedScene" uid="uid://dv2vwhilxun4a" path="res://scenes/player.tscn" id="2_sugp2"]
+[ext_resource type="Script" uid="uid://kt3e6371idvq" path="res://scripts/hud.gd" id="5_tbgi4"]
+
+[node name="Main" type="Node3D" unique_id=1584578822]
+script = ExtResource("1_sugp2")
+enemy_scene = ExtResource("2_jyhfs")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="." unique_id=1587436538]
+transform = Transform3D(1, 0, 0, 0, 0.64278764, 0.76604444, 0, -0.76604444, 0.64278764, 0, 8.32189, 0)
+
+[node name="Camera3D" type="Camera3D" parent="." unique_id=981467721 node_paths=PackedStringArray("target")]
+transform = Transform3D(1, 0, 0, 0, 0.544639, 0.8386706, 0, -0.8386706, 0.544639, 0, 0, 0)
+script = ExtResource("1_0wfyh")
+target = NodePath("../Player")
+
+[node name="SpawnTimer" type="Timer" parent="." unique_id=160460375]
+wait_time = 4.0
+autostart = true
+
+[node name="Player" parent="." unique_id=1302852062 instance=ExtResource("2_sugp2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.187, 1, 5.739)
+
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=525942264]
+process_mode = 3
+script = ExtResource("5_tbgi4")
+
+[node name="XPLabel" type="Label" parent="CanvasLayer" unique_id=875329469]
+offset_right = 40.0
+offset_bottom = 23.0
+theme_override_font_sizes/font_size = 20
+
+[node name="HPBar" type="ProgressBar" parent="CanvasLayer" unique_id=614074677]
+offset_left = 10.0
+offset_top = 45.0
+offset_right = 230.0
+offset_bottom = 72.0
+show_percentage = false
+
+[connection signal="timeout" from="SpawnTimer" to="." method="_on_spawn_timer_timeout"]

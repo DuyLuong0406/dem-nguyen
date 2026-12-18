@@ -1,0 +1,16 @@
+[gd_scene format=3 uid="uid://0pf584a5h12x"]
+
+[ext_resource type="Script" uid="uid://df54i3xwp1b3e" path="res://scripts/xp_gem.gd" id="1_2i32e"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_c8fcr"]
+size = Vector3(0.3, 0.3, 0.3)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_q3m7n"]
+albedo_color = Color(2.695322e-06, 0.7244271, 0.0861224, 1)
+
+[node name="XpGem" type="Node3D" unique_id=128948836]
+script = ExtResource("1_2i32e")
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="." unique_id=533646899]
+mesh = SubResource("BoxMesh_c8fcr")
+surface_material_override/0 = SubResource("StandardMaterial3D_q3m7n")
