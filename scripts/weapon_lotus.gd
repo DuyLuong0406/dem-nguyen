@@ -1,6 +1,7 @@
 extends Node3D
 
-# Hoa sen: thả hoa sen nở dưới chân quái, hoa tỏa sóng nước đốt quái quanh đó vài giây.
+# Hoa sen: thả nụ sen giữa đám quái, nụ nở rồi phóng cánh sen tỏa ra mọi hướng, cánh xuyên qua quái.
+# Đứng gần hoa đang nở thì được hồi chút máu (Thầy lang).
 
 var player: Node3D
 var weapon_name := "Hoa sen"
@@ -17,13 +18,15 @@ var evolved := false
 
 var timer := 0.0
 var flowers: Array = []   # {node, pos, left, tick}
+var petals: Array = []    # {node, dir, dist, hits}
+var petal_n := 8
+const PETAL_SPEED := 9.0
 
 func _physics_process(delta: float) -> void:
 	timer += delta
 	if timer >= player.cd(interval):
 		timer = 0.0
 		_plant()
-	var dmg: float = damage * player.damage_mult
 	var r: float = player.area(radius)
 	for i in range(flowers.size() - 1, -1, -1):
 		var f: Dictionary = flowers[i]
@@ -31,16 +34,35 @@ func _physics_process(delta: float) -> void:
 		f["tick"] -= delta
 		var node: MeshInstance3D = f["node"]
 		node.rotation.y += delta * 1.5
-		if f["tick"] <= 0.0:
-			f["tick"] = pulse
-			for e: Node3D in get_tree().get_nodes_in_group("enemy"):
-				var off: Vector3 = e.global_position - f["pos"]
-				off.y = 0.0
-				if off.length() < r:
-					player.deal_damage(e, dmg, self)
+		if f["tick"] <= 0.0:   # mỗi nhịp nở: một vòng cánh sen, xoay lệch nửa nhịp cho kín
+			f["tick"] = pulse * 2.0
+			f["wave"] += 1
+			_bloom(f["pos"], f["wave"] * PI / petal_n)
+			if player.global_position.distance_to(f["pos"]) < r + 1.0:
+				player.heal(0.5 * (2.0 if evolved else 1.0))
 		if f["left"] <= 0.0:
 			node.queue_free()
 			flowers.remove_at(i)
+	var dmg: float = damage * player.damage_mult
+	var reach_max: float = player.area(radius) * 3.0
+	for i in range(petals.size() - 1, -1, -1):
+		var pt: Dictionary = petals[i]
+		var node: MeshInstance3D = pt["node"]
+		var step: float = PETAL_SPEED * delta
+		pt["dist"] += step
+		node.global_position += pt["dir"] * step
+		node.rotation.y += delta * 10.0
+		for e: Node3D in get_tree().get_nodes_in_group("enemy"):
+			if pt["hits"].has(e):
+				continue
+			var off: Vector3 = e.global_position - node.global_position
+			off.y = 0.0
+			if off.length() < 0.6 * e.size_mult:
+				pt["hits"][e] = true
+				player.deal_damage(e, dmg, self)
+		if pt["dist"] > reach_max:
+			node.queue_free()
+			petals.remove_at(i)
 
 func _plant() -> void:
 	Sound.play(get_tree(), "lotus", 0.1)
@@ -67,15 +89,30 @@ func _plant() -> void:
 			flower.position.y = 0.05
 			mi.add_child(flower)
 		mi.global_position = pos + Vector3(0, 0.16, 0)   # nổi trên mặt nước (mặt hồ cao 0.1) để khỏi nhấp nháy
-		flowers.append({"node": mi, "pos": pos, "left": player.dur(life), "tick": 0.0})
+		flowers.append({"node": mi, "pos": pos, "left": player.dur(life), "tick": 0.4, "wave": 0})
 
 # Tiến hóa: Sen Ngàn Cánh
 func evolve() -> void:
 	evolved = true
 	weapon_name = "Sen Ngàn Cánh"
-	count += 2
-	radius *= 1.4
+	count += 1
+	petal_n = 14
 	damage *= 1.5
+
+func _bloom(pos: Vector3, offset: float) -> void:
+	var scene := get_tree().current_scene
+	for k in petal_n:
+		var d := Vector3.FORWARD.rotated(Vector3.UP, offset + TAU * k / petal_n)
+		var mi := MeshInstance3D.new()
+		var pm := PrismMesh.new()
+		pm.size = Vector3(0.25, 0.45, 0.06)
+		mi.mesh = pm
+		mi.material_override = _petal_mat()
+		scene.add_child(mi)
+		mi.global_position = pos + Vector3(0, 0.45, 0)
+		mi.rotation = Vector3(PI / 2, atan2(d.x, d.z), 0)
+		petals.append({"node": mi, "dir": d, "dist": 0.0, "hits": {}})
+	Fx.ring(scene, Vector3(pos.x, 0.2, pos.z), 1.2, Color(1.0, 0.6, 0.8), 0.3)
 
 func upgrade() -> void:
 	level += 1
@@ -93,15 +130,15 @@ func next_upgrade_desc() -> String:
 	match level + 1:
 		2: return "Thả thêm 1 hoa sen"
 		3: return "Sát thương +35%"
-		4: return "Hoa nở rộng thêm 20%"
+		4: return "Cánh sen bay xa thêm 20%"
 		5: return "Hoa tồn tại lâu thêm 30%"
 	return "TỐI ĐA: thêm 1 hoa, sát thương +60%"
 
 func get_stats() -> Array:
 	return [
-		["Sát thương mỗi nhịp", "%.1f" % (damage * player.damage_mult)],
+		["Sát thương mỗi cánh", "%.1f" % (damage * player.damage_mult)],
 		["Số hoa", str(count + int(player.amount_bonus))],
-		["Bán kính", "%.1f m" % player.area(radius)],
+		["Cánh mỗi lần nở", str(petal_n)],
 	]
 
 static var _pm: StandardMaterial3D

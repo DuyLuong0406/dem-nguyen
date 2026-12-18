@@ -3,6 +3,8 @@
 Ghi lại những gì mới trong từng giai đoạn phát triển, mới nhất ở trên cùng.
 
 ## [Chưa phát hành]
+- **3 vũ khí mới:** Đàn bầu (sóng âm uốn lượn, chỗ trúng ngân lại tiếng vang), Lưới cá (chụp chỗ quái đông, giữ chân, kéo dồn rồi siết), Chùy xích (văng theo quán tính, chạy nhanh đánh đau hơn). Có mô hình, icon và tiến hóa riêng.
+- **Đổi cơ chế 6 vũ khí bị trùng:** Chuông gió (sét hồn nảy chuỗi, khác Sấm sét), Gậy trúc (đâm liên hoàn 3 nhát, khác Trống), Hoa sen (nở phóng cánh tỏa mọi hướng + hồi máu, khác Vòng vôi), Gạo muối (vãi thành mìn, khác Kiếm), Bút lông (vòng ấn đóng dấu, quái bị dấu nhận thêm 25% sát thương, khác Nỏ), Lưỡi liềm (3 liềm xoắn ốc tỏa ra + chảy máu, khác Nón lá).
 - **Mượt hơn:** sửa lỗi viền quái khai báo lệch thông số làm Godot báo cảnh báo mỗi lần quái sinh ra, gây khựng ~0.13 giây liên tục. Khung chậm nhất cuối trận (300 quái) từ 150ms xuống ~30ms. Ánh trăng không còn quét cả cảnh mỗi khung.
 - **Hoạt ảnh:** nhân vật nhún theo bước chạy, chúi người khi chạy, lắc hông, thở khi đứng, phồng nhẹ khi bắn, ngửa ra khi trúng đòn, kéo dài người khi lướt. Quái đi bộ nhún và lắc theo nhịp, quái bay đung đưa, sát người chơi thì chồm tới, chết thì ngã ngửa, xẹp và chìm dần. Bật tắt trong F1.
 - **Cảnh sống động:** cây thông, tre, đa, cỏ, hoa đung đưa theo gió với từng cơn gió lướt qua (chỉnh trong F1). Menu có lá tre rơi, sương là là mặt đất, chữ menu hiện dần, tên game ánh vàng nhè nhẹ, người canh đêm đứng lắc lư.

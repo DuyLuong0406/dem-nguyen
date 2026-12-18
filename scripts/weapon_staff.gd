@@ -1,20 +1,23 @@
 extends Node3D
 
-# Gậy trúc: quét gậy một vòng quanh người, đánh và đẩy lùi mọi quái ở gần.
+# Gậy trúc: đâm liên hoàn 3 nhát thẳng về phía quái gần nhất, mỗi nhát dài hơn, nhát cuối làm choáng.
 
 var player: Node3D
 var weapon_name := "Gậy trúc"
 var level := 1
 var max_level := 5
 
-var damage := 24.0
+var damage := 32.0
 var radius := 3.0
 var interval := 2.0
 var push := 10.0
 var evolved := false
 
 var timer := 0.0
-var spin := 0.0
+var combo := 0       # số nhát còn lại
+var combo_t := 0.0
+var dir := Vector3.FORWARD
+var stun := 0.6
 var stick: MeshInstance3D
 
 func _ready() -> void:
@@ -25,31 +28,53 @@ func _ready() -> void:
 
 func _physics_process(delta: float) -> void:
 	timer += delta
-	if spin > 0.0:
-		spin -= delta
-		var r: float = player.area(radius)
-		var a := (1.0 - spin / 0.3) * TAU
-		stick.visible = spin > 0.0
-		stick.scale = Vector3(1.3, 1.3, r / 2.4)   # gậy dài bằng tầm quét
-		stick.global_position = player.global_position + Vector3(cos(a), 0.0, sin(a)) * r * 0.5 + Vector3(0, 0.9, 0)
-		stick.global_rotation = Vector3(0, atan2(-cos(a), -sin(a)), 0)
-	if timer >= player.cd(interval):
+	if combo > 0:
+		combo_t -= delta
+		if combo_t <= 0.0:
+			combo_t = 0.13
+			_thrust(3 - combo)
+			combo -= 1
+	elif timer >= player.cd(interval):
+		var t: Node3D = player._find_nearest_enemy()
+		if t == null or t.global_position.distance_to(player.global_position) > player.area(radius) * 2.0:
+			return
 		timer = 0.0
-		_sweep()
+		dir = t.global_position - player.global_position
+		dir.y = 0.0
+		dir = dir.normalized()
+		combo = 3
+		combo_t = 0.0
 
-func _sweep() -> void:
-	spin = 0.3
+func _thrust(i: int) -> void:
 	var p: Vector3 = player.global_position
-	var r: float = player.area(radius)
-	var dmg: float = damage * player.damage_mult
-	Fx.slash(get_tree().current_scene, Vector3(p.x, 0.4, p.z), randf() * TAU, r, Color(0.55, 0.95, 0.35), 330, 0.3, 0.6)
-	for e: Node3D in get_tree().get_nodes_in_group("enemy"):
-		var off := e.global_position - p
-		off.y = 0.0
-		if off.length() < r + 0.4 * e.size_mult:
-			player.deal_damage(e, dmg, self)
-			if is_instance_valid(e):
-				e.knockback(off.normalized() * push)
+	var l: float = player.area(radius) * (1.3 + i * 0.35)
+	var dmg: float = damage * player.damage_mult * (1.0 + i * 0.25)
+	var col := Color(0.55, 0.95, 0.35) if not evolved else Color(1.0, 0.85, 0.35)
+	var n: int = 1 + int(player.amount_bonus) + (1 if evolved else 0)
+	for k in n:
+		var d := dir.rotated(Vector3.UP, (k - (n - 1) * 0.5) * 0.35)
+		var a0 := Vector3(p.x, 0.6, p.z)
+		Fx.streak(get_tree().current_scene, a0, a0 + d * l, 0.35, col, 0.15)
+		stick.visible = true
+		stick.global_position = a0 + d * l * 0.5 + Vector3(0, 0.3, 0)
+		stick.global_rotation = Vector3(0, atan2(-d.x, -d.z), 0)
+		stick.scale = Vector3(1.3, 1.3, l / 2.4)
+		for e: Node3D in get_tree().get_nodes_in_group("enemy"):
+			var off := e.global_position - p
+			off.y = 0.0
+			var along := off.dot(d)
+			if along < 0.0 or along > l:
+				continue
+			if (off - d * along).length() < 0.55 + 0.4 * e.size_mult:
+				player.deal_damage(e, dmg, self)
+				if is_instance_valid(e):
+					e.knockback(d * push * 0.4)
+					if i == 2 and e.has_method("apply_slow"):
+						e.apply_slow(0.0, player.dur(stun))
+	if i == 2:
+		var tw := stick.create_tween()
+		tw.tween_interval(0.12)
+		tw.tween_callback(func() -> void: stick.visible = false)
 	Sound.play(get_tree(), "staff", 0.1)
 
 # Tiến hóa: Gậy Tre Thánh Gióng
@@ -76,13 +101,13 @@ func upgrade() -> void:
 func next_upgrade_desc() -> String:
 	match level + 1:
 		2: return "Sát thương +35%"
-		3: return "Quét rộng thêm 20%"
-		4: return "Quét nhanh hơn 15%"
-	return "TỐI ĐA: sát thương +80%, quét nhanh hơn 20%"
+		3: return "Đâm xa thêm 20%"
+		4: return "Đâm nhanh hơn 15%"
+	return "TỐI ĐA: sát thương +80%, đâm nhanh hơn 20%"
 
 func get_stats() -> Array:
 	return [
 		["Sát thương", "%.1f" % (damage * player.damage_mult)],
-		["Bán kính", "%.1f m" % player.area(radius)],
+		["Tầm đâm", "%.1f m" % (player.area(radius) * 2.0)],
 		["Hồi chiêu", "%.2f giây" % player.cd(interval)],
 	]

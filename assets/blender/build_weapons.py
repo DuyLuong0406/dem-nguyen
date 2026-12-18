@@ -171,6 +171,36 @@ def build(kind):
         cyl(parts, GOLD, 0.02, 0.02, 0.12, (0, 0, 0.47), 4)
         cyl(parts, RED, 0.05, 0.015, 0.3, (0, 0, -0.57), 6)
         ball(parts, GOLD, 0.035, (0, 0, -0.44), seg=6, rings=4)
+    elif kind == "danbau":   # đàn bầu: thân hộp gỗ dài, bầu tròn, cần đàn cong, dây bạc
+        box(parts, WOOD, (0.22, 1.1, 0.12), (0, 0, 0))
+        box(parts, (0.62, 0.42, 0.25), (0.18, 1.0, 0.03), (0, 0, 0.075))
+        ball(parts, (0.85, 0.65, 0.3), 0.1, (0, 0.3, 0.16), seg=8, rings=5)
+        cyl(parts, BAMBOO, 0.02, 0.015, 0.5, (0, 0.3, 0.42), 6)
+        cyl(parts, STEEL, 0.006, 0.006, 0.9, (0, -0.15, 0.09), 4, (math.pi / 2 - 0.08, 0, 0))
+        ball(parts, GOLD, 0.03, (0, 0.3, 0.68), seg=6, rings=4)
+    elif kind == "net":   # lưới cá: vòng phao tre, mắt lưới đan chéo, chì nhỏ quanh mép
+        bpy.ops.mesh.primitive_torus_add(major_radius=1.0, minor_radius=0.04, major_segments=20, minor_segments=4)
+        parts.append(paint(bpy.context.object, BAMBOO, 0.05))
+        for k in range(-3, 4):
+            w = math.sqrt(max(1.0 - (k / 3.5) ** 2, 0.05)) * 2.0
+            box(parts, STRAW, (0.02, w, 0.015), (k * 0.28, 0, 0), j=0.03)
+            box(parts, STRAW, (w, 0.02, 0.015), (0, k * 0.28, 0), j=0.03)
+        for k in range(8):
+            a = math.tau * k / 8
+            ball(parts, (0.4, 0.4, 0.42), 0.05, (math.cos(a), math.sin(a), 0), seg=6, rings=3)
+    elif kind == "flail":   # chùy gai: quả cầu sắt, gai nhọn tỏa, vòng móc xích
+        IRON = (0.35, 0.33, 0.33)
+        ball(parts, IRON, 0.3, (0, 0, 0), seg=10, rings=7, j=0.05)
+        for k in range(10):
+            a = math.tau * k / 10
+            z = 0.18 if k % 2 == 0 else -0.18
+            d = (math.cos(a), math.sin(a), z)
+            cyl(parts, (0.6, 0.58, 0.55), 0.06, 0.0, 0.2, (d[0] * 0.32, d[1] * 0.32, d[2] * 0.6), 5,
+                (math.acos(max(-1, min(1, d[2] * 0.6 / 0.4))) if False else math.pi / 2 - z, 0, a - math.pi / 2))
+        cyl(parts, (0.6, 0.58, 0.55), 0.06, 0.0, 0.22, (0, 0, 0.36), 5)
+        cyl(parts, (0.6, 0.58, 0.55), 0.06, 0.0, 0.22, (0, 0, -0.36), 5, (math.pi, 0, 0))
+        bpy.ops.mesh.primitive_torus_add(major_radius=0.08, minor_radius=0.025, location=(0, 0, 0.42), major_segments=10, minor_segments=4, rotation=(math.pi / 2, 0, 0))
+        parts.append(paint(bpy.context.object, IRON, 0))
     elif kind == "paper_doll":   # hình nhân giấy: thân dẹt trắng ngà, đầu tròn, tay dang, bùa đỏ trước ngực
         box(parts, PAPER, (0.42, 0.06, 0.55), (0, 0, 0.55), j=0.03)
         box(parts, PAPER, (0.18, 0.06, 0.4), (-0.12, 0, 0.12), j=0.03)
@@ -413,7 +443,7 @@ def build(kind):
 KINDS = ["lantern", "drum", "dart", "bolt", "hat", "mirror", "firecracker", "stamp", "fan", "bell", "urn",
          "brush", "staff", "sword", "lime", "lotus", "dragon_head", "dragon_body"]
 KINDS = KINDS + ["evo_" + k for k in KINDS]
-KINDS = KINDS + ["paper_doll", "stone_dog", "crow", "earth_god", "ghost_soldier"]
+KINDS = KINDS + ["danbau", "net", "flail", "paper_doll", "stone_dog", "crow", "earth_god", "ghost_soldier"]
 if os.environ.get("ONLY"):
     KINDS = os.environ["ONLY"].split(",")
 os.makedirs(OUT, exist_ok=True)

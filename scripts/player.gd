@@ -66,7 +66,7 @@ const ICONS := {
 	"brush": "🖌", "dragon": "🐉", "staff": "🎍", "sickle": "🌾", "dragonform": "🐲", "trap": "🪤", "kite": "🪁", "crossbow": "🏹", "fan": "🪭", "lotus": "🪷", "windbell": "🎐", "candle": "🕯", "urn": "⚱",
 	"slayer": "⚔", "tough": "🗿", "thorns": "🌵", "dodge": "🧥", "gold_bag": "💰",
 	"rice": "🍚", "conch": "🐚", "top": "🪀", "spike": "🎋", "gong": "🪘", "incense": "🧧",
-	"paper": "🎎", "stonedog": "🐕", "crows": "🐦", "earthgod": "🧓", "ghostarmy": "🗡", "bua_sai": "📜", "nhang_th": "🪔",
+	"danbau": "🪕", "net": "🕸", "flail": "⛓", "paper": "🎎", "stonedog": "🐕", "crows": "🐦", "earthgod": "🧓", "ghostarmy": "🗡", "bua_sai": "📜", "nhang_th": "🪔",
 	"ong_tien": "🎍", "khan_ran": "🧣", "nghe": "🫚", "sung_trau": "🐃", "hat_sen": "🌰", "vong_bac": "💍",
 	"dog_blood": "🐕", "effigy": "🎎", "ngai": "🌿", "garlic": "🧄", "wood_bell": "🪵", "joss": "💴",
 }
@@ -102,6 +102,9 @@ const WEAPON_TAGS := {
 	"paper": ["Triệu hồi", "Bùa chú"],
 	"stonedog": ["Triệu hồi", "Thần linh"],
 	"crows": ["Triệu hồi", "Âm hồn"],
+	"danbau": ["Âm hồn", "Mộc"],
+	"net": ["Thủy", "Binh khí"],
+	"flail": ["Binh khí", "Lôi"],
 	"earthgod": ["Triệu hồi", "Thần linh"],
 	"ghostarmy": ["Triệu hồi", "Âm hồn"],
 	"staff": ["Mộc", "Binh khí"],
@@ -155,19 +158,22 @@ const EVOLUTIONS := {
 	"clone": {"passive": "dodge", "name": "Bách Quỷ Hộ Thân", "desc": "Thêm 1 phân thân, tồn tại lâu thêm 4 giây, sát thương x1.5"},
 	"mirror": {"passive": "luck", "name": "Bát Quái Chiếu Yêu", "desc": "Thêm 2 tia, sát thương x2, tia dài thêm 2m"},
 	"lime": {"passive": "slayer", "name": "Vôi Trừ Tà", "desc": "Thêm 2 vòng vôi, sát thương x1.3, rộng và lâu hơn"},
-	"brush": {"passive": "chuoi_hat", "name": "Bút Thần Trạng Nguyên", "desc": "Vẽ thêm 3 nét mực vàng, sát thương x1.5"},
+	"brush": {"passive": "chuoi_hat", "name": "Bút Thần Trạng Nguyên", "desc": "Mực vàng: thêm 1 vòng ấn, quái bị dấu nhận +40% sát thương, sát thương x1.5"},
 	"dragon": {"passive": "an_tin", "name": "Rồng Thiêng Thăng Long", "desc": "Rồng dài thêm 6 đốt, sát thương x1.6"},
-	"staff": {"passive": "bia_da", "name": "Gậy Tre Thánh Gióng", "desc": "Sát thương x2, quét rộng hơn 30%, đẩy mạnh hơn"},
-	"sickle": {"passive": "kiem_dao", "name": "Liềm Trăng Khuyết", "desc": "Thêm 2 liềm, sát thương x1.8, bay xa hơn"},
+	"staff": {"passive": "bia_da", "name": "Gậy Tre Thánh Gióng", "desc": "Sát thương x2, đâm xa hơn 30%, mỗi nhát đâm thêm 1 mũi"},
+	"sickle": {"passive": "kiem_dao", "name": "Liềm Trăng Khuyết", "desc": "Thêm 2 liềm, sát thương x1.8, xoắn xa hơn"},
 	"crossbow": {"passive": "damage", "name": "Nỏ Thần Kim Quy", "desc": "Thêm 3 mũi tên tỏa quạt, sát thương x1.5"},
 	"fan": {"passive": "magnet", "name": "Quạt Tiên", "desc": "Gió thổi khắp xung quanh, sát thương x2, đẩy mạnh hơn"},
-	"lotus": {"passive": "xp_gain", "name": "Sen Ngàn Cánh", "desc": "Thêm 2 hoa sen, nở rộng hơn 40%, sát thương x1.5"},
-	"windbell": {"passive": "thorns", "name": "Chuông Gọi Hồn", "desc": "Đánh thêm 4 quái mỗi tiếng, sát thương x1.6"},
+	"lotus": {"passive": "xp_gain", "name": "Sen Ngàn Cánh", "desc": "Thêm 1 hoa, mỗi lần nở 14 cánh, hồi máu gấp đôi, sát thương x1.5"},
+	"windbell": {"passive": "thorns", "name": "Chuông Gọi Hồn", "desc": "Hai luồng hồn cùng lúc, nảy thêm 3 quái, sát thương x1.4"},
 	"candle": {"passive": "greed", "name": "Nến Vạn Hồn", "desc": "Thêm 3 đốm lửa ma, sát thương x1.5"},
-	"rice": {"passive": "ong_tien", "name": "Gạo Nếp Thần", "desc": "Quạt gạo rộng gấp đôi, sát thương x1.8, làm chậm quái"},
+	"rice": {"passive": "ong_tien", "name": "Gạo Nếp Thần", "desc": "Vãi thêm 3 nhúm, nổ làm chậm quái, sát thương x1.8"},
 	"conch": {"passive": "sung_trau", "name": "Tù Và Gọi Gió", "desc": "Thổi cùng lúc 3 hướng, sát thương x1.6, xa thêm 3m"},
 	"paper": {"passive": "bua_sai", "name": "Thiên Binh Giấy", "desc": "Thêm 2 hình nhân cầm giáo vàng, sát thương x1.8"},
 	"stonedog": {"passive": "nhang_th", "name": "Nghê Đá Thần", "desc": "Cắn lan ra xung quanh, choáng lâu hơn, thêm 1 con"},
+	"danbau": {"passive": "proj_speed", "name": "Đàn Bầu Ngân Vạn Dặm", "desc": "Gảy thêm 2 sóng, tiếng vang mạnh bằng đòn chính và rộng hơn"},
+	"net": {"passive": "area", "name": "Lưới Trời Lồng Lộng", "desc": "Thêm 1 lưới, lưới rộng hơn, siết xong quái còn choáng, sát thương x1.8"},
+	"flail": {"passive": "sandals", "name": "Chùy Sấm Đồng Cổ", "desc": "Thêm 1 quả chùy, chùy to hơn, xích dài hơn, sát thương x1.8"},
 	"crows": {"passive": "crit", "name": "Quạ Lửa", "desc": "Thêm 2 quạ lửa, mổ làm quái cháy, sát thương x2"},
 	"earthgod": {"passive": "armor", "name": "Thổ Địa Hộ Làng", "desc": "Sát thương x2, dậm rộng thêm 2m, ở lại thêm 4 giây"},
 	"ghostarmy": {"passive": "duration", "name": "Âm Binh Thiên Lôi", "desc": "Thêm 3 âm binh, càn xa hơn, sát thương x2"},
@@ -268,12 +274,12 @@ const WEAPONS := {
 	},
 	"lotus": {
 		"name": "Hoa sen", "kind": "weapon",
-		"desc": "Thả hoa sen nở dưới chân quái, hoa tỏa sóng nước gây sát thương vài giây",
+		"desc": "Thả nụ sen giữa đám quái, sen nở phóng cánh tỏa mọi hướng; đứng gần hoa được hồi máu",
 		"script": preload("res://scripts/weapon_lotus.gd"),
 	},
 	"windbell": {
 		"name": "Chuông gió", "kind": "weapon",
-		"desc": "Mỗi tiếng chuông gọi hồn đánh vào vài quái ngẫu nhiên quanh bạn",
+		"desc": "Tiếng chuông phóng luồng hồn nảy chuỗi từ quái này sang quái kế bên",
 		"script": preload("res://scripts/weapon_windbell.gd"),
 	},
 	"candle": {
@@ -288,7 +294,7 @@ const WEAPONS := {
 	},
 	"brush": {
 		"name": "Bút lông thần", "kind": "weapon",
-		"desc": "Vẽ nét mực dài về phía quái gần nhất, trúng mọi quái trên nét",
+		"desc": "Vẽ vòng ấn mực lên chỗ quái đông, quái bị đóng dấu nhận thêm 25% sát thương từ mọi vũ khí",
 		"script": preload("res://scripts/weapon_brush.gd"),
 	},
 	"dragon": {
@@ -298,12 +304,12 @@ const WEAPONS := {
 	},
 	"staff": {
 		"name": "Gậy trúc", "kind": "weapon",
-		"desc": "Quét gậy một vòng quanh người, đánh và đẩy lùi quái ở gần",
+		"desc": "Đâm liên hoàn 3 nhát thẳng về quái gần nhất, nhát sau xa hơn, nhát cuối làm choáng",
 		"script": preload("res://scripts/weapon_staff.gd"),
 	},
 	"sickle": {
 		"name": "Lưỡi liềm", "kind": "weapon",
-		"desc": "Ném liềm xoáy ra xa rồi xoáy về, trúng quái cả lượt đi lẫn về",
+		"desc": "Tung 3 lưỡi liềm xoắn ốc tỏa ra từ người, quái trúng bị chảy máu",
 		"script": preload("res://scripts/weapon_sickle.gd"),
 	},
 	"dragonform": {
@@ -333,7 +339,7 @@ const WEAPONS := {
 	},
 	"rice": {
 		"name": "Gạo muối", "kind": "weapon",
-		"desc": "Ném vốc gạo muối tỏa hình quạt vào quái gần nhất, trúng mọi quái trong quạt",
+		"desc": "Vãi gạo muối thành nhúm trên đường quái tới, quái giẫm phải thì nổ lách tách",
 		"script": preload("res://scripts/weapon_rice.gd"),
 	},
 	"conch": {
@@ -350,6 +356,21 @@ const WEAPONS := {
 		"name": "Chó đá giữ cổng", "kind": "weapon",
 		"desc": "[Triệu hồi] Chó đá lao vào cắn, mỗi cú cắn làm quái choáng",
 		"script": preload("res://scripts/weapon_stonedog.gd"),
+	},
+	"danbau": {
+		"name": "Đàn bầu", "kind": "weapon",
+		"desc": "Gảy sóng âm uốn lượn xuyên qua quái, chỗ trúng nửa giây sau ngân lại tiếng vang",
+		"script": preload("res://scripts/weapon_danbau.gd"),
+	},
+	"net": {
+		"name": "Lưới cá", "kind": "weapon",
+		"desc": "Quăng lưới chụp chỗ quái đông, giữ chân và kéo dồn quái vào giữa rồi siết lại",
+		"script": preload("res://scripts/weapon_net.gd"),
+	},
+	"flail": {
+		"name": "Chùy xích", "kind": "weapon",
+		"desc": "Chùy gai buộc xích văng quanh người theo quán tính, chạy càng nhanh càng văng xa, đánh càng đau",
+		"script": preload("res://scripts/weapon_flail.gd"),
 	},
 	"crows": {
 		"name": "Bầy quạ đen", "kind": "weapon",
@@ -590,6 +611,10 @@ func deal_damage(enemy: Node, base: float, src: Variant = null) -> void:
 		amount *= 1.3
 	if still_bonus:
 		amount *= 1.2
+	if enemy.has_meta("ink_mark"):   # Bút lông: quái bị đóng dấu mực nhận thêm sát thương
+		var mark: Array = enemy.get_meta("ink_mark")
+		if Time.get_ticks_msec() < int(mark[0]):
+			amount *= float(mark[1])
 	enemy.take_damage(amount, crit)
 	Fx.hit(get_tree().current_scene, (enemy as Node3D).global_position + Vector3(0, 0.5, 0), Color(1.0, 0.75, 0.4) if crit else Color(1.0, 0.95, 0.85))
 	synergy.on_hit(enemy, amount, crit)

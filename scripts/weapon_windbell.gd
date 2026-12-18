@@ -1,6 +1,6 @@
 extends Node3D
 
-# Chuông gió: mỗi tiếng chuông gọi hồn đánh vào vài quái ngẫu nhiên quanh bạn.
+# Chuông gió: mỗi tiếng chuông phóng một luồng hồn nảy chuỗi từ quái này sang quái kế bên, mỗi lần nảy yếu đi 10%.
 
 var player: Node3D
 var weapon_name := "Chuông gió"
@@ -10,6 +10,7 @@ var max_level := 6
 var damage := 26.0
 var targets := 3
 var reach := 8.0
+var hop := 4.0           # tầm nảy sang quái kế tiếp
 var interval := 1.8
 var evolved := false
 
@@ -30,23 +31,35 @@ func _physics_process(delta: float) -> void:
 
 func _ring() -> void:
 	var p: Vector3 = player.global_position
-	var r: float = player.area(reach)
-	var near: Array = []
-	for e: Node3D in get_tree().get_nodes_in_group("enemy"):
-		if e.global_position.distance_to(p) < r:
-			near.append(e)
-	if near.is_empty():
+	var first: Node3D = player._find_nearest_enemy()
+	if first == null or first.global_position.distance_to(p) > player.area(reach):
 		return
-	near.shuffle()
 	var dmg: float = damage * player.damage_mult
 	var scene := get_tree().current_scene
-	var n: int = targets + int(player.amount_bonus)
-	for i in mini(n, near.size()):
-		var e: Node3D = near[i]
-		var at := e.global_position + Vector3(0, 0.8, 0)
-		Fx.burst(scene, at, Color(0.6, 0.95, 0.9), 5, 0.14, 3.0, 0.3)
-		player.deal_damage(e, dmg, self)
-	Fx.ring(scene, Vector3(p.x, 0.1, p.z), 1.2, Color(0.6, 0.95, 0.9), 0.25)
+	var col := Color(0.6, 0.95, 0.9) if not evolved else Color(0.75, 0.6, 1.0)
+	var chains: int = 1 + (1 if evolved else 0)
+	for c in chains:
+		var hit := {}
+		var cur: Node3D = first
+		var from := p + Vector3(0, 1.3, 0)
+		for j in targets + int(player.amount_bonus):
+			if cur == null:
+				break
+			hit[cur] = true
+			var at := cur.global_position + Vector3(0, 0.8, 0)
+			Fx.bolt(scene, from, at, col, 0.2, 0.25)
+			player.deal_damage(cur, dmg * pow(0.9, j), self)
+			from = at
+			var nxt: Node3D = null
+			var best: float = player.area(hop)
+			for e: Node3D in get_tree().get_nodes_in_group("enemy"):
+				if hit.has(e) or not is_instance_valid(cur):
+					continue
+				var d := e.global_position.distance_to(cur.global_position)
+				if d < best:
+					best = d
+					nxt = e
+			cur = nxt
 	if bell != null:   # chuông lắc qua lắc lại
 		var tw := bell.create_tween()
 		tw.tween_property(bell, "rotation:z", 0.5, 0.08)
@@ -60,8 +73,8 @@ func evolve() -> void:
 	weapon_name = "Chuông Gọi Hồn"
 	if bell != null:
 		bell.mesh = Models.mesh(Models.evo("bell", true))
-	targets += 4
-	damage *= 1.6
+	targets += 3   # và thêm luồng hồn thứ hai
+	damage *= 1.4
 
 func upgrade() -> void:
 	level += 1
@@ -77,15 +90,15 @@ func upgrade() -> void:
 
 func next_upgrade_desc() -> String:
 	match level + 1:
-		2: return "Đánh thêm 1 quái"
+		2: return "Nảy thêm 1 quái"
 		3: return "Sát thương +30%"
 		4: return "Rung nhanh hơn 15%"
-		5: return "Đánh thêm 1 quái"
-	return "TỐI ĐA: đánh thêm 2 quái, sát thương +50%"
+		5: return "Nảy thêm 1 quái"
+	return "TỐI ĐA: nảy thêm 2 quái, sát thương +50%"
 
 func get_stats() -> Array:
 	return [
 		["Sát thương", "%.1f" % (damage * player.damage_mult)],
-		["Số quái mỗi tiếng", str(targets + int(player.amount_bonus))],
+		["Số lần nảy", str(targets + int(player.amount_bonus))],
 		["Hồi chiêu", "%.2f giây" % player.cd(interval)],
 	]

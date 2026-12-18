@@ -1,14 +1,14 @@
 extends Node3D
 
-# Lưỡi liềm: ném liềm xoáy ra xa theo vòng xoắn rồi xoáy về, trúng quái cả lượt đi lẫn về.
+# Lưỡi liềm: tung nhiều lưỡi liềm xoắn ốc tỏa ra từ người như cánh quạt nở, càng xa càng nhanh; quái trúng bị chảy máu thêm.
 
 var player: Node3D
 var weapon_name := "Lưỡi liềm"
 var level := 1
 var max_level := 6
 
-var damage := 12.0
-var count := 1
+var damage := 9.0
+var count := 3
 var reach := 6.0
 var flight := 1.6
 var interval := 2.2
@@ -28,12 +28,12 @@ func _physics_process(delta: float) -> void:
 		var b: Dictionary = blades[i]
 		b["t"] += delta
 		var k: float = b["t"] / flight
-		var r: float = r_max * sin(k * PI)
-		var a: float = b["angle"] + k * TAU
+		var r: float = r_max * k
+		var a: float = b["angle"] + k * PI * 1.5
 		var node: MeshInstance3D = b["node"]
 		node.global_position = player.global_position + Vector3(cos(a) * r, 0.9, sin(a) * r)
 		node.rotation.y += delta * 18.0
-		var hits: Dictionary = b["hit_out"] if k < 0.5 else b["hit_back"]
+		var hits: Dictionary = b["hit_out"]
 		for e: Node3D in get_tree().get_nodes_in_group("enemy"):
 			if hits.has(e):
 				continue
@@ -42,9 +42,19 @@ func _physics_process(delta: float) -> void:
 			if off.length() < 0.8 * e.size_mult:
 				hits[e] = true
 				player.deal_damage(e, dmg, self)
+				_bleed(e, dmg * 0.4)
 		if k >= 1.0:
 			node.queue_free()
 			blades.remove_at(i)
+
+# Chảy máu: thêm 3 lần sát thương nhỏ trong 1.5 giây
+func _bleed(e: Node3D, per_tick: float) -> void:
+	var wr: WeakRef = weakref(e)   # quái có thể chết trước khi máu chảy xong
+	for t in 3:
+		get_tree().create_timer(0.5 * (t + 1), false).timeout.connect(func() -> void:
+			var x: Variant = wr.get_ref()
+			if x != null and not (x as Node).is_queued_for_deletion():
+				player.deal_damage(x, per_tick / 3.0, self))
 
 func _throw() -> void:
 	Sound.play(get_tree(), "sickle", 0.1)
