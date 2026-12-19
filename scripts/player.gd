@@ -17,7 +17,7 @@ const GENERIC_UPGRADES := [
 	{"id": "armor", "name": "Giáp vải", "desc": "Giảm 6% sát thương nhận vào (tổng giảm tối đa 50%)", "max": 5},
 	{"id": "regen", "name": "Hồi phục", "desc": "Hồi 0.2 máu mỗi giây", "max": 4},
 	{"id": "crit", "name": "Mắt tinh", "desc": "+8% tỉ lệ chí mạng (chí mạng gấp đôi sát thương)", "max": 8},
-	{"id": "lifesteal", "name": "Hút máu", "desc": "Hồi máu bằng 0.3% sát thương gây ra (tổng tối đa 1%)", "max": 3},
+	{"id": "lifesteal", "name": "Hút máu", "desc": "Hồi máu bằng 0.2% sát thương gây ra (tổng tối đa 0.6%)", "max": 3},
 	{"id": "xp_gain", "name": "Học nhanh", "desc": "Nhận thêm 15% kinh nghiệm", "max": 6},
 	{"id": "area", "name": "Hương trầm", "desc": "Phạm vi +10%: đạn, vòng lửa, đèn lồng, nhát chém, sét, trống, vôi, chuông to hơn", "max": 5},
 	{"id": "duration", "name": "Nến thờ", "desc": "Hiệu lực +12%: khiên, vòng vôi, phi tiêu, bùa phóng tồn tại lâu hơn", "max": 5},
@@ -47,7 +47,7 @@ const GENERIC_UPGRADES := [
 	# Vật phẩm đánh đổi (5e): không chiếm ô, mỗi món lấy 1 lần, có cái giá. Xuất hiện từ cấp 5.
 	{"id": "dog_blood", "name": "Máu chó mực", "desc": "Được: +30% sát thương lên tinh anh, boss  •  Mất: -15% máu tối đa", "max": 1, "slot": false, "tradeoff": true},
 	{"id": "effigy", "name": "Hình nhân thế mạng", "desc": "Được: +25% kinh nghiệm  •  Mất: +15% Lời nguyền (quái mạnh hơn)", "max": 1, "slot": false, "tradeoff": true},
-	{"id": "ngai", "name": "Bùa ngải", "desc": "Được: +1.5% hút máu (vượt giới hạn)  •  Mất: Hồi phục về 0 vĩnh viễn", "max": 1, "slot": false, "tradeoff": true},
+	{"id": "ngai", "name": "Bùa ngải", "desc": "Được: +1% hút máu (vượt giới hạn)  •  Mất: Hồi phục về 0 vĩnh viễn, quái khỏe hơn 25%", "max": 1, "slot": false, "tradeoff": true},
 	{"id": "garlic", "name": "Tỏi treo cửa", "desc": "Được: giảm 20% sát thương nhận  •  Mất: -10% tốc chạy", "max": 1, "slot": false, "tradeoff": true},
 	{"id": "wood_bell", "name": "Mõ gỗ", "desc": "Được: -12% hồi chiêu  •  Mất: -10% sát thương", "max": 1, "slot": false, "tradeoff": true},
 	{"id": "joss", "name": "Vàng mã", "desc": "Được: +30% nam châm, +20% may mắn  •  Mất: -20% máu tối đa", "max": 1, "slot": false, "tradeoff": true},
@@ -129,7 +129,7 @@ const WEAPON_TAGS := {
 	"holywater": ["Thủy", "Thần linh"],
 	"clone": ["Âm hồn", "Lôi"],
 }
-const MAX_LIFESTEAL := 0.01
+const MAX_LIFESTEAL := 0.006
 const MIN_DMG_TAKEN := 0.5   # giáp/giảm sát thương cộng lại tối đa 50%
 const MIN_CD_MULT := 0.7   # tổng giảm hồi chiêu tối đa 30% (gồm cả bộ Pháp sư, Dép mo)
 
@@ -1117,7 +1117,7 @@ func apply_upgrade(id: String, m: float = 1.0) -> void:
 		"crit":
 			crit_chance += 0.08 * m
 		"lifesteal":
-			lifesteal += 0.003 * m
+			lifesteal += 0.002 * m
 		"xp_gain":
 			xp_gain_mult += 0.15 * m
 		"cooldown":
@@ -1185,8 +1185,9 @@ func apply_upgrade(id: String, m: float = 1.0) -> void:
 			xp_gain_mult += 0.25 * m
 			curse += 0.15
 		"ngai":
-			lifesteal += 0.015 * m
-			lifesteal_cap_bonus += 0.015 * m
+			lifesteal += 0.01 * m
+			lifesteal_cap_bonus += 0.01 * m
+			curse += 0.25 * m   # hút máu vượt giới hạn: quái khỏe hơn
 			regen = 0.0
 			no_regen = true
 		"garlic":

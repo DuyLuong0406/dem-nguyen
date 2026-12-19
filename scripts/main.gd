@@ -67,14 +67,16 @@ const EVENTS := preload("res://scripts/events.gd")
 # Kiểu Vampire Survivors: luôn giữ tối thiểu ngần này quái quanh người chơi, tăng theo phút
 @export var min_alive_base: int = 12
 @export var min_alive_per_min: float = 18.0
+@export var late_alive_per_min: float = 14.0   # cuối trận: mức quái tối thiểu tăng thêm mỗi phút
+@export var late_dmg_accel: float = 0.08      # cuối trận: sát thương quái cộng thêm × (phút sau late_start)²
 @export var dmg_start: float = 1.0
 @export var dmg_growth: float = 0.07
 @export var dmg_accel: float = 0.008
 # Đàn quái: vào lúc ngẫu nhiên, một bầy ma ùa tới từ một hướng
 # Cuối trận (từ phút late_start): quái ra nhanh, đông, trâu hơn; hồi máu bị Âm khí giảm
 @export var late_start: float = 6.0
-@export var late_hp_accel: float = 0.6       # máu cộng thêm × (phút sau late_start)²
-@export var late_spawn_boost: float = 0.25    # mỗi phút sau late_start: tốc sinh quái +25%
+@export var late_hp_accel: float = 1.0       # máu cộng thêm × (phút sau late_start)²
+@export var late_spawn_boost: float = 0.4    # mỗi phút sau late_start: tốc sinh quái +25%
 @export var spawn_speedup: float = 0.085     # mỗi phút: khoảng cách giữa các lượt sinh quái ngắn lại bấy nhiêu giây
 @export var heal_penalty: float = 0.3         # Âm khí: giảm 30% hồi máu
 @export var horde_min_gap: float = 90.0
@@ -434,9 +436,9 @@ func _on_spawn_timer_timeout() -> void:
 	var count := 1 + floori(minutes / 2.0) + floori(late / 1.5)   # cứ 2 phút thêm 1 con mỗi lượt; cuối trận thêm nữa
 	# Ít quái quá thì bù nhanh cho đủ mức tối thiểu (màn hình luôn đông dần theo thời gian)
 	var alive := get_tree().get_nodes_in_group("enemy").size()
-	var target := mini(max_enemies, min_alive_base + int(minutes * min_alive_per_min))
+	var target := mini(max_enemies, min_alive_base + int(minutes * min_alive_per_min + late * late_alive_per_min))
 	if alive < target:
-		count += mini(target - alive, 6)
+		count += mini(target - alive, 6 + int(late * 2.0))
 	count = mini(count, max_enemies - alive)
 	for i in count:
 		_spawn_enemy()
@@ -445,7 +447,7 @@ func get_multipliers() -> Dictionary:
 	var minutes := elapsed / 60.0
 	return {
 		"hp": (hp_start + minutes * hp_growth + minutes * minutes * hp_accel + pow(maxf(minutes - late_start, 0.0), 2.0) * late_hp_accel) * (1.0 + player.curse) * diff_hp,
-		"dmg": (dmg_start + minutes * dmg_growth + minutes * minutes * dmg_accel) * (1.0 + player.curse) * diff_dmg * night_dmg,
+		"dmg": (dmg_start + minutes * dmg_growth + minutes * minutes * dmg_accel + pow(maxf(minutes - late_start, 0.0), 2.0) * late_dmg_accel) * (1.0 + player.curse) * diff_dmg * night_dmg,
 		"xp": 1.0 + minutes * 0.2,
 	}
 	

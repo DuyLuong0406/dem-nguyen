@@ -959,6 +959,7 @@ func _show_chest() -> void:
 			evo_pic.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 			chest_box.add_child(evo_pic)
 			chest_box.move_child(evo_pic, evo.get_index())
+			evo_pic.set_meta("reel", evo_pic.texture)
 			reveal.append(evo_pic)
 		reveal.append(evo)
 		reveal.append(evo_desc)
@@ -983,6 +984,8 @@ func _show_chest() -> void:
 		var ic := Icons.rect(up["id"], 44)
 		if ic != null:
 			row.add_child(ic)
+			row.set_meta("reel", ic.texture)   # quay ô như máy xèng rồi mới dừng ở món thật
+			row.set_meta("reel_icon", ic)
 		var nm := Label.new()
 		nm.text = String(up["name"]).get_slice("   ★", 0)
 		nm.add_theme_font_size_override("font_size", 20)
@@ -1025,9 +1028,45 @@ func _show_chest() -> void:
 		_reveal_tw.kill()   # rương trước còn đang quay số mà đã mở rương mới
 	var tw := chest_box.create_tween()
 	_reveal_tw = tw
-	tw.tween_interval(0.25)
+	_chest_fx(golden)
+	var pool_tex: Array = []   # ảnh để quay: lấy từ các món có thể ra
+	for u: Dictionary in player.get_upgrade_pool():
+		var tx := Icons.tex(String(u["id"]))
+		if tx != null:
+			pool_tex.append(tx)
+	tw.tween_interval(0.35)
 	for i in reveal.size():
 		var c: Control = reveal[i]
+		var reel: Texture2D = c.get_meta("reel") if c.has_meta("reel") else null
+		var ric: TextureRect = (c.get_meta("reel_icon") if c.has_meta("reel_icon") else c) as TextureRect
+		if reel != null and ric != null and pool_tex.size() > 1 and chest_reel:
+			# Máy xèng: ảnh nhảy nhanh rồi chậm dần, mỗi lần nhảy một tiếng tách cao dần
+			tw.tween_callback(func() -> void:
+				if is_instance_valid(c):
+					c.modulate.a = 1.0)
+			var steps := maxi(6, 12 - i * 3) + (2 if golden else 0)   # món sau quay ngắn hơn cho đỡ chờ
+			for k in steps:
+				var dt := 0.03 + pow(float(k) / steps, 2.2) * 0.16
+				tw.tween_callback(func() -> void:
+					if not is_instance_valid(ric):
+						return
+					ric.texture = pool_tex[randi() % pool_tex.size()]
+					ric.pivot_offset = ric.size * 0.5
+					ric.scale = Vector2(1.0, 0.8)
+					Sound.play(get_tree(), "click", 0.0, 1.0 + k * 0.05))
+				tw.tween_interval(dt)
+			tw.tween_callback(func() -> void:
+				if not is_instance_valid(ric):
+					return
+				ric.texture = reel
+				ric.scale = Vector2.ONE
+				c.pivot_offset = c.size * 0.5
+				c.scale = Vector2.ONE * 1.7
+				Sound.play(get_tree(), "evolve" if i == 0 and title.text != "Rương Báu!" else "coin", 0.0, 1.0 + i * 0.12)
+				_ui_burst(c.get_global_rect().get_center(), Color(1.0, 0.85, 0.35) if golden else Color(1.0, 0.6, 0.3)))
+			tw.tween_property(c, "scale", Vector2.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+			tw.tween_interval(0.15)
+			continue
 		tw.tween_callback(func() -> void:
 			if not is_instance_valid(c):
 				return
@@ -1037,11 +1076,110 @@ func _show_chest() -> void:
 		tw.tween_property(c, "modulate:a", 1.0, 0.12)
 		tw.parallel().tween_property(c, "scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		tw.tween_interval(0.18)
+	tw.tween_callback(func() -> void: _coin_fountain(14 if golden else 6))
+
+static var chest_reel := true   # F1: quay kiểu máy xèng khi mở rương
+var _rays: Control
+
+# Nền sau rương: tia sáng xoay chậm (rương vàng thì vàng rực và nhanh hơn)
+const RAYS_SHADER := """
+shader_type canvas_item;
+uniform vec4 tint : source_color = vec4(1.0, 0.7, 0.3, 0.35);
+uniform float speed = 0.15;
+void fragment() {
+	vec2 p = (UV - 0.5) * vec2(SCREEN_PIXEL_SIZE.y / SCREEN_PIXEL_SIZE.x, 1.0);
+	float a = atan(p.y, p.x) + TIME * speed;
+	float rays = smoothstep(0.35, 0.9, sin(a * 12.0) * 0.5 + 0.5);
+	float fall = smoothstep(0.75, 0.05, length(p));
+	COLOR = vec4(tint.rgb, tint.a * rays * fall);
+}
+"""
+
+func _chest_fx(golden: bool) -> void:
+	if _rays == null or not is_instance_valid(_rays):
+		var r := ColorRect.new()
+		r.set_anchors_preset(Control.PRESET_FULL_RECT)
+		r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var mt := ShaderMaterial.new()
+		var sh := Shader.new()
+		sh.code = RAYS_SHADER
+		mt.shader = sh
+		r.material = mt
+		root.add_child(r)
+		_rays = r
+	var panel := chest_box.get_parent() as Control
+	root.move_child(_rays, panel.get_index())   # nằm ngay sau khung rương
+	var m := _rays.material as ShaderMaterial
+	m.set_shader_parameter("tint", Color(1.0, 0.85, 0.3, 0.5) if golden else Color(1.0, 0.6, 0.3, 0.3))
+	m.set_shader_parameter("speed", 0.35 if golden else 0.15)
+	_rays.show()
+	_rays.modulate.a = 0.0
+	_rays.create_tween().tween_property(_rays, "modulate:a", 1.0, 0.3)
+
+# Pháo giấy tung ra từ một điểm trên màn hình (UI, chạy cả khi game tạm dừng)
+func _ui_burst(at: Vector2, color: Color) -> void:
+	if not Fx.enabled:
+		return
+	for k in 14:
+		var bit := ColorRect.new()
+		bit.size = Vector2(randf_range(5, 10), randf_range(3, 6))
+		bit.color = color.lerp(Color.WHITE, randf() * 0.4) if k % 3 else Color(0.85, 0.2, 0.15)
+		bit.position = at
+		bit.rotation = randf() * TAU
+		bit.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		root.add_child(bit)
+		var dir := Vector2.from_angle(randf() * TAU) * randf_range(60, 170)
+		var tw := bit.create_tween().set_parallel()
+		tw.tween_property(bit, "position", at + dir + Vector2(0, 40), 0.6).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+		tw.tween_property(bit, "rotation", bit.rotation + randf_range(-6, 6), 0.6)
+		tw.tween_property(bit, "modulate:a", 0.0, 0.6).set_delay(0.25)
+		tw.chain().tween_callback(bit.queue_free)
+
+# Mưa đồng xu rơi từ trên xuống quanh khung rương
+func _coin_fountain(n: int) -> void:
+	if not Fx.enabled:
+		return
+	var tex := Icons.tex("coin")
+	var vp := get_viewport().get_visible_rect().size
+	for k in n:
+		var c := TextureRect.new()
+		c.texture = tex
+		c.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		c.size = Vector2(26, 26)
+		c.pivot_offset = c.size * 0.5
+		c.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var x := vp.x * 0.5 + randf_range(-260, 260)
+		c.position = Vector2(x, vp.y * 0.5 + 40)
+		root.add_child(c)
+		var up := randf_range(180, 320)
+		var tw := c.create_tween()
+		tw.tween_interval(k * 0.05)
+		tw.tween_property(c, "position:y", c.position.y - up, 0.35).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+		tw.tween_property(c, "position:y", vp.y + 40, 0.7).set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+		tw.parallel().tween_property(c, "rotation", randf_range(-8, 8), 1.05)
+		tw.tween_callback(c.queue_free)
+		if k % 3 == 0:
+			tw.parallel().tween_callback(func() -> void: Sound.play(get_tree(), "coin", 0.08, 1.3 + k * 0.03)).set_delay(0.0)
 
 var _reveal_tw: Tween
 func _on_chest_closed() -> void:
 	if _reveal_tw != null and _reveal_tw.is_valid():
+		# đang quay mà bấm Nhận: bỏ qua hoạt cảnh, hiện hết món thật trước đã
 		_reveal_tw.kill()
+		_reveal_tw = null
+		for c in chest_box.find_children("*", "Control", true, false):
+			(c as Control).modulate.a = 1.0
+			(c as Control).scale = Vector2.ONE
+			if c.has_meta("reel") and c is TextureRect:
+				(c as TextureRect).texture = c.get_meta("reel")
+			if c.has_meta("reel_icon"):
+				var ri: TextureRect = c.get_meta("reel_icon")
+				if is_instance_valid(ri):
+					ri.texture = c.get_meta("reel")
+					ri.scale = Vector2.ONE
+		return
+	if _rays != null and is_instance_valid(_rays):
+		_rays.hide()
 	chest_box.hide()
 	_show_next_or_resume()
 

@@ -1,6 +1,7 @@
 extends CanvasLayer
 
 const CHEST_S := preload("res://scripts/chest.gd")
+const HUD_S := preload("res://scripts/hud.gd")
 const ENEMY_SCRIPT := preload("res://scripts/enemy.gd")
 const SHOT_SCRIPT := preload("res://scripts/enemy_shot.gd")
 const EVENTS_SCRIPT := preload("res://scripts/events.gd")
@@ -467,7 +468,9 @@ func _build_world() -> void:
 	_stat_row("Độ khó: hệ số máu quái", main.diff_hp, 0.1, 10, 0.1, func(v): main.diff_hp = v)
 	_stat_row("Độ khó: hệ số sát thương quái", main.diff_dmg, 0.1, 10, 0.1, func(v): main.diff_dmg = v)
 	_stat_row("Cuối trận bắt đầu từ phút", main.late_start, 0, 15, 0.5, func(v): main.late_start = v)
-	_stat_row("Cuối trận: máu quái thêm (× phút²)", main.late_hp_accel, 0, 0.5, 0.01, func(v): main.late_hp_accel = v)
+	_stat_row("Cuối trận: máu quái thêm (× phút²)", main.late_hp_accel, 0, 3, 0.05, func(v): main.late_hp_accel = v)
+	_stat_row("Cuối trận: sát thương quái thêm (× phút²)", main.late_dmg_accel, 0, 0.5, 0.01, func(v): main.late_dmg_accel = v)
+	_stat_row("Cuối trận: quái tối thiểu thêm mỗi phút", main.late_alive_per_min, 0, 40, 1, func(v): main.late_alive_per_min = v)
 	_stat_row("Cuối trận: tốc sinh quái mỗi phút", main.late_spawn_boost, 0, 1, 0.05, func(v): main.late_spawn_boost = v)
 	_stat_row("Âm khí: giảm hồi máu", main.heal_penalty, 0, 0.9, 0.05, func(v): main.heal_penalty = v)
 	_stat_row("Số quái tối đa", main.max_enemies, 50, 600, 10, func(v): main.max_enemies = int(v))
@@ -530,6 +533,7 @@ func _build_game() -> void:
 	_stat_row("Liên sát: thưởng mỗi N mạng (0 = tắt)", hud.combo_reward_every, 0, 500, 10, func(v): hud.combo_reward_every = int(v))
 	_stat_row("Gánh hàng: mấy đợt ghé 1 lần (0 = tắt)", Merchant.every_waves, 0, 20, 1, func(v): Merchant.every_waves = int(v))
 	_stat_row("Gánh hàng: hệ số giá", Merchant.price_mult, 0.2, 5, 0.1, func(v): Merchant.price_mult = v)
+	_stat_row("Rương: quay kiểu máy xèng (1 = bật)", 1 if HUD_S.chest_reel else 0, 0, 1, 1, func(v): HUD_S.chest_reel = v > 0.5)
 	_stat_row("Rương vàng: tỉ lệ", CHEST_S.golden_chance, 0, 1, 0.02, func(v): CHEST_S.golden_chance = v)
 	_stat_row("Miếu thờ: giây giữa 2 lần (0 = tắt)", Shrine.every, 0, 600, 5, func(v): Shrine.every = v)
 	_stat_row("Miếu thờ: giây thắp nhang", Shrine.charge_time, 0.5, 10, 0.5, func(v): Shrine.charge_time = v)

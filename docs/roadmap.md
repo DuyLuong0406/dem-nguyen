@@ -70,3 +70,4 @@
 - 2026-12-19: thêm zh/ja/ko/es/ru (I18n.LANGS), i18n hiểu tiền tố từ + số; màn nhân vật đều ô; ngọc pha lê 3 bậc màu, bụi chân, hồn bay lên.
 - 2026-12-19: menu_scene.focus_frac canh nhân vật xem trước; _fit_page đo lại sau 1 khung; Cài đặt > Dữ liệu: xóa tiến trình (_confirm 2 bước).
 - 2026-12-19: InkPost (viền mực theo depth + bảng 12 màu + giấy), glow giảm, _rect_line vẽ tay, tile/ink_button dạng texture.
+- 2026-12-19: rương máy xèng (hud chest_reel, _chest_fx, _ui_burst, _coin_fountain); cân bằng rương/gánh hàng/hút máu/cuối trận (late_dmg_accel, late_alive_per_min).

@@ -324,7 +324,6 @@
 "Hồi chiêu -5% cho mọi vũ khí và kỹ năng (tổng tối đa -30%)": "所有武器与技能冷却 -5%（总上限 -30%）",
 "Hồi chiêu nhanh hơn %d%%": "冷却加快 %d%%",
 "Hồi máu": "回血",
-"Hồi máu bằng 0.3% sát thương gây ra (tổng tối đa 1%)": "按造成伤害的 0.3% 回血（总上限 1%）",
 "Hồi máu khi dùng": "使用时回血",
 "Hồi phục": "恢复",
 "Hồi sinh": "复活",
@@ -990,7 +989,6 @@
 "Đình làng": "村亭",
 "Đóng  [Tab]": "关闭  [Tab]",
 "Được thần linh phù hộ.": "受神灵保佑。",
-"Được: +1.5% hút máu (vượt giới hạn)  •  Mất: Hồi phục về 0 vĩnh viễn": "获得：+1.5% 吸血（突破上限）  •  失去：恢复永久归零",
 "Được: +25% kinh nghiệm  •  Mất: +15% Lời nguyền (quái mạnh hơn)": "获得：+25% 经验  •  失去：+15% 诅咒（怪物更强）",
 "Được: +30% nam châm, +20% may mắn  •  Mất: -20% máu tối đa": "获得：+30% 磁铁，+20% 幸运  •  失去：-20% 最大生命",
 "Được: +30% sát thương lên tinh anh, boss  •  Mất: -15% máu tối đa": "获得：对精英、首领伤害 +30%  •  失去：-15% 最大生命",
@@ -1057,5 +1055,7 @@
 "Không thể hoàn tác đâu nha.": "此操作无法撤销哦。",
 "Xóa vĩnh viễn": "永久删除",
 "Đã xóa toàn bộ tiến trình": "已重置全部进度",
-"Nét mực vẽ tay": "手绘墨线"
+"Nét mực vẽ tay": "手绘墨线",
+"Hồi máu bằng 0.2% sát thương gây ra (tổng tối đa 0.6%)": "按造成伤害的 0.2% 回血（总上限 0.6%）",
+"Được: +1% hút máu (vượt giới hạn)  •  Mất: Hồi phục về 0 vĩnh viễn, quái khỏe hơn 25%": "获得：+1% 吸血（突破上限）  •  失去：恢复永久归零，怪物强 25%"
 }

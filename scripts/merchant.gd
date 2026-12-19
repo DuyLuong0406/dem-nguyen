@@ -102,9 +102,9 @@ func _leave() -> void:
 
 func _price(up: Dictionary) -> int:
 	var wave: int = get_tree().current_scene.get("wave")
-	var base := 18.0 + wave * 4.0
+	var base := 30.0 + wave * 7.0
 	if String(up.get("name", "")).begins_with("Vũ khí mới") or String(up.get("name", "")).begins_with("Kỹ năng mới"):
-		base *= 1.4
+		base *= 1.5
 	return roundi(base * price_mult * randf_range(0.85, 1.15))
 
 func _roll() -> void:
@@ -125,7 +125,7 @@ func _roll() -> void:
 		if not dup:
 			offers.append({"up": up, "price": _price(up), "sold": false, "lock": false})
 	if offers.size() < 5:   # luôn có gà nướng hồi máu
-		offers.append({"up": {"id": "heal", "name": "Gà nướng", "desc": "Hồi 40% máu", "tag": "Đồ ăn"}, "price": roundi((10 + get_tree().current_scene.get("wave") * 2) * price_mult), "sold": false, "lock": false, "food": true})
+		offers.append({"up": {"id": "heal", "name": "Gà nướng", "desc": "Hồi 40% máu", "tag": "Đồ ăn"}, "price": roundi((18 + get_tree().current_scene.get("wave") * 4) * price_mult), "sold": false, "lock": false, "food": true})
 
 func _open_shop() -> void:
 	open = true
@@ -260,5 +260,6 @@ func _close() -> void:
 	open = false
 	cooldown = 3.0
 	Sound.play(get_tree(), "click", 0.0)
+	_leave()   # bấm Lên đường là gánh đi luôn, không đứng chờ nữa
 	if offers.all(func(o: Dictionary) -> bool: return o["sold"]):
 		_leave()

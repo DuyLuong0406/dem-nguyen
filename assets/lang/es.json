@@ -324,7 +324,6 @@
 "Hồi chiêu -5% cho mọi vũ khí và kỹ năng (tổng tối đa -30%)": "-5% enfriamiento de todas las armas y habilidades (límite total -30%)",
 "Hồi chiêu nhanh hơn %d%%": "Enfriamiento %d%% más rápido",
 "Hồi máu": "Curación",
-"Hồi máu bằng 0.3% sát thương gây ra (tổng tối đa 1%)": "Cura el 0,3% del daño causado (límite total 1%)",
 "Hồi máu khi dùng": "Cura al usar",
 "Hồi phục": "Recuperación",
 "Hồi sinh": "Resurrección",
@@ -990,7 +989,6 @@
 "Đình làng": "Casa comunal",
 "Đóng  [Tab]": "Cerrar  [Tab]",
 "Được thần linh phù hộ.": "Bendecido por los espíritus.",
-"Được: +1.5% hút máu (vượt giới hạn)  •  Mất: Hồi phục về 0 vĩnh viễn": "Ganas: +1,5% robo de vida (supera el límite)  •  Pierdes: recuperación a cero para siempre",
 "Được: +25% kinh nghiệm  •  Mất: +15% Lời nguyền (quái mạnh hơn)": "Ganas: +25% EXP  •  Pierdes: +15% maldición (enemigos más fuertes)",
 "Được: +30% nam châm, +20% may mắn  •  Mất: -20% máu tối đa": "Ganas: +30% imán, +20% suerte  •  Pierdes: -20% vida máx.",
 "Được: +30% sát thương lên tinh anh, boss  •  Mất: -15% máu tối đa": "Ganas: +30% daño a élites y jefes  •  Pierdes: -15% vida máx.",
@@ -1057,5 +1055,7 @@
 "Không thể hoàn tác đâu nha.": "No se puede deshacer.",
 "Xóa vĩnh viễn": "Borrar para siempre",
 "Đã xóa toàn bộ tiến trình": "Se ha borrado todo el progreso",
-"Nét mực vẽ tay": "Trazos de tinta a mano"
+"Nét mực vẽ tay": "Trazos de tinta a mano",
+"Hồi máu bằng 0.2% sát thương gây ra (tổng tối đa 0.6%)": "Cura el 0,2% del daño causado (límite total 0,6%)",
+"Được: +1% hút máu (vượt giới hạn)  •  Mất: Hồi phục về 0 vĩnh viễn, quái khỏe hơn 25%": "Ganas: +1% robo de vida (supera el límite)  •  Pierdes: recuperación a cero para siempre, enemigos un 25% más fuertes"
 }

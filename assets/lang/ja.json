@@ -324,7 +324,6 @@
 "Hồi chiêu -5% cho mọi vũ khí và kỹ năng (tổng tối đa -30%)": "全武器とスキルのクールダウン -5%（上限 -30%）",
 "Hồi chiêu nhanh hơn %d%%": "クールダウン %d%% 短縮",
 "Hồi máu": "HP回復",
-"Hồi máu bằng 0.3% sát thương gây ra (tổng tối đa 1%)": "与ダメージの 0.3% を回復（上限 1%）",
 "Hồi máu khi dùng": "使用時に回復",
 "Hồi phục": "回復",
 "Hồi sinh": "復活",
@@ -990,7 +989,6 @@
 "Đình làng": "村の亭",
 "Đóng  [Tab]": "閉じる  [Tab]",
 "Được thần linh phù hộ.": "神霊の加護を受けている。",
-"Được: +1.5% hút máu (vượt giới hạn)  •  Mất: Hồi phục về 0 vĩnh viễn": "得る：吸血 +1.5%（上限突破）  •  失う：回復が永久にゼロ",
 "Được: +25% kinh nghiệm  •  Mất: +15% Lời nguyền (quái mạnh hơn)": "得る：経験値 +25%  •  失う：呪い +15%（敵が強くなる）",
 "Được: +30% nam châm, +20% may mắn  •  Mất: -20% máu tối đa": "得る：磁石 +30%、運 +20%  •  失う：最大HP -20%",
 "Được: +30% sát thương lên tinh anh, boss  •  Mất: -15% máu tối đa": "得る：エリートとボスへのダメージ +30%  •  失う：最大HP -15%",
@@ -1057,5 +1055,7 @@
 "Không thể hoàn tác đâu nha.": "元に戻せません。",
 "Xóa vĩnh viễn": "完全に削除",
 "Đã xóa toàn bộ tiến trình": "進行状況をリセットしました",
-"Nét mực vẽ tay": "手描きの墨線"
+"Nét mực vẽ tay": "手描きの墨線",
+"Hồi máu bằng 0.2% sát thương gây ra (tổng tối đa 0.6%)": "与ダメージの 0.2% を回復（上限 0.6%）",
+"Được: +1% hút máu (vượt giới hạn)  •  Mất: Hồi phục về 0 vĩnh viễn, quái khỏe hơn 25%": "得る：吸血 +1%（上限突破）  •  失う：回復が永久にゼロ、敵が25%強くなる"
 }

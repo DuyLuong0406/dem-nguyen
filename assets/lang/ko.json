@@ -324,7 +324,6 @@
 "Hồi chiêu -5% cho mọi vũ khí và kỹ năng (tổng tối đa -30%)": "모든 무기와 스킬 재사용 대기 -5% (상한 -30%)",
 "Hồi chiêu nhanh hơn %d%%": "재사용 대기 %d%% 단축",
 "Hồi máu": "체력 회복",
-"Hồi máu bằng 0.3% sát thương gây ra (tổng tối đa 1%)": "준 피해의 0.3% 회복 (상한 1%)",
 "Hồi máu khi dùng": "사용 시 회복",
 "Hồi phục": "회복",
 "Hồi sinh": "부활",
@@ -990,7 +989,6 @@
 "Đình làng": "마을 정자",
 "Đóng  [Tab]": "닫기  [Tab]",
 "Được thần linh phù hộ.": "신령의 보호를 받고 있다.",
-"Được: +1.5% hút máu (vượt giới hạn)  •  Mất: Hồi phục về 0 vĩnh viễn": "얻음: 흡혈 +1.5% (상한 돌파)  •  잃음: 회복 영구 0",
 "Được: +25% kinh nghiệm  •  Mất: +15% Lời nguyền (quái mạnh hơn)": "얻음: 경험치 +25%  •  잃음: 저주 +15% (적이 강해짐)",
 "Được: +30% nam châm, +20% may mắn  •  Mất: -20% máu tối đa": "얻음: 자석 +30%, 행운 +20%  •  잃음: 최대 체력 -20%",
 "Được: +30% sát thương lên tinh anh, boss  •  Mất: -15% máu tối đa": "얻음: 정예, 보스에게 피해 +30%  •  잃음: 최대 체력 -15%",
@@ -1057,5 +1055,7 @@
 "Không thể hoàn tác đâu nha.": "되돌릴 수 없어요.",
 "Xóa vĩnh viễn": "영구 삭제",
 "Đã xóa toàn bộ tiến trình": "모든 진행 상황을 초기화했어요",
-"Nét mực vẽ tay": "손그림 먹선"
+"Nét mực vẽ tay": "손그림 먹선",
+"Hồi máu bằng 0.2% sát thương gây ra (tổng tối đa 0.6%)": "준 피해의 0.2% 회복 (상한 0.6%)",
+"Được: +1% hút máu (vượt giới hạn)  •  Mất: Hồi phục về 0 vĩnh viễn, quái khỏe hơn 25%": "얻음: 흡혈 +1% (상한 돌파)  •  잃음: 회복 영구 0, 적 25% 강해짐"
 }

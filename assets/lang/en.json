@@ -324,7 +324,6 @@
 "Hồi chiêu -5% cho mọi vũ khí và kỹ năng (tổng tối đa -30%)": "Cooldown -5% for all weapons and skills (max total -30%)",
 "Hồi chiêu nhanh hơn %d%%": "Cooldown %d%% faster",
 "Hồi máu": "Healing",
-"Hồi máu bằng 0.3% sát thương gây ra (tổng tối đa 1%)": "Heal 0.3% of damage dealt (max total 1%)",
 "Hồi máu khi dùng": "Heal on use",
 "Hồi phục": "Recovery",
 "Hồi sinh": "Revive",
@@ -990,7 +989,6 @@
 "Đình làng": "Village Temple",
 "Đóng  [Tab]": "Close  [Tab]",
 "Được thần linh phù hộ.": "Blessed by the gods.",
-"Được: +1.5% hút máu (vượt giới hạn)  •  Mất: Hồi phục về 0 vĩnh viễn": "Gain: +1.5% lifesteal (beyond cap)  •  Lose: Recovery set to 0 permanently",
 "Được: +25% kinh nghiệm  •  Mất: +15% Lời nguyền (quái mạnh hơn)": "Gain: +25% experience  •  Lose: +15% Curse (stronger enemies)",
 "Được: +30% nam châm, +20% may mắn  •  Mất: -20% máu tối đa": "Gain: +30% magnet, +20% luck  •  Lose: -20% max HP",
 "Được: +30% sát thương lên tinh anh, boss  •  Mất: -15% máu tối đa": "Gain: +30% damage to elites, bosses  •  Lose: -15% max HP",
@@ -1057,5 +1055,7 @@
 "Không thể hoàn tác đâu nha.": "This can't be undone.",
 "Xóa vĩnh viễn": "Delete forever",
 "Đã xóa toàn bộ tiến trình": "All progress has been reset",
-"Nét mực vẽ tay": "Hand-drawn ink lines"
+"Nét mực vẽ tay": "Hand-drawn ink lines",
+"Hồi máu bằng 0.2% sát thương gây ra (tổng tối đa 0.6%)": "Heal 0.2% of damage dealt (total cap 0.6%)",
+"Được: +1% hút máu (vượt giới hạn)  •  Mất: Hồi phục về 0 vĩnh viễn, quái khỏe hơn 25%": "Gain: +1% lifesteal (breaks the cap)  •  Lose: recovery set to 0 forever, enemies 25% stronger"
 }
