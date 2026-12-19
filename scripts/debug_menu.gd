@@ -411,6 +411,8 @@ func _build_world() -> void:
 	_check("Mũi tên chỉ trùm / rương / Đèn trời", RADAR_SCRIPT.arrows_on, func(on): RADAR_SCRIPT.arrows_on = on)
 	_stat_row("Bản đồ nhỏ: bán kính (m)", RADAR_SCRIPT.minimap_range, 15, 120, 5, func(v): RADAR_SCRIPT.minimap_range = v)
 	_stat_row("Lên cấp: lực đẩy quái (0 = tắt)", PLAYER_SCRIPT.levelup_push, 0, 40, 1, func(v): PLAYER_SCRIPT.levelup_push = v)
+	_stat_row("Bụi chân khi chạy (1 = bật)", 1 if PLAYER_SCRIPT.dust_on else 0, 0, 1, 1, func(v): PLAYER_SCRIPT.dust_on = v > 0.5)
+	_stat_row("Hồn bay lên khi quái chết: tỉ lệ", load("res://scripts/enemy.gd").soul_chance, 0, 1, 0.05, func(v): load("res://scripts/enemy.gd").soul_chance = v)
 	_stat_row("Lên cấp: bán kính đẩy", PLAYER_SCRIPT.levelup_radius, 1, 15, 0.5, func(v): PLAYER_SCRIPT.levelup_radius = v)
 
 	_heading("Đợt & quái")

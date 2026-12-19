@@ -568,6 +568,11 @@ func _physics_process(delta: float) -> void:
 		_ring.rotation.y += delta * 0.8
 
 	var input_dir := Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	if input_dir != Vector2.ZERO and dust_on:   # bụi đất tung sau gót khi chạy
+		_dust_t -= delta
+		if _dust_t <= 0.0:
+			_dust_t = 0.22
+			Fx.burst(get_tree().current_scene, global_position + Vector3(0, 0.1, 0) - last_move_dir * 0.3, Color(0.55, 0.5, 0.45, 0.6), 3, 0.18, 1.2, 0.45)
 	if input_dir != Vector2.ZERO:
 		last_move_dir = Vector3(input_dir.x, 0.0, input_dir.y).normalized()
 	if dash_timer > 0.0:
@@ -768,6 +773,8 @@ func add_xp(amount: int) -> void:
 	xp_changed.emit(xp, xp_to_next, level)
 
 # Lên cấp xong (chọn thẻ xong): cột sáng vàng + sóng đẩy lùi quái quanh mình cho dễ thở
+static var dust_on := true   # F1: bụi chân khi chạy
+var _dust_t := 0.0
 static var levelup_push: float = 14.0   # F1: lực đẩy (0 = tắt)
 static var levelup_radius: float = 5.5
 

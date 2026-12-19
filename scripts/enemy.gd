@@ -26,6 +26,7 @@ var size_mult: float = 1.0
 var tint := Color(0.75, 0.7, 0.85)
 var is_elite: bool = false
 var flash_time: float = 0.0
+static var soul_chance := 0.35   # F1: tỉ lệ hồn bay lên khi quái chết
 var squash: float = 0.0    # 1 = vừa trúng đòn: bẹp xuống rồi nảy lại
 static var weave: float = 0.45          # độ lượn khi đi (F1), 0 = lao thẳng
 var _weave_t: float = randf() * TAU
@@ -551,6 +552,14 @@ func die() -> void:
 	var center := global_position + Vector3(0, 0.5 * size_mult, 0)
 	Fx.burst(scene, center, tint, 24 if is_elite else 10, 0.28 * size_mult, 8.0 if is_elite else 6.0, 0.6)
 	Fx.splat(scene, global_position, tint, (0.7 + randf() * 0.4) * size_mult * (1.6 if is_elite or is_boss else 1.0))
+	if Fx.enabled and randf() < soul_chance:   # hồn ma nhạt bay lên rồi tan
+		var soul := Fx.glow_sprite(Color(0.7, 0.95, 1.0), 0.55 * size_mult, 1.2)
+		scene.add_child(soul)
+		soul.global_position = global_position + Vector3(0, 0.8, 0)
+		var stw := soul.create_tween().set_parallel()
+		stw.tween_property(soul, "global_position", soul.global_position + Vector3(randf_range(-0.6, 0.6), 2.6, randf_range(-0.6, 0.6)), 0.9).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_SINE)
+		stw.tween_property(soul, "scale", Vector3(0.4, 1.6, 0.4), 0.9)
+		stw.chain().tween_callback(soul.queue_free)
 	if is_boss:
 		Fx.hitstop(get_tree(), 0.35, 0.08)
 	elif is_elite:

@@ -433,15 +433,21 @@ func _show_characters() -> void:
 		b.toggle_mode = true
 		b.button_group = group
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.text = ("●  " if unlocked else "·  ") + c["name"]
-		if c["id"] == selected["id"]:
-			b.text += "   ✓"
+		b.text = "●  " + c["name"]   # cùng một ký hiệu cho mọi ô để chữ thẳng hàng
+		b.expand_icon = true
+		b.add_theme_constant_override("icon_max_width", 18)
+		b.icon_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+		if not unlocked:
+			b.icon = Icons.tex("lock")
+		elif c["id"] == selected["id"]:
+			b.icon = Icons.tex("seal")   # đang dùng: dấu ấn đỏ ở mép phải
 		for st in ["normal", "hover", "pressed", "focus", "disabled"]:
 			b.add_theme_stylebox_override(st, UiStyle.tile(st))
 		b.add_theme_color_override("font_color", c["color"] if unlocked else Color(UiStyle.TEXT_MUTED, 0.45))
 		b.add_theme_color_override("font_pressed_color", Color.WHITE)
 		b.add_theme_color_override("font_hover_color", Color.WHITE)
-		b.custom_minimum_size = Vector2(220, 42)
+		b.custom_minimum_size = Vector2(240, 42)
+		b.size_flags_horizontal = Control.SIZE_FILL
 		b.button_pressed = c["id"] == char_preview
 		b.pressed.connect(_preview_character.bind(c["id"]))
 		list.add_child(b)

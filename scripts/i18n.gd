@@ -5,12 +5,13 @@ extends Translation
 #  1) đúng nguyên câu, 2) câu có số/tên chèn vào (khớp mẫu "%d", "%s"...), 3) tách theo "  •  " hay xuống dòng rồi dịch từng đoạn.
 # Thêm ngôn ngữ mới: tạo assets/lang/<mã>.json và thêm vào LANGS.
 
-const LANGS := [["vi", "Tiếng Việt"], ["en", "English"]]
+const LANGS := [["vi", "Tiếng Việt"], ["en", "English"], ["zh", "简体中文"], ["ja", "日本語"], ["ko", "한국어"], ["es", "Español"], ["ru", "Русский"]]
 
 static var _inst: I18n
 var table := {}
 var prefixes: Array = []   # khóa kết thúc bằng ": " hoặc dấu cách, ghép trước chữ khác
-var templates: Array = []   # [RegEx, bản dịch mẫu, danh sách kiểu]
+var templates: Array = []
+var words: Array = []   # [RegEx, bản dịch mẫu, danh sách kiểu]
 var cache := {}
 var _lead := RegEx.create_from_string("^([›‹✦●·★✓✔◆◇?\\s\\-]+)(.+?)([\\s✦!]*)$")
 var _spec := RegEx.create_from_string("%[-+0-9.]*[dsf%]")
@@ -44,6 +45,10 @@ func _load(data: Dictionary) -> void:
 		if k.ends_with(": ") or k.ends_with(" "):
 			prefixes.append(k)
 	prefixes.sort_custom(func(a: String, b: String) -> bool: return a.length() > b.length())
+	for k: String in data:
+		if not k.contains("%") and k.length() <= 30 and not k.ends_with(" "):
+			words.append(k)
+	words.sort_custom(func(a: String, b: String) -> bool: return a.length() > b.length())
 	var spec := RegEx.create_from_string("%[-+0-9.]*[dsf%]")
 	for k: String in data:
 		if not k.contains("%"):
@@ -60,7 +65,7 @@ func _load(data: Dictionary) -> void:
 			if s == "%%":
 				pat += "%"
 			else:
-				pat += "(.+?)"
+				pat += "(.+?)" if s.ends_with("s") else "([-+]?[0-9][0-9.,]*)"   # số chỉ khớp số
 				kinds.append(s)
 			last = m.get_end()
 		pat += _esc(k.substr(last)) + "$"
@@ -132,9 +137,14 @@ func _one(s: String) -> String:
 		res += out.substr(last)
 		return res
 	var lm := _lead.search(s)   # ký hiệu đầu câu ("›  Chơi", "✦ ...")
-	if lm != null and table.has(lm.get_string(2)):
-		return lm.get_string(1) + String(table[lm.get_string(2)]) + lm.get_string(3)
+	if lm != null:
+		var mid := _one(lm.get_string(2))
+		if mid != lm.get_string(2):
+			return lm.get_string(1) + mid + lm.get_string(3)
 	for p: String in prefixes:
 		if s.begins_with(p) and s.length() > p.length():
-			return String(table[p]) + _one(s.substr(p.length()))
+			return String(table[p]) + _translate(s.substr(p.length()))
+	for w: String in words:   # cụm từ đứng đầu + số ("Tốc chạy +10%", "Có sẵn Tù và")
+		if s.begins_with(w + " ") and s.length() > w.length() + 1:
+			return String(table[w]) + " " + _translate(s.substr(w.length() + 1))
 	return s
