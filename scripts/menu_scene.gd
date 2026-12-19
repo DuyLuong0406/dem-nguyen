@@ -64,8 +64,8 @@ func _build(w: Node3D) -> void:
 	env.ambient_light_energy = 0.45
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	env.glow_enabled = true
-	env.glow_intensity = 0.9
-	env.glow_bloom = 0.15
+	env.glow_intensity = 0.5   # glow nhẹ: bớt kiểu "phát sáng mặc định"
+	env.glow_bloom = 0.04
 	env.fog_enabled = true
 	env.fog_light_color = Color(0.12, 0.14, 0.25)
 	env.fog_density = 0.035
@@ -86,6 +86,7 @@ func _build(w: Node3D) -> void:
 	cam.position = Vector3(0.2, 1.9, 8.5)
 	w.add_child(cam)
 	cam.look_at(Vector3(1.2, 1.6, 0))
+	InkPost.attach(cam)
 
 	# Mặt đất và lối đi
 	var ground := PlaneMesh.new()

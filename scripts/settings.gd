@@ -14,6 +14,7 @@ const DEFAULTS := {
 	"particles": true,     # hiệu ứng hạt / vòng sáng
 	"shake": true,         # rung màn hình
 	"ui_scale": 100,       # cỡ chữ / giao diện, %
+	"ink": true,           # nét mực + bảng màu riêng (hậu kỳ)
 	"outline": true,       # viền tối quanh quái cho dễ nhìn
 	"player_ring": true,   # vòng sáng dưới chân người chơi
 }
@@ -42,6 +43,8 @@ static func apply(tree: SceneTree) -> void:
 	Fx.enabled = get_value("particles")
 	Fx.shake_enabled = get_value("shake")
 	load("res://scripts/enemy.gd").set_outline(get_value("outline"))
+	InkPost.enabled = get_value("ink")
+	InkPost.apply()
 	load("res://scripts/player.gd").ring_on = get_value("player_ring")
 	Fx.trails = int(get_value("quality")) >= 1   # Đồ họa Thấp: tắt vệt đuôi đạn
 	Fx.hit_flashes = int(get_value("quality")) >= 1

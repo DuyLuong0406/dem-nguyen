@@ -32,8 +32,8 @@ static func apply(tree: SceneTree, quality: int) -> void:
 	env.adjustment_saturation = 1.12
 	env.adjustment_contrast = 1.06
 	env.glow_enabled = quality >= 1
-	env.glow_intensity = 0.7
-	env.glow_bloom = 0.04
+	env.glow_intensity = 0.4
+	env.glow_bloom = 0.0
 	env.glow_hdr_threshold = 0.95
 	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_SOFTLIGHT
 	env.fog_enabled = quality >= 1

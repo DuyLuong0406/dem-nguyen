@@ -521,7 +521,7 @@ func _select_character(id: String) -> void:
 
 # Ô trong trang con: nền mực trong, đã có / đã đạt thì có vạch màu bên trái
 func _card_box(color: Color) -> StyleBox:
-	var s := UiStyle.tile("normal")
+	var s := UiStyle.tile_flat("normal")
 	if color.a > 0.0:
 		s.border_width_left = 4
 		s.border_color = Color(color, 0.9)
@@ -756,6 +756,7 @@ func _show_settings() -> void:
 	_section(left, "Dễ nhìn")
 	_slider_row(left, "Cỡ chữ giao diện", "ui_scale", 80, 150, 10, "%d%%")
 	_check_row(left, "Viền tối quanh quái", "outline")
+	_check_row(left, "Nét mực vẽ tay", "ink")
 	_check_row(left, "Vòng sáng dưới chân", "player_ring")
 	_section(grid, "Ngôn ngữ / Language")
 	_label_in(grid, "Ngôn ngữ", 16, Color.WHITE)

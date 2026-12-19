@@ -55,17 +55,31 @@ static func _grain(img: Image, base: Color, amount: float, seed_v: int) -> void:
 			var n := noise.get_noise_2d(x, y * 3.0) * 0.6 + randf_range(-0.5, 0.5) * 0.4
 			img.set_pixel(x, y, Color(base.r + n * amount, base.g + n * amount * 0.8, base.b + n * amount * 0.6, base.a))
 
+# Nét viền vẽ tay: lượn nhẹ ±1px, dày mỏng và đậm nhạt theo nét cọ, góc chồm qua nhau như nét bút thật
 static func _rect_line(img: Image, inset: int, color: Color, thick: int = 1) -> void:
 	var w := img.get_width()
 	var h := img.get_height()
-	for t in thick:
-		var i := inset + t
-		for x in range(i, w - i):
-			img.set_pixel(x, i, color)
-			img.set_pixel(x, h - 1 - i, color)
-		for y in range(i, h - i):
-			img.set_pixel(i, y, color)
-			img.set_pixel(w - 1 - i, y, color)
+	var sd := float((inset * 7 + thick * 13 + int(color.r * 97.0) + w) % 31)
+	for edge in 4:
+		var horiz := edge < 2
+		var length := w if horiz else h
+		var ph := sd + edge * 1.7
+		for k in range(maxi(inset - 2, 0), mini(length - inset + 2, length)):
+			var off := roundi(sin(k * 0.23 + ph) * 0.7 + sin(k * 0.071 + ph * 2.0) * 0.6)
+			var a := color.a * clampf(0.72 + 0.28 * sin(k * 0.37 + ph * 3.0) + 0.15 * sin(k * 1.3 + ph), 0.35, 1.0)
+			var tk := thick + (1 if sin(k * 0.13 + ph) > 0.75 else 0)
+			for t in tk:
+				var i := inset + t + (off if inset > 0 else maxi(off, 0))
+				var px: Vector2i
+				match edge:
+					0: px = Vector2i(k, i)
+					1: px = Vector2i(k, h - 1 - i)
+					2: px = Vector2i(i, k)
+					_: px = Vector2i(w - 1 - i, k)
+				if px.x < 0 or px.y < 0 or px.x >= w or px.y >= h:
+					continue
+				var under := img.get_pixelv(px)
+				img.set_pixelv(px, under.blend(Color(color, a)) if inset > 0 else Color(color, maxf(a, under.a)))
 
 # Hoa văn góc: móc mây nhỏ ở 4 góc
 static func _corners(img: Image, color: Color, inset: int) -> void:
@@ -187,28 +201,64 @@ const TEXT := Color(0.96, 0.92, 0.84)
 const TEXT_MUTED := Color(0.96, 0.92, 0.84, 0.6)
 const INK_LINE := Color(0.82, 0.18, 0.12)
 
-static func ink_button(state: String) -> StyleBoxFlat:
-	var s := StyleBoxFlat.new()
-	s.bg_color = Color(1, 1, 1, 0.0)
+static func ink_button(state: String) -> StyleBox:
+	var line := Color(1, 0.95, 0.85, 0.14)
+	var bg := Color(1, 1, 1, 0.0)
+	match state:
+		"hover", "focus":
+			bg = Color(1.0, 0.75, 0.45, 0.07)
+			line = INK_LINE
+		"pressed":
+			bg = Color(0.8, 0.2, 0.1, 0.18)
+			line = INK_LINE
+		"disabled":
+			line = Color(1, 1, 1, 0.05)
+	var key := "inkbtn_" + state
+	if not _cache.has(key):   # nền trong, gạch chân bằng một nét cọ đầu to đuôi nhọn
+		var w := 96
+		var h := 32
+		var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
+		img.fill(bg)
+		for x in range(2, w - 2):
+			var k := float(x) / w
+			var tk := 1.0 + 2.2 * sin(k * PI) * (1.0 - k * 0.5)
+			var yc := h - 4.0 + sin(x * 0.17) * 0.6
+			for y in range(int(yc - tk * 0.5), int(yc + tk * 0.5) + 1):
+				if y >= 0 and y < h:
+					img.set_pixel(x, y, Color(line, line.a * clampf(0.8 + 0.2 * sin(x * 0.9), 0.5, 1.0)))
+		_cache[key] = ImageTexture.create_from_image(img)
+	var s := StyleBoxTexture.new()
+	s.texture = _cache[key]
+	s.texture_margin_left = 12
+	s.texture_margin_right = 12
+	s.texture_margin_bottom = 8
+	s.texture_margin_top = 4
 	s.content_margin_left = 12
 	s.content_margin_right = 12
 	s.content_margin_top = 7
 	s.content_margin_bottom = 7
-	s.border_width_bottom = 2
-	s.border_color = Color(1, 0.95, 0.85, 0.14)
-	match state:
-		"hover", "focus":
-			s.bg_color = Color(1.0, 0.75, 0.45, 0.07)
-			s.border_color = INK_LINE
-		"pressed":
-			s.bg_color = Color(0.8, 0.2, 0.1, 0.18)
-			s.border_color = INK_LINE
-		"disabled":
-			s.border_color = Color(1, 1, 1, 0.05)
 	return s
 
-# Ô / thẻ chọn được (cửa hàng, nhân vật): nền mực trong, chọn thì viền son
-static func tile(state: String) -> StyleBoxFlat:
+# Ô / thẻ chọn được (cửa hàng, nhân vật): nền mực trong, viền vẽ tay; chọn thì viền son
+static func tile(state: String) -> StyleBox:
+	var bg := Color(0.05, 0.04, 0.05, 0.55)
+	var line := Color(1, 0.95, 0.85, 0.16)
+	var thick := 1
+	match state:
+		"hover", "focus":
+			bg = Color(0.2, 0.1, 0.06, 0.7)
+			line = Color(1.0, 0.75, 0.45, 0.55)
+		"pressed":
+			bg = Color(0.32, 0.07, 0.05, 0.8)
+			line = INK_LINE
+			thick = 2
+		"disabled":
+			bg = Color(0.05, 0.04, 0.05, 0.35)
+	var t := _tex("tile_" + state, Vector2i(72, 48), bg, 0.03, [[1, line, thick]], Color(0, 0, 0, 0), 3)
+	var sb := _sb(t, 8, 8)
+	return sb
+
+static func tile_flat(state: String) -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()
 	s.bg_color = Color(0.05, 0.04, 0.05, 0.55)
 	s.set_corner_radius_all(4)

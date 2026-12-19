@@ -115,6 +115,7 @@ const INTRO := preload("res://scripts/intro.gd")
 
 func _ready() -> void:
 	I18n.apply_saved()
+	InkPost.attach(get_node_or_null("Camera3D") as Camera3D)
 	Merchant.locked = []   # món giữ ở gánh hàng chỉ có tác dụng trong một trận
 	world = WORLD_GEN.new()
 	add_child(world)
