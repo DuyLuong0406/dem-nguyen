@@ -3,6 +3,9 @@
 Ghi lại những gì mới trong từng giai đoạn phát triển, mới nhất ở trên cùng.
 
 ## [Chưa phát hành]
+- **Gánh hàng rong (mới, học từ Brotato):** cứ 3 đợt ghé gần người chơi 35 giây. Bước vào vòng để mua nâng cấp bằng vàng trong trận (giữ nguyên mô tả), luôn có gà nướng hồi máu; đổi hàng tốn vàng tăng dần; nút Giữ để giữ món cho lần ghé sau. Chỉnh trong F1.
+- **Sửa lỗi** "Lambda capture ... was freed / Invalid access to 'size' on Nil" khi mở rương mới lúc rương trước còn đang quay số.
+- Thẻ kỹ năng bắt đầu bằng phím (vd. [Space]) giờ cũng hiện tộc hệ bằng icon.
 - **Đã tay hơn:** khựng hình khi hạ tinh anh/trùm/mốc liên sát, vết mực loang chỗ quái chết, ngọc và vàng văng ra rồi hút vèo về, tiếng nhặt cao dần theo chuỗi, thanh kinh nghiệm chớp sáng, số vàng nảy lên.
 - **Mở rương:** rương lắc, bật nắp, cột sáng vàng phụt lên, thời gian chậm lại; phần thưởng hiện từng món kèm tiếng leng keng.
 - **Miếu thờ (mới):** thỉnh thoảng mọc gần người chơi, đứng trong vòng thắp nhang 3 giây để chọn 1 trong 3 phúc lành vĩnh viễn có độ hiếm (Thường/Hiếm/Quý/Thần). Chỉnh trong F1.

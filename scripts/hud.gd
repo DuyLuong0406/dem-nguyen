@@ -787,7 +787,7 @@ func _talisman_card(up: Dictionary, index: int) -> Button:
 	var desc := String(up["desc"])
 	var chips := ""
 	var m := RegEx.create_from_string("\\[([^\\]]+)\\]\\s*$").search(desc)
-	if m != null and not desc.begins_with("["):
+	if m != null and m.get_start() > 0:
 		chips = m.get_string(1)
 		desc = desc.substr(0, m.get_start()).strip_edges()
 	var d := _ink_label(v, desc, 14, Color(ink, 0.9))
@@ -1006,11 +1006,16 @@ func _show_chest() -> void:
 	# Hiện từng món như quay số: mờ → bật to → về cỡ thường, mỗi món một tiếng leng keng cao dần
 	for c: Control in reveal:
 		c.modulate.a = 0.0
+	if _reveal_tw != null and _reveal_tw.is_valid():
+		_reveal_tw.kill()   # rương trước còn đang quay số mà đã mở rương mới
 	var tw := chest_box.create_tween()
+	_reveal_tw = tw
 	tw.tween_interval(0.25)
 	for i in reveal.size():
 		var c: Control = reveal[i]
 		tw.tween_callback(func() -> void:
+			if not is_instance_valid(c):
+				return
 			c.pivot_offset = c.size * 0.5
 			c.scale = Vector2.ONE * 1.6
 			Sound.play(get_tree(), "coin", 0.0, 1.0 + i * 0.12))
@@ -1018,7 +1023,10 @@ func _show_chest() -> void:
 		tw.parallel().tween_property(c, "scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 		tw.tween_interval(0.18)
 
+var _reveal_tw: Tween
 func _on_chest_closed() -> void:
+	if _reveal_tw != null and _reveal_tw.is_valid():
+		_reveal_tw.kill()
 	chest_box.hide()
 	_show_next_or_resume()
 

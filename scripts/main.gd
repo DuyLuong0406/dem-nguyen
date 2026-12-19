@@ -114,6 +114,7 @@ const LOADING := preload("res://scripts/loading_screen.gd")
 const INTRO := preload("res://scripts/intro.gd")
 
 func _ready() -> void:
+	Merchant.locked = []   # món giữ ở gánh hàng chỉ có tác dụng trong một trận
 	world = WORLD_GEN.new()
 	add_child(world)
 	world.apply_map(Maps.selected())
@@ -388,6 +389,8 @@ func _update_spawn_interval() -> void:
 
 func _on_new_wave() -> void:
 	_update_spawn_interval()
+	if Merchant.every_waves > 0 and wave > 1 and (wave - 1) % Merchant.every_waves == 0 and not player.is_dead:
+		Merchant.spawn_near(self, player.global_position)
 	var text := "ĐỢT %d" % wave
 	var color := Color.WHITE
 	for t: Dictionary in ENEMY_TYPES:

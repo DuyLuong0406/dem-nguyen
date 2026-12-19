@@ -65,3 +65,4 @@
 - 2026-12-18: Tối ưu khựng khi sinh quái (instance uniform lệch thứ tự ở OUTLINE_SHADER), hoạt ảnh thủ tục người chơi/quái, gió lay cây cỏ, menu có lá rơi + sương.
 - 2026-12-18: Thêm Đàn bầu, Lưới cá, Chùy xích; đổi cơ chế 6 vũ khí trùng (windbell chuỗi, staff đâm, lotus cánh, rice mìn, brush dấu mực qua meta ink_mark, sickle xoắn ốc).
 - 2026-12-19: Juice (Fx.hitstop, Fx.splat, Sound.chain, rương hoạt cảnh), Miếu thờ (shrine.gd), intro phim nhựa/sét/vàng mã, icon thay emoji (Icons.TRAIT, Shop.STAT_ICON_ID).
+- 2026-12-19: Gánh hàng rong (merchant.gd, Brotato-style reroll/lock), sửa lambda rương.
