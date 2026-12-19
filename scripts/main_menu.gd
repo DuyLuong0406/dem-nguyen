@@ -419,11 +419,15 @@ func _show_characters() -> void:
 	var selected: Dictionary = SaveData.selected_character()
 	var cols := HBoxContainer.new()
 	cols.add_theme_constant_override("separation", 26)
+	# Khung cố định: rộng/cao không đổi theo tên, mô tả hay ngôn ngữ, nên đổi nhân vật không làm ô nhảy chỗ
+	cols.custom_minimum_size = Vector2(CHAR_LIST_W + 26 + CHAR_INFO_W, 9 * 42 + 8 * 4)
+	cols.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	content.add_child(cols)
 
 	# Danh sách chân dung: chấm màu + tên, khóa thì hiện ổ khóa
 	var list := VBoxContainer.new()
 	list.add_theme_constant_override("separation", 4)
+	list.custom_minimum_size.x = CHAR_LIST_W
 	cols.add_child(list)
 	var group := ButtonGroup.new()
 	var cur: Dictionary = {}
@@ -446,8 +450,10 @@ func _show_characters() -> void:
 		b.add_theme_color_override("font_color", c["color"] if unlocked else Color(UiStyle.TEXT_MUTED, 0.45))
 		b.add_theme_color_override("font_pressed_color", Color.WHITE)
 		b.add_theme_color_override("font_hover_color", Color.WHITE)
-		b.custom_minimum_size = Vector2(240, 42)
+		b.custom_minimum_size = Vector2(CHAR_LIST_W, 42)
 		b.size_flags_horizontal = Control.SIZE_FILL
+		b.clip_text = true   # tên dài (tiếng Nga...) bị cắt "…" thay vì nới ô
+		b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		b.button_pressed = c["id"] == char_preview
 		b.pressed.connect(_preview_character.bind(c["id"]))
 		list.add_child(b)
@@ -459,12 +465,16 @@ func _show_characters() -> void:
 	# Chi tiết nhân vật đang xem
 	var info := VBoxContainer.new()
 	info.add_theme_constant_override("separation", 8)
-	info.custom_minimum_size = Vector2(300, 0)
+	info.custom_minimum_size = Vector2(CHAR_INFO_W, 0)
+	info.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	cols.add_child(info)
 	var unlocked_cur := SaveData.is_character_unlocked(cur)
 	var col: Color = cur["color"] if unlocked_cur else UiStyle.TEXT_MUTED
 	var name_l := _label_in(info, cur["name"], 40, col)
 	UiStyle.title(name_l, 42, col)
+	name_l.clip_text = true
+	name_l.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	name_l.custom_minimum_size.x = CHAR_INFO_W
 	_wrap(_label_in(info, cur["desc"], 17, UiStyle.TEXT))
 	for perk: String in String(cur["perks"]).split("•"):
 		_wrap(_label_in(info, "◆  " + perk.strip_edges(), 15, Color(0.78, 0.9, 1.0)))
@@ -493,6 +503,8 @@ func _show_characters() -> void:
 		content.add_child(next)
 	_back_button()
 
+const CHAR_LIST_W := 250
+const CHAR_INFO_W := 400
 var _skip_slide := false   # đổi nội dung tại chỗ (xem nhân vật khác) thì không trượt lại
 
 func _preview_character(id: String) -> void:
@@ -873,8 +885,10 @@ func _begin_page(sub: bool, dock_right: bool = false) -> void:
 		page.grow_vertical = Control.GROW_DIRECTION_BOTH
 
 # Đặt bề rộng trang con đúng bằng nội dung (áp mép trái hoặc phải)
-func _fit_page(right: bool) -> void:
+func _fit_page(right: bool, again: bool = true) -> void:
 	var w := page.get_combined_minimum_size().x
+	if again:   # nhãn tự xuống dòng chỉ đo đúng sau một khung hình: đo lại lần nữa để khung không nở lệch
+		get_tree().process_frame.connect(_fit_page.bind(right, false), CONNECT_ONE_SHOT)
 	if right:
 		page.offset_left = -w
 		page.offset_right = 0
