@@ -13,6 +13,7 @@ const RED := Color(0.62, 0.12, 0.08)
 static var font_body: Font
 static var font_bold: Font
 static var font_title: Font
+static var font_hand: Font
 static var _cache: Dictionary = {}
 
 static func fonts() -> void:
@@ -20,7 +21,13 @@ static func fonts() -> void:
 		return
 	font_body = _load_font("res://fonts/BeVietnamPro-Regular.ttf")
 	font_bold = _load_font("res://fonts/BeVietnamPro-Bold.ttf")
+	font_hand = _load_font("res://fonts/Pangolin-Regular.ttf")   # chữ viết tay cho nút (có tiếng Việt, tiếng Nga)
 	font_title = _load_font("res://fonts/DancingScript.ttf", 700)
+	var base: Variant = font_title.base_font if font_title is FontVariation else font_title
+	if base is FontFile and font_hand is FontFile:   # tiêu đề tiếng Nga thiếu chữ thì mượn nét viết tay thay vì font hệ thống
+		(base as FontFile).fallbacks = [font_hand]
+	if font_hand != null and font_hand != ThemeDB.fallback_font:
+		font_title.fallbacks = [font_hand]
 
 static func _load_font(path: String, weight: int = 0) -> Font:
 	if not ResourceLoader.exists(path):
@@ -36,7 +43,8 @@ static func _load_font(path: String, weight: int = 0) -> Font:
 # Chữ tiêu đề kiểu bút lông
 static func title(label: Label, size: int, color: Color = GOLD) -> void:
 	fonts()
-	label.add_theme_font_override("font", font_title)
+	# Tiếng Nga: chữ bút lông không có chữ Kirin, dùng chữ viết tay cho đồng bộ
+	label.add_theme_font_override("font", font_hand if TranslationServer.get_locale() == "ru" else font_title)
 	label.add_theme_font_size_override("font_size", size)
 	label.add_theme_color_override("font_color", color)
 	label.add_theme_color_override("font_outline_color", Color(0.1, 0.03, 0.02))
@@ -445,8 +453,9 @@ static func build_theme() -> Theme:
 	t.set_font_size("font_size", "Primary", 19)
 	t.set_color("font_color", "Quiet", TEXT_MUTED)
 	t.set_font_size("font_size", "Quiet", 15)
-	t.set_font("font", "Button", font_bold)
-	t.set_font_size("font_size", "Button", 17)
+	t.set_font("font", "Button", font_hand)
+	t.set_font_size("font_size", "Button", 18)
+	t.set_font("font", "OptionButton", font_hand)
 	t.set_color("font_color", "Button", Color(1.0, 0.93, 0.8))
 	t.set_color("font_hover_color", "Button", Color(1.0, 0.95, 0.7))
 	t.set_color("font_focus_color", "Button", Color(1.0, 0.95, 0.7))

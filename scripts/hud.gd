@@ -782,7 +782,7 @@ func _talisman_card(up: Dictionary, index: int) -> Button:
 			full_name = full_name.substr(pre.length())
 			tag = pre.trim_suffix(": ") + ("  •  " + tag if tag != "" and tag != "Mới" else "")
 	var name_l := _ink_label(v, full_name, 19, ink)
-	name_l.add_theme_font_override("font", UiStyle.font_bold)
+	name_l.add_theme_font_override("font", UiStyle.font_hand)
 	name_l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	if rarity != "":
 		tag += "  •  %s x%d" % [rarity, int(up["rarity_mult"])]
