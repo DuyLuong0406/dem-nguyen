@@ -3,6 +3,9 @@
 Ghi lại những gì mới trong từng giai đoạn phát triển, mới nhất ở trên cùng.
 
 ## [Chưa phát hành]
+- **Bản demo:** bản xuất lưu tiến trình ở thư mục riêng (%APPDATA%/DemNguyenDemo), nên tải về luôn bắt đầu từ đầu; mặc định tiếng Anh khi chưa chọn ngôn ngữ. Ảnh chụp trang itch.io chụp lại bằng tiếng Anh.
+- **Cân bằng:** máu quái cuối trận giảm nhẹ (late_hp_accel 1.0 → 0.7), tinh anh x5 → x4.5 máu, mỗi trùm sau +60% → +50% máu.
+- Sửa: tên mục tiêu trên bản đồ nhỏ (Đèn trời, tên trùm) chưa được dịch.
 - **Chuẩn bị demo itch.io:** icon game mới (đèn lồng đỏ dưới trăng khuyết, cả file .ico cho exe), xuất bằng export template chính thức, ảnh bìa + 4 ảnh chụp trong `docs/itch/`, nội dung trang ở `docs/itch_page.md`.
 - **Món mới "Ăn hồn":** cứ 30 lần hạ quái hồi 3 máu (tối đa 3 cấp), thuộc bộ Huyết mạch, thay cho hút máu đã bị giảm.
 - **Nhạc riêng cho Vô tận:** dồn dập hơn nhạc trùm, điệu oán, chiêng dày.

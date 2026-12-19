@@ -13,7 +13,7 @@ Bản nháp nội dung để dán vào trang itch.io. Duy tự đăng: tạo d�
 
 ## Ảnh
 - **Cover image (630×500):** `docs/itch/cover.png`
-- **Screenshots (1280×720):** `docs/itch/shot_1.png` … `shot_4.png`
+- **Screenshots (1280×720):** `docs/itch/shot_1.png` … `shot_3.png`
 - **Màu trang gợi ý:** nền `#0b0812`, chữ `#efe2c2`, link `#e0a23c`
 
 ## Mô tả (tiếng Việt)

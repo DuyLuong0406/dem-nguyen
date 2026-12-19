@@ -769,7 +769,7 @@ func _show_settings() -> void:
 		lang.add_theme_stylebox_override(st, lb)
 	for l: Array in I18n.LANGS:
 		lang.add_item(l[1])
-	lang.selected = maxi(0, I18n.LANGS.map(func(l: Array) -> String: return l[0]).find(String(SaveData.get_setting("lang", "vi"))))
+	lang.selected = maxi(0, I18n.LANGS.map(func(l: Array) -> String: return l[0]).find(String(SaveData.get_setting("lang", "en"))))
 	lang.item_selected.connect(func(i: int) -> void:
 		SaveData.set_setting("lang", I18n.LANGS[i][0])
 		SaveData.save()

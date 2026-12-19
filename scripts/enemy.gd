@@ -2,7 +2,7 @@ extends CharacterBody3D
 
 const ELITE_COLOR := Color(0.85, 0.15, 0.15)
 # Tinh anh trâu gấp mấy lần quái thường (static: dùng chung mọi quái, menu F1 chỉnh được)
-static var elite_hp_mult: float = 5.0
+static var elite_hp_mult: float = 4.5
 # Tỉ lệ tinh anh rớt rương khi chết (menu F1 chỉnh được)
 static var chest_drop_chance: float = 0.15
 const CHEST := preload("res://scripts/chest.gd")

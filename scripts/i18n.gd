@@ -17,7 +17,7 @@ var _lead := RegEx.create_from_string("^([›‹✦●·★✓✔◆◇?\\s\\-]+
 var _spec := RegEx.create_from_string("%[-+0-9.]*[dsf%]")
 
 static func apply_saved() -> void:
-	set_lang(String(SaveData.get_setting("lang", "vi")))
+	set_lang(String(SaveData.get_setting("lang", "en")))
 
 static func set_lang(code: String) -> void:
 	if _inst != null:

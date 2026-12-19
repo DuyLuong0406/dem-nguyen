@@ -155,7 +155,7 @@ func _draw_arrows() -> void:
 		draw_colored_polygon(PackedVector2Array([tip, pos - dirn * 4.0 + side * 10.0, pos - dirn * 4.0 - side * 10.0]), Color(col.r, col.g, col.b, pulse))
 		draw_polyline(PackedVector2Array([tip, pos - dirn * 4.0 + side * 10.0, pos - dirn * 4.0 - side * 10.0, tip]), Color(0, 0, 0, 0.7), 1.5)
 		var dist := Vector2(n.global_position.x - player.global_position.x, n.global_position.z - player.global_position.z).length()
-		var label := "%s %dm" % [t[2], roundi(dist)]
+		var label := "%s %dm" % [tr(String(t[2])), roundi(dist)]
 		var tpos := pos - dirn * 30.0 + Vector2(-font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x * 0.5, 5.0)
 		draw_string_outline(font, tpos, label, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, 4, Color(0, 0, 0, 0.8))
 		draw_string(font, tpos, label, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, col)
