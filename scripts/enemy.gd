@@ -584,6 +584,8 @@ func die() -> void:
 	if gold_drop > 0.0 and randf() < gold_drop:
 		PICKUP.drop(get_parent(), global_position + Vector3(0.4, 0, 0), "gold", 3)
 
+	if randf() < (0.06 if is_elite else 0.0025) * (1.0 + player.luck if player != null else 1.0):
+		PICKUP.drop(get_parent(), global_position, "magnet", 0)
 	if is_boss or (is_elite and randf() < chest_drop_chance):
 		_drop_chest()
 	_corpse()
@@ -615,6 +617,7 @@ func _corpse() -> void:
 
 func _drop_chest() -> void:
 	var chest: Node3D = CHEST.new()
+	chest.golden = is_boss or randf() < CHEST.golden_chance
 	get_parent().add_child(chest)
 	chest.global_position = Vector3(global_position.x + 0.8, 0.0, global_position.z)
 

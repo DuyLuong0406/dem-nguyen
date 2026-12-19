@@ -34,6 +34,17 @@ func _ready() -> void:
 		mat.emission_energy_multiplier = 0.8
 		(visual as MeshInstance3D).mesh = coin
 		visual.rotation.x = PI / 2.0   # dựng đứng đồng xu
+	elif kind == "magnet":   # bùa hút: lá bùa đỏ chữ vàng, hút hết ngọc trên bản đồ về
+		var pb := BoxMesh.new()
+		pb.size = Vector3(0.36, 0.55, 0.03)
+		pb.material = mat
+		mat.albedo_color = Color(0.85, 0.15, 0.1)
+		mat.emission_enabled = true
+		mat.emission = Color(1.0, 0.3, 0.15)
+		mat.emission_energy_multiplier = 1.2
+		(visual as MeshInstance3D).mesh = pb
+		var glow := Fx.glow_sprite(Color(1.0, 0.4, 0.2), 1.4, 1.0)
+		add_child(glow)
 	else:
 		var box := BoxMesh.new()
 		box.size = Vector3(0.45, 0.3, 0.35)
@@ -51,7 +62,7 @@ func _physics_process(delta: float) -> void:
 		_hop -= delta
 		global_position += _hop_v * delta
 		visual.position.y += absf(sin((1.0 - _hop / 0.4) * PI * 1.5)) * 1.0 * (_hop / 0.4 + 0.3)
-	if kind == "gold":
+	if kind == "gold" or kind == "magnet":
 		visual.rotation.y += delta * 4.0
 	if player == null:
 		return
@@ -71,6 +82,13 @@ func _collect() -> void:
 		player.add_gold(value)
 		Sound.chain(get_tree(), "coin")
 		Fx.burst(get_tree().current_scene, global_position + Vector3(0, 0.6, 0), Color(1.0, 0.85, 0.3), 5, 0.08, 3.0, 0.3)
+	elif kind == "magnet":
+		for g in get_tree().get_nodes_in_group("gem"):
+			if g != self:
+				g.pull = true
+		Sound.play(get_tree(), "evolve", 0.0)
+		Fx.ring(get_tree().current_scene, Vector3(global_position.x, 0.06, global_position.z), 12.0, Color(1.0, 0.4, 0.2), 0.6)
+		get_tree().call_group("hud", "announce", "HÚT HỒN!", Color(1.0, 0.5, 0.3))
 	else:
 		player.heal(value)
 		Sound.play(get_tree(), "heal", 0.0)

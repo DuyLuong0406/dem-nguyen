@@ -3,6 +3,9 @@
 Ghi lại những gì mới trong từng giai đoạn phát triển, mới nhất ở trên cùng.
 
 ## [Chưa phát hành]
+- **Đa ngôn ngữ:** Tiếng Việt và English, chọn ở Cài đặt > Ngôn ngữ. Bản dịch ở `assets/lang/en.json` (hơn 1000 câu); thêm ngôn ngữ mới chỉ cần thêm file json và một dòng trong `I18n.LANGS`.
+- **Hiệu ứng vũ khí bớt hình tròn:** vùng phép thành ấn bùa bát giác có hình vuông xoay và vạch quẻ; sóng lan thành nét mực đứt quãng, méo, có tia văng; hạt nổ và chớp trúng đòn thành tia sao bốn cánh xoay.
+- **Dopamine:** rương vàng hiếm (12%, trùm luôn rớt): thêm 2 món, vàng x3, pháo hoa nhiều màu; bùa hút hiếm rơi từ quái hút toàn bộ ngọc trên bản đồ; danh hiệu liên sát ở mốc 25/60/120/250/500.
 - **Gánh hàng rong (mới, học từ Brotato):** cứ 3 đợt ghé gần người chơi 35 giây. Bước vào vòng để mua nâng cấp bằng vàng trong trận (giữ nguyên mô tả), luôn có gà nướng hồi máu; đổi hàng tốn vàng tăng dần; nút Giữ để giữ món cho lần ghé sau. Chỉnh trong F1.
 - **Sửa lỗi** "Lambda capture ... was freed / Invalid access to 'size' on Nil" khi mở rương mới lúc rương trước còn đang quay số.
 - Thẻ kỹ năng bắt đầu bằng phím (vd. [Space]) giờ cũng hiện tộc hệ bằng icon.

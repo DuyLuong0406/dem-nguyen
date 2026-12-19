@@ -109,6 +109,10 @@ static func burst(parent: Node, pos: Vector3, color: Color, amount: int = 12, si
 	p.scale_amount_min = 0.6
 	p.scale_amount_max = 1.2
 	p.scale_amount_curve = _get_shrink_curve()
+	p.angle_min = 0.0   # tia lửa hình sao bốn cánh, xoay ngẫu nhiên
+	p.angle_max = 360.0
+	p.angular_velocity_min = -180.0
+	p.angular_velocity_max = 180.0
 
 	# Đốm sáng mềm (quad hướng camera, cộng sáng) thay cho khối hộp; màu riêng qua p.color
 	var mesh := QuadMesh.new()
@@ -143,6 +147,7 @@ static func ring(parent: Node, pos: Vector3, radius: float, color: Color, durati
 	mat.shader = _shader("ring", RING_SHADER)
 	mat.set_shader_parameter("color", color)
 	mat.set_shader_parameter("fade", 1.0)
+	mat.set_shader_parameter("seed", randf() * 100.0)
 	var quad := MeshInstance3D.new()
 	var pm := PlaneMesh.new()
 	pm.size = Vector2(2, 2)
@@ -151,6 +156,7 @@ static func ring(parent: Node, pos: Vector3, radius: float, color: Color, durati
 	quad.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	quad.scale = Vector3(0.2, 1.0, 0.2)
 	quad.position = pos
+	quad.rotation.y = randf() * TAU
 	parent.add_child(quad)
 	var tw := quad.create_tween().set_parallel(true)
 	tw.tween_property(quad, "scale", Vector3(radius, 1.0, radius), duration) \
@@ -219,12 +225,24 @@ shader_type spatial;
 render_mode unshaded, blend_add, cull_disabled, depth_draw_never, shadows_disabled;
 uniform vec4 color : source_color = vec4(1.0);
 uniform float fade = 1.0;
+uniform float seed = 0.0;
+float h(float x) { return fract(sin(x * 127.1 + seed) * 43758.5453); }
+float n1(float x) { float i = floor(x); float f = fract(x); f = f * f * (3.0 - 2.0 * f); return mix(h(i), h(i + 1.0), f); }
+// Sóng mực: nét bút đứt quãng, dày mỏng không đều, mép méo, kèm tia văng ra ngoài (không phải vòng tròn trơn)
 void fragment() {
-	float d = length(UV * 2.0 - 1.0);
-	float band = smoothstep(0.78, 0.94, d) * (1.0 - smoothstep(0.94, 1.0, d));
-	float inner = smoothstep(0.2, 0.94, d) * (1.0 - step(1.0, d)) * 0.22;
+	vec2 c = UV * 2.0 - 1.0;
+	float a = atan(c.y, c.x);
+	float u = a / 6.2831853 + 0.5;
+	float d = length(c);
+	float wob = 0.86 + 0.08 * n1(u * 9.0) + 0.04 * n1(u * 23.0);
+	float width = 0.03 + 0.07 * n1(u * 7.0 + 3.0);
+	float stroke = smoothstep(width, 0.0, abs(d - wob)) * step(0.28, n1(u * 11.0 + 7.0));
+	float spike_id = floor(u * 28.0);
+	float sp = step(0.62, h(spike_id + 40.0));
+	float along = abs(fract(u * 28.0) - 0.5);
+	float spike = sp * smoothstep(0.08, 0.0, along) * step(wob, d) * smoothstep(1.0, wob, d);
 	ALBEDO = color.rgb * 1.8;
-	ALPHA = clamp((band + inner) * fade, 0.0, 1.0);
+	ALPHA = clamp((stroke + spike * 0.8) * fade, 0.0, 1.0);
 }
 """
 
@@ -236,19 +254,29 @@ uniform vec4 color : source_color = vec4(1.0);
 uniform float strength = 1.0;
 uniform float spin = 0.15;
 float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+// Khoảng cách tới đa giác đều n cạnh (1 = mép)
+float poly(vec2 p, float n, float rot) {
+	float a = atan(p.y, p.x) + rot;
+	float k = 6.2831853 / n;
+	return length(p) * cos(mod(a, k) - k * 0.5) / cos(k * 0.5);
+}
+// Ấn bùa bát giác: mép tám cạnh nét mực, hình vuông xoay bên trong, vạch quẻ quanh vành, lòng vân mây
 void fragment() {
 	vec2 c = UV * 2.0 - 1.0;
-	float d = length(c);
-	if (d > 1.0) discard;
+	float rot = TIME * spin;
+	float o = poly(c, 8.0, rot * 0.5);
+	if (o > 1.02) discard;
 	float a = atan(c.y, c.x) / 6.2831853 + 0.5;
-	float edge = smoothstep(0.86, 0.97, d) * (1.0 - smoothstep(0.97, 1.0, d));
-	float runes_band = smoothstep(0.66, 0.70, d) * (1.0 - smoothstep(0.78, 0.82, d));
-	float seg = fract(a * 16.0 + TIME * spin);
-	float rune = runes_band * step(0.25, seg) * step(seg, 0.75) * (0.55 + 0.45 * hash(vec2(floor(a * 16.0 + TIME * spin), 1.0)));
-	float ripple = 0.5 + 0.5 * sin(d * 18.0 - TIME * 3.0);
-	float fill = (0.10 + 0.06 * ripple) * (1.0 - d * 0.4);
+	float edge = smoothstep(0.9, 0.97, o) * (1.0 - smoothstep(0.98, 1.02, o));
+	float sq = poly(c, 4.0, -rot + 0.785);
+	float inner = smoothstep(0.5, 0.53, sq) * (1.0 - smoothstep(0.55, 0.58, sq));
+	float band = smoothstep(0.68, 0.71, o) * (1.0 - smoothstep(0.82, 0.85, o));
+	float seg = fract(a * 8.0 - rot * 0.159);
+	float bars = band * (step(abs(seg - 0.5), 0.3)) * step(0.45, fract((o - 0.68) * 6.6 + (hash(vec2(floor(a * 8.0 - rot * 0.159), 2.0)) > 0.5 ? 0.0 : 0.5)));
+	float cloud = 0.5 + 0.5 * sin(c.x * 9.0 + sin(c.y * 7.0 + TIME) * 1.5 - TIME * 1.2);
+	float fill = (0.08 + 0.07 * cloud) * (1.0 - o * 0.5);
 	ALBEDO = color.rgb * 1.6;
-	ALPHA = clamp((edge * 0.95 + rune * 0.55 + fill) * strength * color.a, 0.0, 1.0);
+	ALPHA = clamp((edge * 0.95 + inner * 0.6 + bars * 0.5 + fill) * strength * color.a, 0.0, 1.0);
 }
 """
 
@@ -305,6 +333,26 @@ static func glow_texture() -> Texture2D:
 		_glow_tex = t
 	return _glow_tex
 
+# Tia sáng sao bốn cánh dài (tâm sáng nhỏ, cánh nhọn thon), thay đốm tròn cho hạt nổ và chớp trúng đòn
+static var _spark_tex: Texture2D
+static func spark_texture() -> Texture2D:
+	if _spark_tex == null:
+		var img := Image.create(64, 64, false, Image.FORMAT_RGBA8)
+		for y in 64:
+			for x in 64:
+				var px := (x - 31.5) / 31.5
+				var py := (y - 31.5) / 31.5
+				var ax := absf(px)
+				var ay := absf(py)
+				var arm := maxf(maxf(0.0, 1.0 - ay / maxf(0.0001, 0.16 * (1.0 - ax))) * (1.0 - ax),
+					maxf(0.0, 1.0 - ax / maxf(0.0001, 0.16 * (1.0 - ay))) * (1.0 - ay))
+				var diag := maxf(0.0, 1.0 - absf(ax - ay) / maxf(0.0001, 0.1 * (1.0 - (ax + ay) * 0.7))) * maxf(0.0, 1.0 - (ax + ay) * 1.1) * 0.6
+				var core := maxf(0.0, 1.0 - sqrt(px * px + py * py) / 0.25)
+				var v := clampf(maxf(maxf(arm, diag), core), 0.0, 1.0)
+				img.set_pixel(x, y, Color(1, 1, 1, v * v))
+		_spark_tex = ImageTexture.create_from_image(img)
+	return _spark_tex
+
 static func particle_material() -> StandardMaterial3D:
 	if _particle_mat == null:
 		var m := StandardMaterial3D.new()
@@ -313,7 +361,7 @@ static func particle_material() -> StandardMaterial3D:
 		m.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
 		m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
 		m.vertex_color_use_as_albedo = true
-		m.albedo_texture = glow_texture()
+		m.albedo_texture = spark_texture()
 		m.no_depth_test = false
 		m.disable_receive_shadows = true
 		_particle_mat = m
@@ -505,7 +553,8 @@ static func hit(parent: Node, pos: Vector3, color: Color = Color(1.0, 0.9, 0.7))
 	if _hits_this_frame >= 4 or active >= MAX_ACTIVE:
 		return
 	_hits_this_frame += 1
-	var mi := glow_sprite(color, 0.8, 1.1)
+	var mi := glow_sprite(color, 1.1, 1.3)
+	((mi.mesh as QuadMesh).material as StandardMaterial3D).albedo_texture = spark_texture()   # chớp hình sao, không phải đốm tròn
 	parent.add_child(mi)
 	mi.global_position = pos
 	mi.scale = Vector3.ONE * 0.4

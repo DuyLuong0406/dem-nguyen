@@ -25,6 +25,9 @@ var combo_label: Label
 var combo := 0
 var combo_timer := 0.0
 var combo_window := 2.5
+const STREAK := {25: ["Hăng máu!", Color(1.0, 0.85, 0.5), 0.9], 60: ["Không cản nổi!", Color(1.0, 0.65, 0.3), 1.0],
+	120: ["Càn quét!", Color(1.0, 0.45, 0.25), 1.12], 250: ["Thần sát!", Color(1.0, 0.3, 0.3), 1.25],
+	500: ["Diêm vương cũng sợ!", Color(0.9, 0.4, 1.0), 1.5]}
 var combo_reward_every := 50
 var level_up_box: VBoxContainer
 var game_over_box: VBoxContainer
@@ -585,6 +588,11 @@ func on_kill_combo() -> void:
 	combo_label.add_theme_color_override("font_color", Color(1.0, 0.9, 0.55).lerp(Color(1.0, 0.35, 0.2), heat))
 	combo_label.modulate.a = 1.0
 	combo_label.scale = Vector2.ONE * (1.25 + heat * 0.25)
+	if STREAK.has(combo):   # danh hiệu liên sát, mỗi mốc kêu cao hơn
+		var st: Array = STREAK[combo]
+		announce(st[0], st[1])
+		Sound.play(get_tree(), "crit", 0.0, st[2])
+		combo_label.scale = Vector2.ONE * 2.2
 	if combo_reward_every > 0 and combo % combo_reward_every == 0 and player != null:
 		for g in get_tree().get_nodes_in_group("gem"):
 			g.pull = true
@@ -908,14 +916,17 @@ func _show_next_or_resume() -> void:
 
 # ---------- Rương báu (chest.gd gọi qua nhóm "hud") ----------
 
-func open_chest() -> void:
+var golden_queue: Array = []
+func open_chest(golden: bool = false) -> void:
 	pending_chests += 1
+	golden_queue.append(golden)
 	if not _choice_open():
 		_show_chest()
 
 func _show_chest() -> void:
 	Sound.play(get_tree(), "chest", 0.0)
 	pending_chests -= 1
+	var golden: bool = golden_queue.pop_front() if not golden_queue.is_empty() else false
 	SaveData.add_stat("chests")
 	_clear(chest_box)
 	var reveal: Array = []   # các dòng phần thưởng hiện lần lượt
@@ -955,6 +966,10 @@ func _show_chest() -> void:
 	# 65% được 1 món, 25% được 2 món, 10% được 3 món (khi tiến hóa thì không có món thường)
 	var roll: float = randf() - player.luck * 0.3   # May mắn làm rương dễ ra nhiều món hơn
 	var count := 0 if not evolvable.is_empty() else (3 if roll < 0.1 else (2 if roll < 0.35 else 1))
+	if golden:   # rương vàng: thêm 2 món (kể cả khi tiến hóa), vàng gấp ba
+		count += 2
+		title.text = "RƯƠNG VÀNG!" if evolvable.is_empty() else "TIẾN HÓA + RƯƠNG VÀNG!"
+		title.add_theme_color_override("font_color", Color(1.0, 0.85, 0.3))
 	for i in count:
 		var pick := _pick_choices(player.get_upgrade_pool(), 1)
 		if pick.is_empty():
@@ -974,7 +989,7 @@ func _show_chest() -> void:
 		row.add_child(nm)
 		reveal.append(row)
 
-	var bonus := randi_range(10, 25)
+	var bonus := randi_range(10, 25) * (3 if golden else 1)
 	player.add_gold(bonus)
 	var gold_row := HBoxContainer.new()
 	gold_row.alignment = BoxContainer.ALIGNMENT_CENTER

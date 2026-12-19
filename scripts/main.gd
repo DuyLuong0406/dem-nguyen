@@ -114,6 +114,7 @@ const LOADING := preload("res://scripts/loading_screen.gd")
 const INTRO := preload("res://scripts/intro.gd")
 
 func _ready() -> void:
+	I18n.apply_saved()
 	Merchant.locked = []   # món giữ ở gánh hàng chỉ có tác dụng trong một trận
 	world = WORLD_GEN.new()
 	add_child(world)

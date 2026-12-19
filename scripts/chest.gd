@@ -10,6 +10,8 @@ var t: float = 0.0
 var body: Node3D
 
 var lid: Node3D
+var golden := false               # rương vàng: hiếm, nhiều món hơn, pháo hoa
+static var golden_chance := 0.12  # F1
 var opening := false
 
 func _ready() -> void:
@@ -18,7 +20,13 @@ func _ready() -> void:
 
 	body = Node3D.new()
 	add_child(body)
-	_add_box(body, Vector3(0.9, 0.55, 0.6), Vector3(0, 0.28, 0), Color(0.45, 0.26, 0.12))   # thân gỗ
+	if golden:
+		scale = Vector3.ONE * 1.35
+		var halo := Fx.glow_sprite(Color(1.0, 0.8, 0.3), 3.0, 1.0)
+		halo.position.y = 0.6
+		add_child(halo)
+	var wood := Color(0.75, 0.55, 0.15) if golden else Color(0.45, 0.26, 0.12)
+	_add_box(body, Vector3(0.9, 0.55, 0.6), Vector3(0, 0.28, 0), wood, golden)   # thân gỗ
 	_add_box(body, Vector3(0.14, 0.57, 0.62), Vector3(0, 0.28, 0), Color(1.0, 0.8, 0.3), true) # đai vàng
 	lid = Node3D.new()   # nắp xoay quanh mép sau
 	lid.position = Vector3(0, 0.56, -0.32)
@@ -65,7 +73,7 @@ func _open() -> void:
 	body.rotation.y = atan2(to_player.x, to_player.z)
 	body.position.y = 0.0
 	Sound.play(get_tree(), "chest", 0.0)
-	Fx.hitstop(get_tree(), 0.9, 0.25)
+	Fx.hitstop(get_tree(), 1.3 if golden else 0.9, 0.2 if golden else 0.25)
 	var tw := create_tween().set_ignore_time_scale(true)
 	for i in 4:   # lắc lắc như sắp bung
 		tw.tween_property(body, "rotation:z", 0.12 if i % 2 == 0 else -0.12, 0.05)
@@ -88,9 +96,14 @@ func _open() -> void:
 		bt.tween_property(beam, "scale", Vector3(0.05, 1.2, 0.05), 0.6)
 		bt.tween_callback(beam.queue_free)
 		Fx.burst(scene, global_position + Vector3(0, 0.8, 0), Color(1.0, 0.85, 0.35), 40, 0.16, 9.0, 0.9, true)
+		if golden:   # pháo hoa nhiều màu bắn vòng vòng
+			for k in 5:
+				var col := Color.from_hsv(randf(), 0.7, 1.0)
+				Fx.burst(scene, global_position + Vector3(randf_range(-1.5, 1.5), 2.5 + randf() * 2.0, randf_range(-1.5, 1.5)), col, 24, 0.14, 7.0, 1.0, true)
+			Sound.play(get_tree(), "firecracker", 0.1)
 		Fx.ring(scene, Vector3(global_position.x, 0.06, global_position.z), 3.5, Color(1.0, 0.8, 0.3), 0.5)
 		Fx.shake(get_tree(), 0.25))
 	tw.tween_interval(0.35)
 	tw.tween_callback(func() -> void:
-		get_tree().call_group("hud", "open_chest")
+		get_tree().call_group("hud", "open_chest", golden)
 		queue_free())

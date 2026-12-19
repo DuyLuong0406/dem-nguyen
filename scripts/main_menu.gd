@@ -739,6 +739,23 @@ func _show_settings() -> void:
 	_slider_row(left, "Cỡ chữ giao diện", "ui_scale", 80, 150, 10, "%d%%")
 	_check_row(left, "Viền tối quanh quái", "outline")
 	_check_row(left, "Vòng sáng dưới chân", "player_ring")
+	_section(grid, "Ngôn ngữ / Language")
+	_label_in(grid, "Ngôn ngữ", 16, Color.WHITE)
+	var lang := OptionButton.new()
+	lang.custom_minimum_size = Vector2(230, 0)
+	for st in ["normal", "hover", "pressed", "focus"]:
+		var lb: StyleBox = UiStyle.button("normal" if st == "normal" else "hover").duplicate()
+		lb.content_margin_top = 5
+		lb.content_margin_bottom = 5
+		lang.add_theme_stylebox_override(st, lb)
+	for l: Array in I18n.LANGS:
+		lang.add_item(l[1])
+	lang.selected = maxi(0, I18n.LANGS.map(func(l: Array) -> String: return l[0]).find(String(SaveData.get_setting("lang", "vi"))))
+	lang.item_selected.connect(func(i: int) -> void:
+		SaveData.set_setting("lang", I18n.LANGS[i][0])
+		SaveData.save()
+		I18n.set_lang(I18n.LANGS[i][0]))
+	grid.add_child(lang)
 	_section(grid, "Đồ họa")
 	_check_row(grid, "Toàn màn hình", "fullscreen")
 	_check_row(grid, "VSync (chống xé hình)", "vsync")

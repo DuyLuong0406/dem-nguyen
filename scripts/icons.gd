@@ -18,7 +18,7 @@ static func trait_row(names: Array, size: float) -> HBoxContainer:
 	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	h.add_theme_constant_override("separation", 4)
 	for n: String in names:
-		var r := rect(TRAIT.get(n.strip_edges(), ""), size)
+		var r := rect(TRAIT.get(n.strip_edges().trim_prefix("Bộ "), ""), size)
 		if r != null:
 			r.tooltip_text = n
 			h.add_child(r)

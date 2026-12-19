@@ -66,3 +66,4 @@
 - 2026-12-18: Thêm Đàn bầu, Lưới cá, Chùy xích; đổi cơ chế 6 vũ khí trùng (windbell chuỗi, staff đâm, lotus cánh, rice mìn, brush dấu mực qua meta ink_mark, sickle xoắn ốc).
 - 2026-12-19: Juice (Fx.hitstop, Fx.splat, Sound.chain, rương hoạt cảnh), Miếu thờ (shrine.gd), intro phim nhựa/sét/vàng mã, icon thay emoji (Icons.TRAIT, Shop.STAT_ICON_ID).
 - 2026-12-19: Gánh hàng rong (merchant.gd, Brotato-style reroll/lock), sửa lambda rương.
+- 2026-12-19: I18n (i18n.gd: Translation tự viết, khớp mẫu %d/%s, tách đoạn), en.json; RING/AREA shader mới, spark_texture; rương vàng, bùa hút (pickup "magnet"), STREAK.

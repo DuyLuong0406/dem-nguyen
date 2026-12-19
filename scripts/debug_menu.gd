@@ -1,5 +1,6 @@
 extends CanvasLayer
 
+const CHEST_S := preload("res://scripts/chest.gd")
 const ENEMY_SCRIPT := preload("res://scripts/enemy.gd")
 const SHOT_SCRIPT := preload("res://scripts/enemy_shot.gd")
 const EVENTS_SCRIPT := preload("res://scripts/events.gd")
@@ -523,6 +524,7 @@ func _build_game() -> void:
 	_stat_row("Liên sát: thưởng mỗi N mạng (0 = tắt)", hud.combo_reward_every, 0, 500, 10, func(v): hud.combo_reward_every = int(v))
 	_stat_row("Gánh hàng: mấy đợt ghé 1 lần (0 = tắt)", Merchant.every_waves, 0, 20, 1, func(v): Merchant.every_waves = int(v))
 	_stat_row("Gánh hàng: hệ số giá", Merchant.price_mult, 0.2, 5, 0.1, func(v): Merchant.price_mult = v)
+	_stat_row("Rương vàng: tỉ lệ", CHEST_S.golden_chance, 0, 1, 0.02, func(v): CHEST_S.golden_chance = v)
 	_stat_row("Miếu thờ: giây giữa 2 lần (0 = tắt)", Shrine.every, 0, 600, 5, func(v): Shrine.every = v)
 	_stat_row("Miếu thờ: giây thắp nhang", Shrine.charge_time, 0.5, 10, 0.5, func(v): Shrine.charge_time = v)
 	_stat_row("Đèn trời: giây giữa 2 lần (0 = tắt)", main.sky_lantern_gap, 0, 600, 5, func(v): main.sky_lantern_gap = v)
