@@ -550,6 +550,11 @@ func die() -> void:
 	var scene := get_tree().current_scene
 	var center := global_position + Vector3(0, 0.5 * size_mult, 0)
 	Fx.burst(scene, center, tint, 24 if is_elite else 10, 0.28 * size_mult, 8.0 if is_elite else 6.0, 0.6)
+	Fx.splat(scene, global_position, tint, (0.7 + randf() * 0.4) * size_mult * (1.6 if is_elite or is_boss else 1.0))
+	if is_boss:
+		Fx.hitstop(get_tree(), 0.35, 0.08)
+	elif is_elite:
+		Fx.hitstop(get_tree(), 0.07)
 	if is_elite:
 		Fx.ring(scene, Vector3(global_position.x, 0.05, global_position.z), 3.5, tint, 0.4)
 		Fx.shake(get_tree(), 0.2)
@@ -565,6 +570,7 @@ func die() -> void:
 		gem.value = roundi(xp_value * global_xp_mult)
 		get_parent().add_child(gem)
 		gem.global_position = Vector3(global_position.x, 0.3, global_position.z)
+		gem.toss()
 
 	var gold_roll := randf()
 	if is_boss:

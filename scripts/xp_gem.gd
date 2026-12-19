@@ -20,12 +20,26 @@ func _ready() -> void:
 
 var _body: Node3D
 var _phase := 0.0
+var _spd := 0.0
+var _hop := 0.0        # nảy ra khi rớt: còn bao lâu
+var _hop_v := Vector3.ZERO
+
+# Gọi sau add_child: ngọc văng ra khỏi xác rồi rơi xuống
+func toss() -> void:
+	_hop = 0.35
+	var a := randf() * TAU
+	_hop_v = Vector3(cos(a), 0, sin(a)) * randf_range(1.5, 3.5)
 
 func _physics_process(delta: float) -> void:
 	if _body != null:   # ngọc nhấp nhô và xoay chậm
 		_phase += delta
 		_body.position.y = sin(_phase * 3.0) * 0.08
 		_body.rotation.y = _phase * 1.5
+		if _hop > 0.0:
+			_hop -= delta
+			global_position += _hop_v * delta
+			var k := 1.0 - _hop / 0.35
+			_body.position.y += sin(k * PI) * 0.9
 	if player == null:
 		return
 	var to_player := player.global_position - global_position
@@ -33,9 +47,10 @@ func _physics_process(delta: float) -> void:
 	var dist := to_player.length()
 	if dist < pickup_range:
 		player.add_xp(value)
-		Sound.play(get_tree(), "gem", 0.15)
+		Sound.chain(get_tree(), "gem")
 		queue_free()
 	elif pull:
 		global_position += to_player.normalized() * minf(30.0 * delta, dist)
 	elif dist < player.pickup_range:
-		global_position += to_player.normalized() * move_speed * delta
+		_spd = maxf(_spd, move_speed * 0.4) + 45.0 * delta   # hút càng lúc càng nhanh
+		global_position += to_player.normalized() * minf(_spd * delta, dist)

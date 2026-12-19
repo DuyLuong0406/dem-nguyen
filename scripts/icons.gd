@@ -6,6 +6,24 @@ extends RefCounted
 
 static var _cache := {}
 
+# Tộc hệ / bộ dùng icon của món tiêu biểu thay cho emoji
+const TRAIT := {"Lửa": "aura", "Lôi": "lightning", "Bùa chú": "talisman", "Binh khí": "sword", "Thần linh": "seal",
+	"Thủy": "holywater", "Mộc": "whip", "Triệu hồi": "paper", "Âm hồn": "soul", "Hộ thân": "armor", "Sát thủ": "crit",
+	"Pháp sư": "area", "Phú quý": "greed", "Huyết mạch": "max_hp", "Trấn thủ": "bia_da", "Phong hành": "speed"}
+
+# Hàng icon nhỏ cho danh sách tộc hệ "Lửa, Binh khí"
+static func trait_row(names: Array, size: float) -> HBoxContainer:
+	var h := HBoxContainer.new()
+	h.alignment = BoxContainer.ALIGNMENT_CENTER
+	h.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	h.add_theme_constant_override("separation", 4)
+	for n: String in names:
+		var r := rect(TRAIT.get(n.strip_edges(), ""), size)
+		if r != null:
+			r.tooltip_text = n
+			h.add_child(r)
+	return h
+
 static func tex(id: String) -> Texture2D:
 	for prefix in ["new_", "upgrade_", "evo_"]:
 		if id.begins_with(prefix):

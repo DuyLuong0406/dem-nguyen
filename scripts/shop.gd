@@ -54,6 +54,9 @@ const STAT_TEXT := {
 	"luck": "+%d%% may mắn", "summon": "+%d%% sức mạnh lính triệu hồi", "crit": "+%d%% tỉ lệ chí mạng",
 	"proj": "+%d%% tốc độ đạn", "magnet": "+%d%% tầm hút", "dash": "Lướt hồi nhanh hơn %d%%", "xp": "+%d%% kinh nghiệm",
 }
+const STAT_ICON_ID := {"dmg": "might", "hp": "max_hp", "speed": "move_speed", "cd": "cooldown", "area": "area", "dur": "duration",
+	"armor": "armor", "regen": "recovery", "luck": "luck", "summon": "paper", "crit": "crit", "proj": "proj_speed", "magnet": "magnet",
+	"dash": "dash", "xp": "growth"}
 const STAT_ICON := {
 	"dmg": "💪", "hp": "❤", "speed": "👟", "cd": "🧘", "area": "🌀", "dur": "🕯", "armor": "🥋", "regen": "💚",
 	"luck": "🍀", "summon": "🎎", "crit": "🎯", "proj": "🪶", "magnet": "🧲", "dash": "💨", "xp": "📖",
@@ -70,7 +73,7 @@ static func tree_item(id: String) -> Dictionary:
 	var v: float = br[2][tier]
 	var desc: String = ("Hồi %.1f máu mỗi giây" % v) if br[1] == "regen" else (STAT_TEXT[br[1]] % roundi(v * 100.0))
 	return {"id": id, "name": "%s %s" % [br[0], ROMAN[tier]], "desc": desc, "max": 1,
-		"cost": roundi(TREE_COSTS[tier] * tree_cost), "icon": STAT_ICON.get(br[1], "✦"),
+		"cost": roundi(TREE_COSTS[tier] * tree_cost), "icon": STAT_ICON.get(br[1], "✦"), "icon_id": STAT_ICON_ID.get(br[1], ""),
 		"req": ("t|%s|%s|%d" % [p[1], p[2], tier - 1]) if tier > 0 else "", "stat": br[1], "value": v}
 
 # Các ô cây bùa xếp theo hàng bậc, cột nhánh (lưới 3 cột)

@@ -169,7 +169,7 @@ func refresh() -> void:
 		v.alignment = BoxContainer.ALIGNMENT_CENTER
 		b.add_child(v)
 		v.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		var pic := Icons.rect(id, 44)
+		var pic := Icons.rect(String(item.get("icon_id", id)) if Shop.req_met(item) else "lock", 44)
 		if pic != null:
 			pic.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 			v.add_child(pic)

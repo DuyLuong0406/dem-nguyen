@@ -378,7 +378,10 @@ func setup(p: Node3D) -> void:
 	player.health_changed.connect(_on_health_changed)
 	player.leveled_up.connect(_on_leveled_up)
 	player.died.connect(_on_player_died)
-	player.gold_changed.connect(func(g: int) -> void: gold_label.text = "%d" % g)
+	player.gold_changed.connect(func(g: int) -> void:
+		gold_label.text = "%d" % g
+		gold_label.pivot_offset = gold_label.size * 0.5
+		gold_label.scale = Vector2.ONE * 1.35)
 	_on_xp_changed(player.xp, player.xp_to_next, player.level)
 	_on_health_changed(player.health, player.max_health)
 	player.abilities_changed.connect(_rebuild_skill_bar)
@@ -387,6 +390,8 @@ func setup(p: Node3D) -> void:
 func _on_xp_changed(current: int, needed: int, level: int) -> void:
 	_set_bar(xp_bar, current, needed, "%d / %d" % [current, needed])
 	level_label.text = str(level)
+	xp_bar.self_modulate = Color(1.8, 1.8, 1.8)   # chớp sáng mỗi lần nhặt ngọc
+	_flash_t = 0.12
 
 func _on_health_changed(current: float, maximum: float) -> void:
 	_set_bar(hp_bar, current, maximum, "%d / %d" % [ceili(current), ceili(maximum)])
@@ -575,7 +580,7 @@ func on_kill_combo() -> void:
 	combo_timer = combo_window
 	if combo < 5:
 		return
-	combo_label.text = "LIÊN SÁT x%d" % combo
+	combo_label.text = "x%d" % combo
 	var heat := clampf(combo / 150.0, 0.0, 1.0)   # càng dồn càng đỏ rực
 	combo_label.add_theme_color_override("font_color", Color(1.0, 0.9, 0.55).lerp(Color(1.0, 0.35, 0.2), heat))
 	combo_label.modulate.a = 1.0
@@ -585,7 +590,18 @@ func on_kill_combo() -> void:
 			g.pull = true
 		var reward := int(combo / float(combo_reward_every)) * 5
 		player.add_gold(reward)
-		announce("LIÊN SÁT %d! Hút ngọc + %d vàng" % [combo, reward], Color(1.0, 0.6, 0.3))
+		announce("LIÊN SÁT %d!" % combo, Color(1.0, 0.6, 0.3))
+		Fx.hitstop(get_tree(), 0.08)
+		Sound.play(get_tree(), "gong", 0.0)
+
+var _flash_t := 0.0
+func _update_flash(delta: float) -> void:
+	if _flash_t > 0.0:
+		_flash_t -= delta
+		if _flash_t <= 0.0:
+			xp_bar.self_modulate = Color.WHITE
+	if gold_label.scale.x > 1.0:
+		gold_label.scale = gold_label.scale.lerp(Vector2.ONE, 1.0 - exp(-14.0 * delta))
 
 func _update_combo(delta: float) -> void:
 	if combo == 0:
@@ -601,6 +617,7 @@ func _update_combo(delta: float) -> void:
 func _process(delta: float) -> void:
 	_update_toast(delta)
 	_update_combo(delta)
+	_update_flash(delta)
 	choice_dim.visible = _choice_open()
 	boss_panel.modulate.a = 0.0 if choice_dim.visible else 1.0
 	announce_label.visible = not choice_dim.visible
@@ -661,13 +678,19 @@ func _show_level_up() -> void:
 	Sound.play(get_tree(), "levelup", 0.0)
 	_clear(level_up_box)
 	var title := Label.new()
-	title.text = "Chọn món muốn LOẠI khỏi trận này" if banish_mode else "LÊN CẤP! Chọn một nâng cấp"
+	title.text = "Loại món nào?" if banish_mode else "LÊN CẤP"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	UiStyle.title(title, 34, Color(1.0, 0.45, 0.4) if banish_mode else GOLD)
-	var slots := Label.new()
-	slots.text = "Ô vũ khí %d/%d   •   Ô bị động %d/%d" % [player.weapon_slots_used(), player.weapon_slots, player.passive_slots_used(), player.passive_slots]
-	slots.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	slots.modulate = Color(1, 1, 1, 0.75)
+	var slots := HBoxContainer.new()   # ô trống: icon + số, không cần chữ
+	slots.alignment = BoxContainer.ALIGNMENT_CENTER
+	slots.modulate = Color(1, 1, 1, 0.8)
+	for sl: Array in [["weapon_slot", player.weapon_slots_used(), player.weapon_slots], ["passive_slot", player.passive_slots_used(), player.passive_slots]]:
+		var sic := Icons.rect(sl[0], 26)
+		if sic != null:
+			slots.add_child(sic)
+		var sn := Label.new()
+		sn.text = "%d/%d    " % [sl[1], sl[2]]
+		slots.add_child(sn)
 	level_up_box.add_child(title)
 	level_up_box.add_child(slots)
 
@@ -703,10 +726,10 @@ func _show_level_up() -> void:
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.add_theme_constant_override("separation", 8)
 	level_up_box.add_child(row)
-	row.add_child(_small_button("Đổi lựa chọn (%d)" % player.rerolls, player.rerolls > 0 and not banish_mode, _on_reroll))
-	row.add_child(_small_button("Bỏ qua (%d)" % player.skips, player.skips > 0 and not banish_mode, _on_skip))
-	var banish_text := "Hủy loại" if banish_mode else "Loại món (%d)" % player.banishes
-	row.add_child(_small_button(banish_text, banish_mode or player.banishes > 0, _on_banish_toggle))
+	row.add_child(_small_button("Đổi %d" % player.rerolls, player.rerolls > 0 and not banish_mode, _on_reroll, "reroll"))
+	row.add_child(_small_button("Bỏ %d" % player.skips, player.skips > 0 and not banish_mode, _on_skip, "skip"))
+	var banish_text := "Hủy" if banish_mode else "Loại %d" % player.banishes
+	row.add_child(_small_button(banish_text, banish_mode or player.banishes > 0, _on_banish_toggle, "banish"))
 
 	level_up_box.show()
 	get_tree().paused = true
@@ -772,9 +795,12 @@ func _talisman_card(up: Dictionary, index: int) -> Button:
 	d.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	if pair != "":
 		_ink_label(v, pair, 12, Color(0.75, 0.4, 0.05)).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	if chips != "":
-		var c := _ink_label(v, "◆ " + chips.replace(", ", "  ◆ "), 12, Color(0.55, 0.12, 0.08))
-		c.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	if chips != "":   # tộc hệ hiện bằng icon nhỏ (rê chuột để xem tên)
+		var trow := Icons.trait_row(chips.split(","), 26)
+		if trow.get_child_count() > 0:
+			v.add_child(trow)
+		else:
+			_ink_label(v, "◆ " + chips.replace(", ", "  ◆ "), 12, Color(0.55, 0.12, 0.08)).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	return btn
 
 func _ink_label(parent: Node, text: String, size: int, color: Color) -> Label:
@@ -804,9 +830,13 @@ func _pick_choices(pool: Array, count: int) -> Array:
 				break
 	return result
 
-func _small_button(text: String, enabled: bool, action: Callable) -> Button:
+func _small_button(text: String, enabled: bool, action: Callable, icon_id: String = "") -> Button:
 	var b := Button.new()
 	b.text = text
+	if icon_id != "":
+		b.icon = Icons.tex(icon_id)
+		b.expand_icon = true
+		b.add_theme_constant_override("icon_max_width", 24)
 	b.custom_minimum_size = Vector2(0, 36)
 	b.add_theme_font_size_override("font_size", 15)
 	b.disabled = not enabled
@@ -888,6 +918,7 @@ func _show_chest() -> void:
 	pending_chests -= 1
 	SaveData.add_stat("chests")
 	_clear(chest_box)
+	var reveal: Array = []   # các dòng phần thưởng hiện lần lượt
 	var title := Label.new()
 	title.text = "Rương Báu!"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -912,6 +943,14 @@ func _show_chest() -> void:
 		evo_desc.text = info["desc"]
 		evo_desc.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		chest_box.add_child(evo_desc)
+		var evo_pic := Icons.rect(wid, 96)
+		if evo_pic != null:
+			evo_pic.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+			chest_box.add_child(evo_pic)
+			chest_box.move_child(evo_pic, evo.get_index())
+			reveal.append(evo_pic)
+		reveal.append(evo)
+		reveal.append(evo_desc)
 
 	# 65% được 1 món, 25% được 2 món, 10% được 3 món (khi tiến hóa thì không có món thường)
 	var roll: float = randf() - player.luck * 0.3   # May mắn làm rương dễ ra nhiều món hơn
@@ -933,15 +972,23 @@ func _show_chest() -> void:
 		nm.text = String(up["name"]).get_slice("   ★", 0)
 		nm.add_theme_font_size_override("font_size", 20)
 		row.add_child(nm)
+		reveal.append(row)
 
 	var bonus := randi_range(10, 25)
 	player.add_gold(bonus)
+	var gold_row := HBoxContainer.new()
+	gold_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	var coin_ic := Icons.rect("coin", 28)
+	if coin_ic != null:
+		gold_row.add_child(coin_ic)
 	var gold_line := Label.new()
-	gold_line.text = "+%d vàng" % bonus
+	gold_line.text = "+%d" % bonus
 	gold_line.add_theme_font_size_override("font_size", 20)
 	gold_line.add_theme_color_override("font_color", GOLD)
 	gold_line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	chest_box.add_child(gold_line)
+	gold_row.add_child(gold_line)
+	chest_box.add_child(gold_row)
+	reveal.append(gold_row)
 
 	var gap := Control.new()
 	gap.custom_minimum_size = Vector2(0, 6)
@@ -956,6 +1003,20 @@ func _show_chest() -> void:
 	level_up_box.hide()
 	chest_box.show()
 	get_tree().paused = true
+	# Hiện từng món như quay số: mờ → bật to → về cỡ thường, mỗi món một tiếng leng keng cao dần
+	for c: Control in reveal:
+		c.modulate.a = 0.0
+	var tw := chest_box.create_tween()
+	tw.tween_interval(0.25)
+	for i in reveal.size():
+		var c: Control = reveal[i]
+		tw.tween_callback(func() -> void:
+			c.pivot_offset = c.size * 0.5
+			c.scale = Vector2.ONE * 1.6
+			Sound.play(get_tree(), "coin", 0.0, 1.0 + i * 0.12))
+		tw.tween_property(c, "modulate:a", 1.0, 0.12)
+		tw.parallel().tween_property(c, "scale", Vector2.ONE, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+		tw.tween_interval(0.18)
 
 func _on_chest_closed() -> void:
 	chest_box.hide()
@@ -971,7 +1032,7 @@ func _add_damage_table() -> void:
 		var dmg: float = player.damage_by[src]
 		var label := ""
 		if src is String:
-			label = {"talisman": "Thiên Bùa Vạn Tiễn" if player.talisman_evolved else "Bùa phóng", "thorns": "Gai mây", "burn": "🔥 Đốt (tộc Lửa)", "chain": "⚡ Sét lan (tộc Lôi)", "ghost": "👻 Hồn ma (tộc Âm hồn)", "wind": "🌪 Gió cuốn (bộ Phong hành)", "set": "🌀 Sóng phép (bộ Pháp sư)", "ward": "🏯 Vòng bảo hộ (bộ Trấn thủ)"}.get(src, src)
+			label = {"talisman": "Thiên Bùa Vạn Tiễn" if player.talisman_evolved else "Bùa phóng", "thorns": "Gai mây", "burn": "Đốt", "chain": "Sét lan", "ghost": "Hồn ma", "wind": "Gió cuốn", "set": "Sóng phép", "ward": "Vòng bảo hộ"}.get(src, src)
 		elif is_instance_valid(src):
 			label = src.weapon_name
 		else:
@@ -1204,7 +1265,7 @@ func _build_stats() -> void:
 
 	var foot := HBoxContainer.new()
 	stats_content.add_child(foot)
-	_tab_label(foot, "◆ dấu ✦ là đã tiến hóa, ★ là đủ điều kiện tiến hóa (mở rương)", 12, UiStyle.TEXT_MUTED)
+	_tab_label(foot, "✦ đã tiến hóa    ★ sẵn sàng", 12, UiStyle.TEXT_MUTED)
 	var sp2 := Control.new()
 	sp2.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	foot.add_child(sp2)
@@ -1385,7 +1446,10 @@ func _tab_synergy(body: VBoxContainer) -> void:
 			card.add_child(v)
 			var hr := HBoxContainer.new()
 			v.add_child(hr)
-			var nm := _tab_label(hr, "%s %s%s" % [defs[key]["icon"], pair[4], key], 15, UiStyle.TEXT if ti > 0 else UiStyle.TEXT_MUTED)
+			var tic := Icons.rect(Icons.TRAIT.get(key, ""), 22)
+			if tic != null:
+				hr.add_child(tic)
+			var nm := _tab_label(hr, "%s%s" % [pair[4], key], 15, UiStyle.TEXT if ti > 0 else UiStyle.TEXT_MUTED)
 			nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			var marks := ""
 			for st: int in steps:   # mốc đã đạt sáng, mốc chưa đạt mờ

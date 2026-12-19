@@ -3,6 +3,11 @@
 Ghi lại những gì mới trong từng giai đoạn phát triển, mới nhất ở trên cùng.
 
 ## [Chưa phát hành]
+- **Đã tay hơn:** khựng hình khi hạ tinh anh/trùm/mốc liên sát, vết mực loang chỗ quái chết, ngọc và vàng văng ra rồi hút vèo về, tiếng nhặt cao dần theo chuỗi, thanh kinh nghiệm chớp sáng, số vàng nảy lên.
+- **Mở rương:** rương lắc, bật nắp, cột sáng vàng phụt lên, thời gian chậm lại; phần thưởng hiện từng món kèm tiếng leng keng.
+- **Miếu thờ (mới):** thỉnh thoảng mọc gần người chơi, đứng trong vòng thắp nhang 3 giây để chọn 1 trong 3 phúc lành vĩnh viễn có độ hiếm (Thường/Hiếm/Quý/Thần). Chỉnh trong F1.
+- **Intro:** lớp phim nhựa (hạt nhiễu, viền tối, vết xước), chớp sét kèm sấm, vàng mã bay, tên game hiện như nét bút lông; thêm tiếng cồng, sáo, sấm trước đây bị thiếu.
+- **Bớt chữ, bỏ emoji:** thẻ lên cấp dùng icon cho ô trống, tộc hệ và nút Đổi/Bỏ/Loại (mô tả vũ khí giữ nguyên); cửa hàng, cây bùa, bảng tộc hệ, bảng sát thương và menu dùng icon vẽ tay thay emoji.
 - **Cân bằng 9 vũ khí mới / vừa đổi** bằng bài đo sát thương từng món đứng riêng: Chuông gió mạnh lên nhiều (trước yếu nhất), Gậy trúc cấp tối đa thêm 1 mũi đâm, Bút lông bớt mạnh ở cấp cao, Gạo muối, Đàn bầu, Chùy xích giảm nhẹ.
 - **Âm thanh riêng:** Đàn bầu gảy rồi luyến tiếng, có tiếng ngân khi vang; Lưới cá vút rồi phịch xuống, siết thì kêu dây; Chùy xích cạch sắt khi trúng.
 - **3 vũ khí mới:** Đàn bầu (sóng âm uốn lượn, chỗ trúng ngân lại tiếng vang), Lưới cá (chụp chỗ quái đông, giữ chân, kéo dồn rồi siết), Chùy xích (văng theo quán tính, chạy nhanh đánh đau hơn). Có mô hình, icon và tiến hóa riêng.

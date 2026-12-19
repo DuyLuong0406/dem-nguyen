@@ -101,6 +101,18 @@ const DEFS := {
 		{"wave": "noise", "notes": [[0, 0, 0.07]], "vol": 0.14, "lp": 0.35, "hp": 0.1, "delay": 0.02}],
 	"staff": [{"wave": "noise", "notes": [[0, 0, 0.2]], "vol": 0.18, "lp": 0.12, "at": 0.05},
 		{"wave": "sine", "notes": [[260, 180, 0.08]], "vol": 0.3, "decay": 0.03, "delay": 0.15}],
+	# --- Intro, sự kiện ---
+	"gong": [{"wave": "fm", "notes": [[110, 108, 2.6]], "vol": 0.32, "decay": 1.1, "mod": 1.41, "idx": 2.6},
+		{"wave": "fm", "notes": [[220, 218, 2.0]], "vol": 0.12, "decay": 0.8, "mod": 2.76, "idx": 1.5},
+		{"wave": "noise", "notes": [[0, 0, 0.15]], "vol": 0.15, "lp": 0.1, "decay": 0.05}],                  # cồng đình
+	"flute": [{"wave": "sine", "notes": [[880, 880, 0.35], [784, 784, 0.3], [659, 640, 0.7]], "vol": 0.12, "vib": 0.03, "at": 0.06},
+		{"wave": "noise", "notes": [[0, 0, 1.3]], "vol": 0.03, "lp": 0.3, "hp": 0.2, "at": 0.2}],            # sáo ma rợn
+	"thunder": [{"wave": "noise", "notes": [[0, 0, 1.6]], "vol": 0.45, "lp": 0.04, "decay": 0.6},
+		{"wave": "noise", "notes": [[0, 0, 0.12]], "vol": 0.3, "lp": 0.4, "decay": 0.04},
+		{"wave": "sine", "notes": [[70, 40, 1.2]], "vol": 0.3, "decay": 0.5}],                                 # sấm rền
+	"shrine": [{"wave": "fm", "notes": [[659, 659, 1.2]], "vol": 0.16, "decay": 0.5, "mod": 3.01, "idx": 1.2},
+		{"wave": "fm", "notes": [[988, 988, 1.0]], "vol": 0.1, "decay": 0.4, "mod": 3.01, "idx": 1.0, "delay": 0.12},
+		{"wave": "sine", "notes": [[330, 660, 0.5]], "vol": 0.1, "vib": 0.02, "delay": 0.05}],               # chuông miếu
 	# --- Vũ khí mới ---
 	"danbau": [{"wave": "pluck", "notes": [[392, 392, 0.06]], "vol": 0.12, "decay": 0.03},
 		{"wave": "sine", "notes": [[392, 466, 0.22], [466, 392, 0.3]], "vol": 0.15, "vib": 0.035, "at": 0.01, "delay": 0.02}],   # đàn bầu: gảy rồi uốn cần, tiếng nhão luyến
@@ -175,7 +187,18 @@ var music_tween: Tween
 
 # ---------- Gọi từ mọi nơi ----------
 
-static func play(tree: SceneTree, sound_name: String, pitch_jitter: float = 0.06) -> void:
+# Nhặt liên tục: mỗi lần nhặt cao lên một nốt ngũ cung (lên tới 2 quãng tám), ngừng 0.6 giây thì về lại
+static var _chain := {}
+static func chain(tree: SceneTree, sound_name: String) -> void:
+	var now := Time.get_ticks_msec()
+	var c: Array = _chain.get(sound_name, [0, 0])
+	var n: int = c[0] + 1 if now - int(c[1]) < 600 else 0
+	_chain[sound_name] = [n, now]
+	var step := mini(n, 10)
+	var ratio: float = PENTA_RATIOS[step % 5] * pow(2.0, floorf(step / 5.0))
+	play(tree, sound_name, 0.0, ratio)
+
+static func play(tree: SceneTree, sound_name: String, pitch_jitter: float = 0.06, pitch_set: float = 0.0) -> void:
 	if muted:
 		return
 	var h := _get_host(tree)
@@ -198,6 +221,8 @@ static func play(tree: SceneTree, sound_name: String, pitch_jitter: float = 0.06
 	var pitch := 1.0 + randf_range(-pitch_jitter, pitch_jitter)
 	if PENTA.has(sound_name):
 		pitch = PENTA_RATIOS[randi() % PENTA_RATIOS.size()]
+	if pitch_set > 0.0:
+		pitch = pitch_set
 	p.pitch_scale = pitch
 	p.play()
 

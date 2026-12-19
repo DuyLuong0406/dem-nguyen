@@ -12,6 +12,9 @@ var pull: bool = false
 var player: Node3D
 var visual: Node3D
 var t: float = 0.0
+var _spd := 0.0
+var _hop := 0.4
+var _hop_v := Vector3.ZERO
 
 func _ready() -> void:
 	add_to_group("gem")
@@ -38,10 +41,16 @@ func _ready() -> void:
 		mat.albedo_color = Color(0.85, 0.45, 0.15)
 		(visual as MeshInstance3D).mesh = box
 	add_child(visual)
+	var a := randf() * TAU
+	_hop_v = Vector3(cos(a), 0, sin(a)) * randf_range(1.0, 3.0)
 
 func _physics_process(delta: float) -> void:
 	t += delta
 	visual.position.y = sin(t * 4.0) * 0.08
+	if _hop > 0.0:   # văng ra rồi rơi xuống, nảy nhẹ
+		_hop -= delta
+		global_position += _hop_v * delta
+		visual.position.y += absf(sin((1.0 - _hop / 0.4) * PI * 1.5)) * 1.0 * (_hop / 0.4 + 0.3)
 	if kind == "gold":
 		visual.rotation.y += delta * 4.0
 	if player == null:
@@ -54,12 +63,14 @@ func _physics_process(delta: float) -> void:
 	elif pull:
 		global_position += to_player.normalized() * minf(30.0 * delta, dist)
 	elif dist < player.pickup_range:
-		global_position += to_player.normalized() * move_speed * delta
+		_spd = maxf(_spd, move_speed * 0.4) + 45.0 * delta
+		global_position += to_player.normalized() * minf(_spd * delta, dist)
 
 func _collect() -> void:
 	if kind == "gold":
 		player.add_gold(value)
-		Sound.play(get_tree(), "coin")
+		Sound.chain(get_tree(), "coin")
+		Fx.burst(get_tree().current_scene, global_position + Vector3(0, 0.6, 0), Color(1.0, 0.85, 0.3), 5, 0.08, 3.0, 0.3)
 	else:
 		player.heal(value)
 		Sound.play(get_tree(), "heal", 0.0)

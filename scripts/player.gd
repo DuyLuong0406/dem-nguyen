@@ -830,7 +830,7 @@ func get_upgrade_pool() -> Array:
 			entry["weight"] = 0.6
 		var pair := _evolution_partner(up["id"])
 		if pair != "":
-			entry["name"] = "%s   ★ cặp tiến hóa với %s" % [up["name"], pair]
+			entry["name"] = "%s   ★ %s" % [up["name"], pair]
 		pool.append(entry)
 
 	for id: String in WEAPONS:

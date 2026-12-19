@@ -64,3 +64,4 @@
 - 2026-12-18: Triệu hồi có mô hình + icon; màn trùm xuất hiện (boss_intro.gd); đêm 5 canh (night_cycle.gd); Cây bùa theo nhân vật trong Cửa hàng; chế độ Vô tận + bảng điểm.
 - 2026-12-18: Tối ưu khựng khi sinh quái (instance uniform lệch thứ tự ở OUTLINE_SHADER), hoạt ảnh thủ tục người chơi/quái, gió lay cây cỏ, menu có lá rơi + sương.
 - 2026-12-18: Thêm Đàn bầu, Lưới cá, Chùy xích; đổi cơ chế 6 vũ khí trùng (windbell chuỗi, staff đâm, lotus cánh, rice mìn, brush dấu mực qua meta ink_mark, sickle xoắn ốc).
+- 2026-12-19: Juice (Fx.hitstop, Fx.splat, Sound.chain, rương hoạt cảnh), Miếu thờ (shrine.gd), intro phim nhựa/sét/vàng mã, icon thay emoji (Icons.TRAIT, Shop.STAT_ICON_ID).

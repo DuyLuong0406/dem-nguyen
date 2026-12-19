@@ -521,6 +521,8 @@ func _build_game() -> void:
 	_check("Hiện thông tin FPS / số quái", info_label.visible, func(on): info_label.visible = on)
 	_stat_row("Liên sát: giây nối chuỗi", hud.combo_window, 0.5, 10, 0.1, func(v): hud.combo_window = v)
 	_stat_row("Liên sát: thưởng mỗi N mạng (0 = tắt)", hud.combo_reward_every, 0, 500, 10, func(v): hud.combo_reward_every = int(v))
+	_stat_row("Miếu thờ: giây giữa 2 lần (0 = tắt)", Shrine.every, 0, 600, 5, func(v): Shrine.every = v)
+	_stat_row("Miếu thờ: giây thắp nhang", Shrine.charge_time, 0.5, 10, 0.5, func(v): Shrine.charge_time = v)
 	_stat_row("Đèn trời: giây giữa 2 lần (0 = tắt)", main.sky_lantern_gap, 0, 600, 5, func(v): main.sky_lantern_gap = v)
 	_check("Camera nhìn trước hướng chạy", main.get_viewport().get_camera_3d().look_ahead > 0.0, func(on): main.get_viewport().get_camera_3d().look_ahead = 0.35 if on else 0.0)
 	_action("Chơi lại ngay", _restart)

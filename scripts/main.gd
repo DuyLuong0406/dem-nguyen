@@ -82,6 +82,7 @@ const EVENTS := preload("res://scripts/events.gd")
 @export var horde_base_size: int = 18
 @export var sky_lantern_gap: float = 75.0   # giây giữa hai lần Đèn trời hạ xuống (0 = tắt)
 var next_sky_lantern: float = 50.0
+var next_shrine: float = 35.0
 
 @onready var player: Node3D = $Player
 @onready var hud: CanvasLayer = $CanvasLayer
@@ -190,6 +191,10 @@ func _process(delta: float) -> void:
 	if spawning_enabled and sky_lantern_gap > 0.0 and elapsed >= next_sky_lantern and not player.is_dead:
 		next_sky_lantern = elapsed + sky_lantern_gap * randf_range(0.8, 1.2)
 		_spawn_sky_lantern()
+	if spawning_enabled and Shrine.every > 0.0 and elapsed >= next_shrine and not player.is_dead:
+		next_shrine = elapsed + Shrine.every * randf_range(0.8, 1.2)
+		if get_tree().get_node_count_in_group("shrine") < 2:
+			Shrine.spawn_near(self, player.global_position)
 	breakable_timer -= delta
 	if breakable_timer <= 0.0:
 		breakable_timer = 2.0

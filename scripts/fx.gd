@@ -13,6 +13,76 @@ static var _arc_meshes: Dictionary = {}
 static var _hits_this_frame: int = 0
 static var _hit_frame: int = -1
 static var shake_enabled: bool = true
+static var hitstop_on: bool = true
+static var splats_on: bool = true
+static var _hs_id: int = 0
+static var _splats: Array = []
+const MAX_SPLATS := 40
+
+# Khựng hình: thời gian chậm lại trong giây lát (tính theo thời gian thật) cho cú đánh có trọng lượng
+static func hitstop(tree: SceneTree, dur: float, scale: float = 0.05) -> void:
+	if not hitstop_on or tree.paused:
+		return
+	_hs_id += 1
+	var id := _hs_id
+	Engine.time_scale = minf(Engine.time_scale, scale)
+	tree.create_timer(dur, true, false, true).timeout.connect(func() -> void:
+		if id == _hs_id:
+			Engine.time_scale = 1.0)
+
+# Vệt mực loang trên đất chỗ quái chết, mờ dần (giới hạn số lượng)
+const SPLAT_SHADER := """
+shader_type spatial;
+render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled;
+uniform vec4 color : source_color;
+uniform float fade = 1.0;
+uniform float seed = 0.0;
+float h(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7)) + seed) * 43758.5); }
+float n(vec2 p) { vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(h(i), h(i + vec2(1, 0)), f.x), mix(h(i + vec2(0, 1)), h(i + vec2(1, 1)), f.x), f.y); }
+void fragment() {
+	vec2 p = UV * 2.0 - 1.0;
+	float a = atan(p.y, p.x);
+	float r = length(p);
+	float edge = 0.55 + 0.25 * n(vec2(a * 2.5 + seed, seed)) + 0.12 * n(p * 6.0 + seed);
+	float blob = smoothstep(edge, edge - 0.08, r);
+	float drops = smoothstep(0.12, 0.05, length(fract(p * 2.2 + seed) - 0.5)) * step(0.82, h(floor(p * 2.2 + seed))) * step(r, 0.95);
+	float m = max(blob, drops);
+	if (m < 0.02) discard;
+	ALBEDO = color.rgb * (0.75 + 0.25 * n(p * 9.0));
+	ALPHA = m * color.a * fade;
+}
+"""
+static func splat(parent: Node, pos: Vector3, color: Color, size: float) -> void:
+	if not splats_on or not enabled:
+		return
+	var mi: MeshInstance3D
+	if not _splats.is_empty() and not is_instance_valid(_splats[0]):
+		_splats.clear()   # màn cũ đã bị xóa (chơi lại)
+	if _splats.size() >= MAX_SPLATS:
+		mi = _splats.pop_front()
+	else:
+		mi = MeshInstance3D.new()
+		var pm := PlaneMesh.new()
+		pm.size = Vector2(2, 2)
+		mi.mesh = pm
+		var mat := ShaderMaterial.new()
+		mat.shader = _shader("splat", SPLAT_SHADER)
+		mi.material_override = mat
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		parent.add_child(mi)
+	_splats.append(mi)
+	var m: ShaderMaterial = mi.material_override
+	m.set_shader_parameter("color", Color(color.darkened(0.55), 0.7))
+	m.set_shader_parameter("seed", randf() * 50.0)
+	m.set_shader_parameter("fade", 1.0)
+	mi.global_position = Vector3(pos.x, 0.03 + randf() * 0.01, pos.z)
+	mi.rotation.y = randf() * TAU
+	mi.scale = Vector3.ONE * size * 0.3
+	var tw := mi.create_tween()
+	tw.tween_property(mi, "scale", Vector3.ONE * size, 0.12).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	tw.tween_interval(5.0)
+	tw.tween_method(func(v: float) -> void: m.set_shader_parameter("fade", v), 1.0, 0.0, 3.0)
 static var active: int = 0
 static var _materials: Dictionary = {}
 static var _shrink: Curve

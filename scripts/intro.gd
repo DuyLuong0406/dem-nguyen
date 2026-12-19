@@ -31,6 +31,42 @@ var env: Environment
 var events := {}            # việc đã làm trong cảnh (chỉ làm một lần)
 var shake := 0.0
 var embers: CPUParticles3D
+var joss: CPUParticles3D
+var film: ColorRect
+var flash: ColorRect
+var title_l: Label
+var bars: Array = []
+
+# Lớp phim nhựa: hạt nhiễu, viền tối, sáng chập chờn, vết xước dọc thỉnh thoảng
+const FILM_SHADER := """
+shader_type canvas_item;
+uniform float time = 0.0;
+uniform float grain = 0.06;
+float h(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+void fragment() {
+	vec2 uv = SCREEN_UV;
+	float n = h(floor(FRAGCOORD.xy / 2.0) + floor(time * 24.0)) - 0.5;
+	float vig = smoothstep(0.95, 0.35, length(uv - 0.5) * 1.25);
+	float flick = 0.03 * sin(time * 37.0) * sin(time * 11.0);
+	float sx = h(vec2(floor(time * 8.0), 7.0));
+	float scratch = step(0.86, h(vec2(floor(time * 8.0), 3.0))) * smoothstep(0.0015, 0.0, abs(uv.x - sx)) * 0.35;
+	vec3 tint = vec3(0.08, 0.05, 0.02);
+	COLOR = vec4(tint + vec3(n * grain + scratch), (1.0 - vig) * 0.55 + abs(n) * grain + flick + scratch);
+}
+"""
+# Chữ hiện ra như nét bút lông quét từ trái sang, mép loang mực
+const INK_SHADER := """
+shader_type canvas_item;
+uniform float progress = 0.0;
+uniform float x0 = 0.0;
+uniform float x1 = 1000.0;
+float h(float p) { return fract(sin(p * 91.3) * 43758.5); }
+void fragment() {
+	float k = (FRAGCOORD.x - x0) / max(x1 - x0, 1.0);
+	float edge = progress * 1.2 - 0.1 + (h(floor(FRAGCOORD.y / 3.0)) - 0.5) * 0.06;
+	COLOR.a *= smoothstep(edge, edge - 0.08, k);
+}
+"""
 
 # Hạt bay lơ lửng (đom đóm, sương, tàn lửa)
 func _particles(pos: Vector3, box: Vector3, amount: int, col: Color, size: float, vel: Vector3, life: float) -> CPUParticles3D:
@@ -87,16 +123,31 @@ func _ready() -> void:
 	scene.hero.visible = false
 	_build_extras(scene.world)
 
-	# Viền đen điện ảnh trên/dưới
+	film = ColorRect.new()
+	film.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var fm := ShaderMaterial.new()
+	fm.shader = Shader.new()
+	fm.shader.code = FILM_SHADER
+	film.material = fm
+	add_child(film)
+	film.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	flash = ColorRect.new()   # chớp sét
+	flash.color = Color(0.85, 0.9, 1.0, 0.0)
+	flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(flash)
+	flash.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	# Viền đen điện ảnh trên/dưới, khép dần vào lúc mở phim
 	for top in [true, false]:
 		var b := ColorRect.new()
 		b.color = Color.BLACK
 		b.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(b)
 		b.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE if top else Control.PRESET_BOTTOM_WIDE)
-		b.custom_minimum_size.y = 70
+		b.custom_minimum_size.y = 260
 		if not top:
 			b.grow_vertical = Control.GROW_DIRECTION_BEGIN
+		b.create_tween().tween_property(b, "custom_minimum_size:y", 70.0, 2.5).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		bars.append(b)
 
 	title_box = VBoxContainer.new()
 	title_box.alignment = BoxContainer.ALIGNMENT_CENTER
@@ -109,6 +160,11 @@ func _ready() -> void:
 	title.text = "Đêm Nguyên"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	UiStyle.title(title, 96)
+	var ink := ShaderMaterial.new()
+	ink.shader = Shader.new()
+	ink.shader.code = INK_SHADER
+	title.material = ink
+	title_l = title
 	title_box.add_child(title)
 	var tag := Label.new()
 	tag.text = "Giữ làng qua đêm nay"
@@ -163,6 +219,36 @@ func _build_extras(w: Node3D) -> void:
 	embers = _particles(Vector3(0.45, 0.9, -0.2), Vector3(0.1, 0.1, 0.1), 30, Color(1.0, 0.55, 0.2), 0.04, Vector3(0, 1.0, 0), 1.6)
 	embers.emitting = false
 	scene.hero.add_child(embers)
+	# Vàng mã bay lả tả trong gió (giấy vàng, giấy đỏ lật vòng)
+	joss = CPUParticles3D.new()
+	joss.position = Vector3(-1, 6, -10)
+	joss.amount = 70
+	joss.lifetime = 7.0
+	joss.emitting = false
+	joss.emission_shape = CPUParticles3D.EMISSION_SHAPE_BOX
+	joss.emission_box_extents = Vector3(10, 1, 8)
+	joss.direction = Vector3(0.6, -1, 0.4)
+	joss.spread = 25.0
+	joss.initial_velocity_min = 0.6
+	joss.initial_velocity_max = 1.4
+	joss.gravity = Vector3(0.4, -0.35, 0.3)
+	joss.angular_velocity_min = -220.0
+	joss.angular_velocity_max = 220.0
+	joss.angle_min = 0.0
+	joss.angle_max = 360.0
+	var jq := QuadMesh.new()
+	jq.size = Vector2(0.14, 0.1)
+	var jm := StandardMaterial3D.new()
+	jm.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	jm.cull_mode = BaseMaterial3D.CULL_DISABLED
+	jm.vertex_color_use_as_albedo = true
+	jm.particles_anim_h_frames = 1
+	jq.material = jm
+	joss.mesh = jq
+	var jg := Gradient.new()
+	jg.colors = PackedColorArray([Color(0.95, 0.75, 0.3), Color(0.8, 0.2, 0.12)])
+	joss.color_initial_ramp = jg
+	w.add_child(joss)
 	var grave_path := "res://assets/models/props/grave.glb"
 	for i in 9:
 		if ResourceLoader.exists(grave_path):
@@ -238,7 +324,18 @@ func _process(delta: float) -> void:
 	# Rung nhẹ như quay tay
 	cam.position += Vector3(sin(t * 0.9) * 0.06, sin(t * 1.3) * 0.04, 0)
 	cam.look_at((s["look_a"] as Vector3).lerp(s["look_b"], k) + Vector3(sin(t * 0.7) * 0.05, cos(t * 0.6) * 0.04, 0))
+	(film.material as ShaderMaterial).set_shader_parameter("time", t)
+	if flash.color.a > 0.0:
+		flash.color.a = maxf(flash.color.a - delta * 3.0, 0.0)
 	_animate(delta)
+
+# Chớp sét: lóe trắng hai nhịp, sấm rền theo sau
+func _lightning(power: float = 0.8) -> void:
+	flash.color.a = power
+	var tw := create_tween()
+	tw.tween_interval(0.12)
+	tw.tween_callback(func() -> void: flash.color.a = power * 0.6)
+	Sound.play(get_tree(), "thunder", 0.1)
 
 func _once(key: String) -> bool:
 	if events.has(key):
@@ -254,6 +351,7 @@ func _animate(delta: float) -> void:
 			flick = 0.0
 			if _once("lamp_off"):
 				Sound.play(get_tree(), "break", 0.0)
+				_lightning(0.4)
 		shrine_light.light_energy = 3.0 * flick
 		(shrine_lamp.material_override as StandardMaterial3D).emission_energy_multiplier = 3.0 * flick
 	# Cảnh 3+: sương dày lên, ma trồi khỏi mộ rồi trôi về làng
@@ -274,6 +372,7 @@ func _animate(delta: float) -> void:
 			n.look_at(n.position + Vector3(0, 0, 1))
 		if shot == 2 and _once("ghosts"):
 			Sound.play(get_tree(), "flute", 0.0)
+			joss.emitting = true
 	# Cảnh 4: người canh đêm hiện ra, thắp đèn lồng
 	if shot >= 3:
 		scene.hero.visible = true
@@ -287,15 +386,25 @@ func _animate(delta: float) -> void:
 	# Cảnh 5: Ma Chúa trồi lên sau rặng tre, gầm vang
 	if shot == 4 and boss != null:
 		boss.position.y = lerpf(boss.position.y, 0.6, delta * 1.2)
+		if shot_t > 0.3 and _once("bolt1"):
+			_lightning(0.9)
 		if shot_t > 1.5 and _once("roar"):
 			Sound.play(get_tree(), "boss_roar", 0.0)
 			shake = 1.0
+		if shot_t > 3.6 and _once("bolt2"):
+			_lightning(0.7)
 	# Cảnh 6: hiện tên game
 	if shot == 5:
 		scene.hero.position.z += delta * 0.9
-		title_box.modulate.a = clampf((shot_t - 3.0) / 1.5, 0.0, 1.0)
-		if _once("title"):
+		title_box.modulate.a = clampf((shot_t - 2.8) / 0.4, 0.0, 1.0)
+		var r: Rect2 = get_viewport().get_final_transform() * title_l.get_global_rect()   # ra tọa độ điểm ảnh thật
+		var ink := title_l.material as ShaderMaterial
+		ink.set_shader_parameter("x0", r.position.x)
+		ink.set_shader_parameter("x1", r.end.x)
+		ink.set_shader_parameter("progress", clampf((shot_t - 3.0) / 1.6, 0.0, 1.0))
+		if shot_t > 3.0 and _once("title"):
 			Sound.play(get_tree(), "gong", 0.0)
+			shake = 0.4
 
 # Chuyển cảnh: chớp tối nhanh
 func _flash_cut() -> void:

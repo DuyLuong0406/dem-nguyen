@@ -289,7 +289,7 @@ func _ink_item(text: String, action: Callable, font_size: int) -> Button:
 	b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	b.pressed.connect(action)
 	var plain := text
-	var lit := func() -> void: b.text = "🏮 " + plain
+	var lit := func() -> void: b.text = "›  " + plain
 	var unlit := func() -> void:
 		if not b.has_focus() and not b.is_hovered():
 			b.text = plain
@@ -433,7 +433,7 @@ func _show_characters() -> void:
 		b.toggle_mode = true
 		b.button_group = group
 		b.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		b.text = ("●  " if unlocked else "🔒  ") + c["name"]
+		b.text = ("●  " if unlocked else "·  ") + c["name"]
 		if c["id"] == selected["id"]:
 			b.text += "   ✓"
 		for st in ["normal", "hover", "pressed", "focus", "disabled"]:
@@ -564,7 +564,7 @@ func _show_collection() -> void:
 			var pic := Icons.rect(item[0], 28) if seen else null
 			if pic != null:
 				head.add_child(pic)
-			_label_in(head, (item[1] if pic != null else "%s  %s" % [player.icon(item[0]), item[1]]) if seen else "❔  ???", 16, sec[1] if seen else MUTED)
+			_label_in(head, (item[1] if pic != null else "%s  %s" % [player.icon(item[0]), item[1]]) if seen else "?  ???", 16, sec[1] if seen else MUTED)
 			var d := _label_in(box, item[2] if seen else "Chưa gặp. Nhặt trong trận để mở.", 12, Color(1, 1, 1, 0.85 if seen else 0.4))
 			_wrap(d)
 			d.custom_minimum_size = Vector2(200, 0)
@@ -649,7 +649,7 @@ func _show_maps() -> void:
 		box.add_theme_constant_override("separation", 3)
 		row.add_child(box)
 		var won := SaveData.has_won_map(m["id"])
-		_label_in(box, ("🔒 " if not open else "") + m["name"] + ("  ✔ đã thắng" if won else ""), 20, GOLD if chosen else Color(0.95, 0.92, 0.85))
+		_label_in(box, ("· " if not open else "") + m["name"] + ("  ✔ đã thắng" if won else ""), 20, GOLD if chosen else Color(0.95, 0.92, 0.85))
 		var d := _label_in(box, m["desc"] if open else "Thắng bản đồ \"%s\" để mở." % Maps.LIST[i - 1]["name"], 14, Color(1, 1, 1, 0.8 if open else 0.5))
 		d.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		if open:
