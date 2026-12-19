@@ -7,8 +7,8 @@ extends RefCounted
 # UI (CanvasLayer) không bị ảnh hưởng.
 
 static var enabled := true
-static var line_width := 1.6      # F1: độ dày nét mực (px)
-static var line_strength := 0.85  # F1: độ đậm nét
+static var line_width := 1.0      # F1: độ dày nét mực (px)
+static var line_strength := 0.7  # F1: độ đậm nét
 static var palette_amount := 0.3  # F1: kéo về bảng màu (0 = tắt)
 static var paper := 0.05          # F1: vân giấy
 
@@ -61,9 +61,11 @@ void fragment() {
 	float dr = lin_depth(uv + vec2(px.x, 0.0), INV_PROJECTION_MATRIX);
 	float du = lin_depth(uv - vec2(0.0, px.y), INV_PROJECTION_MATRIX);
 	float dd = lin_depth(uv + vec2(0.0, px.y), INV_PROJECTION_MATRIX);
-	float lap = abs(dl + dr + du + dd - 4.0 * d0) / max(d0, 0.001);
+	// chỉ vẽ ở phía vật nằm trước (điểm xung quanh xa hơn hẳn), nên nét mảnh một phía thay vì hai phía
+	float far_n = max(max(dl, dr), max(du, dd));
+	float rel = (far_n - d0) / max(d0, 0.001);
 	float wob = 0.85 + 0.3 * h21(floor(uv * VIEWPORT_SIZE / 3.0));   // nét không đều như cọ
-	float edge = smoothstep(0.015, 0.05, lap * wob) * line_strength;
+	float edge = smoothstep(0.04, 0.12, rel * wob) * line_strength;
 	// Bảng màu: tìm màu gần nhất, kéo về đó nhưng giữ độ sáng gốc
 	float best = 1e9;
 	vec3 pc = c;
@@ -93,6 +95,8 @@ static func attach(cam: Camera3D) -> void:
 	var sh := Shader.new()
 	sh.code = SHADER
 	mat.shader = sh
+	# vẽ trước mọi vật trong suốt (tia sét, hạt, vùng phép), nếu không tấm phủ sẽ đè mất chúng
+	mat.render_priority = Material.RENDER_PRIORITY_MIN
 	var arr := PackedVector3Array()
 	for c: Color in PALETTE:
 		arr.append(Vector3(c.r, c.g, c.b))

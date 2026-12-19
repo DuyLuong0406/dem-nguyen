@@ -3,6 +3,7 @@
 Ghi lại những gì mới trong từng giai đoạn phát triển, mới nhất ở trên cùng.
 
 ## [Chưa phát hành]
+- **Sửa:** lớp tranh mực đè mất mọi hiệu ứng trong suốt (tia chuông gió, mưa, hạt, vùng phép) → giờ vẽ trước chúng. Viền mực mảnh hơn: chỉ vẽ một phía ở vật nằm trước, mặc định dày 1px, đậm 0.7.
 - **Font viết tay Pangolin** (Google Fonts, giấy phép OFL, `fonts/OFL-Pangolin.txt`) cho nút, menu và tên thẻ lên cấp; hỗ trợ tiếng Việt và tiếng Nga. Tiêu đề tiếng Nga dùng Pangolin thay font hệ thống.
 - **Bớt "mùi AI":** lớp hậu kỳ tranh mực (`ink_post.gd`): viền mực đều cho mọi vật thể theo độ sâu, kéo màu về bảng 12 màu riêng, vân giấy dó nhẹ; bật tắt ở Cài đặt > Nét mực vẽ tay, chỉnh ở F1. Glow giảm còn nhẹ. Viền khung UI (thẻ, nút, ô) vẽ tay lượn nhẹ, đậm nhạt như nét cọ; nút chữ gạch chân bằng nét cọ đầu to đuôi nhọn.
 - **Nhân vật xem trước không bị che:** camera tự canh để nhân vật đứng giữa khoảng trống bên cạnh trang giấy, cửa sổ rộng hẹp gì cũng vậy. Khung chọn nhân vật cố định ở mọi ngôn ngữ.
