@@ -1046,5 +1046,15 @@
 "Chạy chậm": "Move speed down",
 "Giảm": "Reduce",
 "Con quay": "Spinning Top",
-"Hoa sen": "Lotus"
+"Hoa sen": "Lotus",
+"Dữ liệu": "Data",
+"Xóa toàn bộ tiến trình": "Reset all progress",
+"Xóa toàn bộ tiến trình?": "Reset all progress?",
+"Vàng, nâng cấp, nhân vật, bản đồ, thành tích và kỷ lục sẽ mất hết.": "Gold, upgrades, characters, maps, achievements and records will all be lost.",
+"Cài đặt vẫn được giữ lại.": "Your settings will be kept.",
+"Xóa": "Reset",
+"Chắc chắn chưa?": "Are you sure?",
+"Không thể hoàn tác đâu nha.": "This can't be undone.",
+"Xóa vĩnh viễn": "Delete forever",
+"Đã xóa toàn bộ tiến trình": "All progress has been reset"
 }

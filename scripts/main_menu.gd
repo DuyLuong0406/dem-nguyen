@@ -784,8 +784,77 @@ func _show_settings() -> void:
 	_option_row(grid, "Chất lượng đồ họa", "quality", Graphics.NAMES, [0, 1, 2])
 	_option_row(grid, "Chất lượng bóng đổ", "shadows", SETTINGS.SHADOW_NAMES, [0, 1, 2])
 	_slider_row(grid, "Độ phân giải 3D", "scale", 50, 100, 5, "%d%%")
+	_section(grid, "Dữ liệu")
+	var wipe := _button("Xóa toàn bộ tiến trình", _ask_reset, Vector2(230, 40))
+	wipe.add_theme_color_override("font_color", Color(1.0, 0.5, 0.42))
+	grid.add_child(wipe)
+	grid.add_child(Control.new())
 	_label("Game chưa có âm thanh: âm lượng được lưu sẵn để dùng khi thêm nhạc.", 12, MUTED)
 	_back_button()
+
+# Xóa tiến trình: hỏi 2 lần cho chắc, giữ lại cài đặt
+func _ask_reset() -> void:
+	_confirm("Xóa toàn bộ tiến trình?",
+		"Vàng, nâng cấp, nhân vật, bản đồ, thành tích và kỷ lục sẽ mất hết.\nCài đặt vẫn được giữ lại.",
+		"Xóa", func() -> void:
+			_confirm("Chắc chắn chưa?", "Không thể hoàn tác đâu nha.", "Xóa vĩnh viễn", _do_reset))
+
+func _do_reset() -> void:
+	SaveData.reset()
+	char_preview = ""
+	Sound.play(get_tree(), "gong")
+	_show_settings()
+	_toast("Đã xóa toàn bộ tiến trình")
+
+func _confirm(title: String, body: String, ok_text: String, on_ok: Callable) -> void:
+	var shade := ColorRect.new()   # nền tối chặn bấm phía sau
+	shade.color = Color(0, 0, 0, 0.6)
+	shade.set_anchors_preset(Control.PRESET_FULL_RECT)
+	shade.mouse_filter = Control.MOUSE_FILTER_STOP
+	add_child(shade)
+	var center := CenterContainer.new()
+	center.set_anchors_preset(Control.PRESET_FULL_RECT)
+	shade.add_child(center)
+	var box := PanelContainer.new()
+	box.add_theme_stylebox_override("panel", UiStyle.sheet())
+	box.custom_minimum_size = Vector2(460, 0)
+	center.add_child(box)
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 14)
+	box.add_child(v)
+	var t := _label_in(v, title, 30, Color(1.0, 0.55, 0.45))
+	UiStyle.title(t, 32, Color(1.0, 0.55, 0.45))
+	_wrap(_label_in(v, body, 17, UiStyle.TEXT))
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 14)
+	v.add_child(row)
+	var no := UiStyle.primary(_button("Hủy", shade.queue_free, Vector2(170, 46)))
+	row.add_child(no)
+	var yes := _button(ok_text, func() -> void:
+		shade.queue_free()
+		on_ok.call(), Vector2(190, 46))
+	yes.add_theme_color_override("font_color", Color(1.0, 0.5, 0.42))
+	row.add_child(yes)
+	no.grab_focus.call_deferred()   # mặc định chọn Hủy, lỡ bấm Enter cũng không mất gì
+	shade.modulate.a = 0.0
+	shade.create_tween().tween_property(shade, "modulate:a", 1.0, 0.15)
+
+func _toast(text: String) -> void:
+	var l := Label.new()
+	l.text = text
+	l.add_theme_font_size_override("font_size", 20)
+	l.add_theme_color_override("font_color", GOLD)
+	l.add_theme_color_override("font_outline_color", Color.BLACK)
+	l.add_theme_constant_override("outline_size", 6)
+	l.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	l.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	l.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	l.position.y -= 60
+	add_child(l)
+	var tw := l.create_tween()
+	tw.tween_interval(1.6)
+	tw.tween_property(l, "modulate:a", 0.0, 0.5)
+	tw.tween_callback(l.queue_free)
 
 func _settings_grid(parent: Node) -> GridContainer:
 	var grid := GridContainer.new()
@@ -889,6 +958,8 @@ func _fit_page(right: bool, again: bool = true) -> void:
 	var w := page.get_combined_minimum_size().x
 	if again:   # nhãn tự xuống dòng chỉ đo đúng sau một khung hình: đo lại lần nữa để khung không nở lệch
 		get_tree().process_frame.connect(_fit_page.bind(right, false), CONNECT_ONE_SHOT)
+	var vw := get_viewport().get_visible_rect().size.x
+	scene3d.focus_frac = ((vw - w) * 0.5 if right else w + (vw - w) * 0.5) / vw
 	if right:
 		page.offset_left = -w
 		page.offset_right = 0

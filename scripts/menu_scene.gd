@@ -14,6 +14,8 @@ var lantern_power := 1.0    # độ sáng đèn lồng (phim mở đầu chỉnh
 var world: Node3D
 var focus := false          # true: trang chọn nhân vật, đẩy nhân vật sang trái và xoay chậm
 var _look_x := 1.2
+var focus_frac := 0.25      # trang chọn nhân vật: nhân vật nằm ở đâu theo bề ngang màn hình (giữa khoảng trống ngoài trang giấy)
+var _look_goal := 5.2
 var _mats := {}
 
 func _ready() -> void:
@@ -301,7 +303,11 @@ func _process(delta: float) -> void:
 	if cinematic:
 		return
 	cam.position.x = 0.2 + sin(t * 0.15) * 0.25  # camera trôi chậm
-	_look_x = lerpf(_look_x, 5.2 if focus else 1.2, minf(delta * 4.0, 1.0))
+	if focus:   # chỉnh hướng nhìn cho tới khi nhân vật đứng đúng giữa khoảng trống, màn hình rộng hẹp gì cũng không bị trang che
+		var vw := cam.get_viewport().get_visible_rect().size.x
+		var sx := cam.unproject_position(hero.global_position + Vector3(0, 1.0, 0)).x
+		_look_goal = clampf(_look_goal + (sx / vw - focus_frac) * delta * 12.0, 1.2, 14.0)
+	_look_x = lerpf(_look_x, _look_goal if focus else 1.2, minf(delta * 4.0, 1.0))
 	cam.look_at(Vector3(_look_x, 1.6, 0))
 	if focus:
 		hero.rotation.y += delta * 0.6

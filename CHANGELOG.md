@@ -3,6 +3,8 @@
 Ghi lại những gì mới trong từng giai đoạn phát triển, mới nhất ở trên cùng.
 
 ## [Chưa phát hành]
+- **Nhân vật xem trước không bị che:** camera tự canh để nhân vật đứng giữa khoảng trống bên cạnh trang giấy, cửa sổ rộng hẹp gì cũng vậy. Khung chọn nhân vật cố định ở mọi ngôn ngữ.
+- **Xóa toàn bộ tiến trình:** nút ở Cài đặt > Dữ liệu, hỏi xác nhận 2 lần (mặc định chọn Hủy), giữ lại cài đặt.
 - **Thêm 5 ngôn ngữ:** 简体中文, 日本語, 한국어, Español, Русский (chữ Trung/Nhật/Hàn dùng font hệ thống). Dịch nốt chỉ số nhân vật, dòng đợt/thời gian; bộ dịch hiểu thêm cụm từ đứng đầu + số và ký hiệu đầu dòng.
 - **Màn chọn nhân vật:** các ô đều nhau, chữ thẳng hàng; nhân vật khóa có ổ khóa, nhân vật đang dùng có dấu ấn ở mép phải.
 - **Sống động hơn:** ngọc kinh nghiệm thành pha lê bát diện, đổi màu theo giá trị (lục, lam, tím hồng); bụi đất tung sau gót khi chạy; hồn ma nhạt bay lên khi quái chết (chỉnh ở F1).

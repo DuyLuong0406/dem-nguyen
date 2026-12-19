@@ -68,3 +68,4 @@
 - 2026-12-19: Gánh hàng rong (merchant.gd, Brotato-style reroll/lock), sửa lambda rương.
 - 2026-12-19: I18n (i18n.gd: Translation tự viết, khớp mẫu %d/%s, tách đoạn), en.json; RING/AREA shader mới, spark_texture; rương vàng, bùa hút (pickup "magnet"), STREAK.
 - 2026-12-19: thêm zh/ja/ko/es/ru (I18n.LANGS), i18n hiểu tiền tố từ + số; màn nhân vật đều ô; ngọc pha lê 3 bậc màu, bụi chân, hồn bay lên.
+- 2026-12-19: menu_scene.focus_frac canh nhân vật xem trước; _fit_page đo lại sau 1 khung; Cài đặt > Dữ liệu: xóa tiến trình (_confirm 2 bước).
