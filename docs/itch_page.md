@@ -12,7 +12,7 @@ Bản nháp nội dung để dán vào trang itch.io. Duy tự đăng: tạo d�
 - **Upload:** nén thư mục `build/` (DemNguyen.exe + DemNguyen.pck + các file OFL-*.txt) thành `DemNguyen_Demo_Windows.zip`, đánh dấu "This file will be played on Windows".
 
 ## Ảnh
-- **Cover image (630×500):** `docs/itch/cover.png`
+- **Cover image (630×500):** `docs/itch/cover.png` (bản phụ đề tiếng Việt: `docs/itch/cover_vi.png`)
 - **Screenshots (1280×720):** `docs/itch/shot_1.png` … `shot_3.png`
 - **Màu trang gợi ý:** nền `#0b0812`, chữ `#efe2c2`, link `#e0a23c`
 
