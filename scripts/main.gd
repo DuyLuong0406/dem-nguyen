@@ -68,7 +68,7 @@ const EVENTS := preload("res://scripts/events.gd")
 @export var min_alive_base: int = 12
 @export var min_alive_per_min: float = 18.0
 @export var late_alive_per_min: float = 14.0   # cuối trận: mức quái tối thiểu tăng thêm mỗi phút
-@export var late_dmg_accel: float = 0.08      # cuối trận: sát thương quái cộng thêm × (phút sau late_start)²
+@export var late_dmg_accel: float = 0.04      # cuối trận: sát thương quái cộng thêm × (phút sau late_start)²
 @export var dmg_start: float = 1.0
 @export var dmg_growth: float = 0.07
 @export var dmg_accel: float = 0.008
@@ -381,7 +381,7 @@ func start_endless() -> void:
 	endless_gold0 = player.gold
 	_bosses_at_win = bosses_spawned
 	gold_banked = false
-	Sound.music(get_tree(), "boss")
+	Sound.music(get_tree(), "endless")
 	hud.announce("VÔ TẬN! Đêm không bao giờ sáng...", Color(0.75, 0.5, 1.0))
 
 func _is_elite_wave() -> bool:

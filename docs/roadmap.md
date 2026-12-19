@@ -71,3 +71,4 @@
 - 2026-12-19: menu_scene.focus_frac canh nhân vật xem trước; _fit_page đo lại sau 1 khung; Cài đặt > Dữ liệu: xóa tiến trình (_confirm 2 bước).
 - 2026-12-19: InkPost (viền mực theo depth + bảng 12 màu + giấy), glow giảm, _rect_line vẽ tay, tile/ink_button dạng texture.
 - 2026-12-19: rương máy xèng (hud chest_reel, _chest_fx, _ui_burst, _coin_fountain); cân bằng rương/gánh hàng/hút máu/cuối trận (late_dmg_accel, late_alive_per_min).
+- 2026-12-19: chuẩn bị demo itch.io (icon, template, ảnh bìa, docs/itch_page.md), món Ăn hồn, nhạc Vô tận. Đã quét 9 nhân vật × 3 bản đồ × 7 ngôn ngữ không lỗi.

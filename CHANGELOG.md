@@ -3,6 +3,10 @@
 Ghi lại những gì mới trong từng giai đoạn phát triển, mới nhất ở trên cùng.
 
 ## [Chưa phát hành]
+- **Chuẩn bị demo itch.io:** icon game mới (đèn lồng đỏ dưới trăng khuyết, cả file .ico cho exe), xuất bằng export template chính thức, ảnh bìa + 4 ảnh chụp trong `docs/itch/`, nội dung trang ở `docs/itch_page.md`.
+- **Món mới "Ăn hồn":** cứ 30 lần hạ quái hồi 3 máu (tối đa 3 cấp), thuộc bộ Huyết mạch, thay cho hút máu đã bị giảm.
+- **Nhạc riêng cho Vô tận:** dồn dập hơn nhạc trùm, điệu oán, chiêng dày.
+- Cài đặt: mục Ngôn ngữ chỉ hiện một thứ tiếng; bỏ dòng "Game chưa có âm thanh" đã cũ. Sát thương quái cuối trận bớt gắt một chút (0.08 → 0.04 × phút²).
 - **Mở rương kiểu máy xèng:** ô món đồ nhảy nhanh rồi chậm dần kèm tiếng tách cao dần, dừng lại thì bật to + pháo giấy; nền tia sáng xoay sau khung (rương vàng vàng rực, xoay nhanh); cuối cùng mưa đồng xu. Bấm Nhận giữa chừng để bỏ qua. Bật tắt ở F1.
 - **Cân bằng:** tinh anh rớt rương 30% → 15%; giá gánh hàng rong gần gấp đôi (30 + 7/đợt, vũ khí mới x1.5; gà nướng 18 + 4/đợt); bấm "Lên đường" là gánh đi luôn. Hút máu 0.3% → 0.2% mỗi cấp, giới hạn 1% → 0.6%; Bùa ngải +1% (vượt giới hạn) nhưng quái khỏe hơn 25%. Cuối trận: máu quái tăng nhanh hơn, thêm sát thương theo phút², quái tối thiểu +14/phút, bù quái nhanh hơn.
 - **Sửa:** lớp tranh mực đè mất mọi hiệu ứng trong suốt (tia chuông gió, mưa, hạt, vùng phép) → giờ vẽ trước chúng. Viền mực mảnh hơn: chỉ vẽ một phía ở vật nằm trước, mặc định dày 1px, đậm 0.7.

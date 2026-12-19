@@ -1036,7 +1036,6 @@
 "✦ TIẾN HÓA: %s ✦": "✦ 进化：%s ✦",
 "✦ ĐÈN TRỜI HẠ XUỐNG! ✦": "✦ 孔明灯降临！✦",
 "✦ đã tiến hóa    ★ sẵn sàng": "✦ 已进化    ★ 可进化",
-"Ngôn ngữ / Language": "语言 / Ngôn ngữ",
 "Ngôn ngữ": "语言",
 "Tiếng Việt": "Tiếng Việt",
 "Đợt %d": "第 %d 波",
@@ -1057,5 +1056,7 @@
 "Đã xóa toàn bộ tiến trình": "已重置全部进度",
 "Nét mực vẽ tay": "手绘墨线",
 "Hồi máu bằng 0.2% sát thương gây ra (tổng tối đa 0.6%)": "按造成伤害的 0.2% 回血（总上限 0.6%）",
-"Được: +1% hút máu (vượt giới hạn)  •  Mất: Hồi phục về 0 vĩnh viễn, quái khỏe hơn 25%": "获得：+1% 吸血（突破上限）  •  失去：恢复永久归零，怪物强 25%"
+"Được: +1% hút máu (vượt giới hạn)  •  Mất: Hồi phục về 0 vĩnh viễn, quái khỏe hơn 25%": "获得：+1% 吸血（突破上限）  •  失去：恢复永久归零，怪物强 25%",
+"Ăn hồn": "食魂",
+"Cứ 30 lần hạ quái thì hồi 3 máu": "每击杀 30 个敌人回复 3 点生命"
 }

@@ -513,6 +513,10 @@ static func _build_all_music() -> void:
 	_store_track("battle_dam_lay", _build_track({
 		"bpm": 112, "bars": 16, "scale": [0, 2, 5, 7, 9], "root": 246.9, "lead": "bau",
 		"density": 0.75, "seed": 67, "drums": 1, "drone": false, "gong_every": 8}))
+	# Vô tận: dồn dập hơn, điệu oán, trống mạnh, chiêng mỗi 2 nhịp
+	_store_track("endless", _build_track({
+		"bpm": 150, "bars": 16, "scale": [0, 1, 5, 7, 8], "root": 185.0, "lead": "bau",
+		"density": 1.0, "seed": 91, "drums": 2, "drone": true, "gong_every": 2}))
 	_store_track("boss", _build_track({
 		"bpm": 138, "bars": 16, "scale": [0, 3, 5, 7, 10], "root": 196.0, "lead": "flute",
 		"density": 0.95, "seed": 37, "drums": 2, "drone": true, "gong_every": 4}))

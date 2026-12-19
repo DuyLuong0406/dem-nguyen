@@ -758,7 +758,7 @@ func _show_settings() -> void:
 	_check_row(left, "Viền tối quanh quái", "outline")
 	_check_row(left, "Nét mực vẽ tay", "ink")
 	_check_row(left, "Vòng sáng dưới chân", "player_ring")
-	_section(grid, "Ngôn ngữ / Language")
+	_section(grid, "Ngôn ngữ")
 	_label_in(grid, "Ngôn ngữ", 16, Color.WHITE)
 	var lang := OptionButton.new()
 	lang.custom_minimum_size = Vector2(230, 0)
@@ -790,7 +790,6 @@ func _show_settings() -> void:
 	wipe.add_theme_color_override("font_color", Color(1.0, 0.5, 0.42))
 	grid.add_child(wipe)
 	grid.add_child(Control.new())
-	_label("Game chưa có âm thanh: âm lượng được lưu sẵn để dùng khi thêm nhạc.", 12, MUTED)
 	_back_button()
 
 # Xóa tiến trình: hỏi 2 lần cho chắc, giữ lại cài đặt

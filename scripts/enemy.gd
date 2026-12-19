@@ -535,7 +535,8 @@ func die() -> void:
 		_split()
 	Sound.play(get_tree(), "boss_die" if is_boss else "kill")
 	if is_boss:
-		Sound.music(get_tree(), Maps.battle_track(get_tree()))
+		var cur := get_tree().current_scene
+		Sound.music(get_tree(), "endless" if cur != null and cur.get("endless") else Maps.battle_track(get_tree()))
 	if player != null:
 		player.add_kill(is_elite or is_boss)
 		player.synergy.on_kill(self)

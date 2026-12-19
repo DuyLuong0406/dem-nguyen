@@ -1036,7 +1036,6 @@
 "✦ TIẾN HÓA: %s ✦": "✦ EVOLUTION: %s ✦",
 "✦ ĐÈN TRỜI HẠ XUỐNG! ✦": "✦ SKY LANTERN DESCENDS! ✦",
 "✦ đã tiến hóa    ★ sẵn sàng": "✦ evolved    ★ ready",
-"Ngôn ngữ / Language": "Language / Ngôn ngữ",
 "Ngôn ngữ": "Language",
 "Tiếng Việt": "Tiếng Việt",
 "Đợt %d": "Wave %d",
@@ -1057,5 +1056,7 @@
 "Đã xóa toàn bộ tiến trình": "All progress has been reset",
 "Nét mực vẽ tay": "Hand-drawn ink lines",
 "Hồi máu bằng 0.2% sát thương gây ra (tổng tối đa 0.6%)": "Heal 0.2% of damage dealt (total cap 0.6%)",
-"Được: +1% hút máu (vượt giới hạn)  •  Mất: Hồi phục về 0 vĩnh viễn, quái khỏe hơn 25%": "Gain: +1% lifesteal (breaks the cap)  •  Lose: recovery set to 0 forever, enemies 25% stronger"
+"Được: +1% hút máu (vượt giới hạn)  •  Mất: Hồi phục về 0 vĩnh viễn, quái khỏe hơn 25%": "Gain: +1% lifesteal (breaks the cap)  •  Lose: recovery set to 0 forever, enemies 25% stronger",
+"Ăn hồn": "Soul Feast",
+"Cứ 30 lần hạ quái thì hồi 3 máu": "Heal 3 HP every 30 kills"
 }

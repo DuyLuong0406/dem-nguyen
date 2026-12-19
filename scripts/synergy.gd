@@ -25,7 +25,7 @@ const SETS := {
 	"Sát thủ": {"icon": "🗡", "members": ["damage", "crit", "slayer", "dog_blood", "ngai"], "stats": {"crit_mult": [0.3, 0.3]}, "desc": ["Chí mạng mạnh thêm 30%", "Chí mạng kết liễu quái thường dưới 15% máu"]},
 	"Pháp sư": {"icon": "🌀", "members": ["area", "duration", "cooldown", "amount", "proj_speed"], "stats": {"active_cd_mult": [-0.1, -0.1]}, "desc": ["Kỹ năng chủ động hồi nhanh hơn 10%", "Dùng kỹ năng thì tỏa sóng sát thương"]},
 	"Phú quý": {"icon": "💰", "members": ["luck", "greed", "joss", "magnet", "xp_gain"], "stats": {"gold_mult": [0.25, 0.25], "luck": [0.0, 0.3]}, "desc": ["Nhặt thêm 25% vàng", "May mắn +30%, hạ quái thỉnh thoảng rơi vàng"]},
-	"Huyết mạch": {"icon": "🩸", "members": ["max_hp", "regen", "lifesteal", "revive", "garlic"], "stats": {"max_health": [15.0, 15.0]}, "desc": ["+15 máu tối đa", "Dưới 30% máu thì gây thêm 30% sát thương"]},
+	"Huyết mạch": {"icon": "🩸", "members": ["max_hp", "regen", "lifesteal", "soul_feast", "revive", "garlic"], "stats": {"max_health": [15.0, 15.0]}, "desc": ["+15 máu tối đa", "Dưới 30% máu thì gây thêm 30% sát thương"]},
 	"Trấn thủ": {"icon": "🏯", "members": ["bia_da", "kiem_dao", "chuoi_hat", "an_tin"], "stats": {}, "desc": ["Đứng yên 1 giây thì sát thương +20%", "Đứng yên còn tỏa vòng bảo hộ đẩy lùi và đánh quái"]},
 	"Phong hành": {"icon": "🌪", "members": ["speed", "wood_bell", "sandals", "kite"], "stats": {}, "desc": ["Chạy tạo gió cuốn gây sát thương quanh mình", "Hạ tinh anh thì Lướt hồi chiêu ngay, tốc chạy +10%"]},
 }

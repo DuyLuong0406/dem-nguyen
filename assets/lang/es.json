@@ -1036,7 +1036,6 @@
 "✦ TIẾN HÓA: %s ✦": "✦ EVOLUCIÓN: %s ✦",
 "✦ ĐÈN TRỜI HẠ XUỐNG! ✦": "✦ ¡Baja un farol volador! ✦",
 "✦ đã tiến hóa    ★ sẵn sàng": "✦ evolucionado    ★ listo",
-"Ngôn ngữ / Language": "Idioma / Ngôn ngữ",
 "Ngôn ngữ": "Idioma",
 "Tiếng Việt": "Tiếng Việt",
 "Đợt %d": "Oleada %d",
@@ -1057,5 +1056,7 @@
 "Đã xóa toàn bộ tiến trình": "Se ha borrado todo el progreso",
 "Nét mực vẽ tay": "Trazos de tinta a mano",
 "Hồi máu bằng 0.2% sát thương gây ra (tổng tối đa 0.6%)": "Cura el 0,2% del daño causado (límite total 0,6%)",
-"Được: +1% hút máu (vượt giới hạn)  •  Mất: Hồi phục về 0 vĩnh viễn, quái khỏe hơn 25%": "Ganas: +1% robo de vida (supera el límite)  •  Pierdes: recuperación a cero para siempre, enemigos un 25% más fuertes"
+"Được: +1% hút máu (vượt giới hạn)  •  Mất: Hồi phục về 0 vĩnh viễn, quái khỏe hơn 25%": "Ganas: +1% robo de vida (supera el límite)  •  Pierdes: recuperación a cero para siempre, enemigos un 25% más fuertes",
+"Ăn hồn": "Festín de almas",
+"Cứ 30 lần hạ quái thì hồi 3 máu": "Cura 3 de vida cada 30 bajas"
 }

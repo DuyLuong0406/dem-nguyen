@@ -17,6 +17,7 @@ const GENERIC_UPGRADES := [
 	{"id": "armor", "name": "Giáp vải", "desc": "Giảm 6% sát thương nhận vào (tổng giảm tối đa 50%)", "max": 5},
 	{"id": "regen", "name": "Hồi phục", "desc": "Hồi 0.2 máu mỗi giây", "max": 4},
 	{"id": "crit", "name": "Mắt tinh", "desc": "+8% tỉ lệ chí mạng (chí mạng gấp đôi sát thương)", "max": 8},
+	{"id": "soul_feast", "name": "Ăn hồn", "desc": "Cứ 30 lần hạ quái thì hồi 3 máu", "max": 3},
 	{"id": "lifesteal", "name": "Hút máu", "desc": "Hồi máu bằng 0.2% sát thương gây ra (tổng tối đa 0.6%)", "max": 3},
 	{"id": "xp_gain", "name": "Học nhanh", "desc": "Nhận thêm 15% kinh nghiệm", "max": 6},
 	{"id": "area", "name": "Hương trầm", "desc": "Phạm vi +10%: đạn, vòng lửa, đèn lồng, nhát chém, sét, trống, vôi, chuông to hơn", "max": 5},
@@ -60,7 +61,7 @@ const ICONS := {
 	"firecracker": "🧨", "whip": "🌿", "stamp": "🔨", "holywater": "💧", "clone": "👤",
 	"dash": "💨", "nova": "🔔", "shield": "🛡", "soul": "👻", "seal": "🧿",
 	"damage": "💪", "speed": "👟", "max_hp": "❤", "heal": "💊", "magnet": "🧲", "amount": "📑",
-	"armor": "🥋", "regen": "💚", "crit": "🎯", "lifesteal": "🩸", "xp_gain": "📖", "area": "🌀",
+	"armor": "🥋", "regen": "💚", "crit": "🎯", "lifesteal": "🩸", "soul_feast": "👻", "xp_gain": "📖", "area": "🌀",
 	"duration": "🕯", "proj_speed": "🪶", "luck": "🪙", "cooldown": "🧘", "revive": "🧧", "greed": "👛",
 	"sandals": "🩴", "bia_da": "🪨", "kiem_dao": "🍑", "chuoi_hat": "📿", "an_tin": "🧧",
 	"brush": "🖌", "dragon": "🐉", "staff": "🎍", "sickle": "🌾", "dragonform": "🐲", "trap": "🪤", "kite": "🪁", "crossbow": "🏹", "fan": "🪭", "lotus": "🪷", "windbell": "🎐", "candle": "🕯", "urn": "⚱",
@@ -453,6 +454,7 @@ var regen: float = 0.0
 var crit_chance: float = 0.0
 var crit_mult: float = 2.0
 var lifesteal: float = 0.0
+var soul_feast: float = 0.0   # Ăn hồn: máu hồi mỗi 30 lần hạ quái
 var lifesteal_cap_bonus: float = 0.0   # Bùa ngải nâng giới hạn hút máu
 var xp_gain_mult: float = 1.0
 var cooldown_mult: float = 1.0
@@ -749,6 +751,8 @@ func start_dash(dir: Vector3, distance: float, time: float) -> void:
 
 func add_kill(elite: bool = false) -> void:
 	kills += 1
+	if soul_feast > 0.0 and kills % 30 == 0 and not is_dead:
+		heal(soul_feast)
 	get_tree().call_group("hud", "on_kill_combo")
 	var newly := SaveData.add_stat("total_kills")
 	if elite:
@@ -1118,6 +1122,8 @@ func apply_upgrade(id: String, m: float = 1.0) -> void:
 			crit_chance += 0.08 * m
 		"lifesteal":
 			lifesteal += 0.002 * m
+		"soul_feast":
+			soul_feast += 3.0 * m
 		"xp_gain":
 			xp_gain_mult += 0.15 * m
 		"cooldown":

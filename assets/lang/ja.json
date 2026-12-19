@@ -1036,7 +1036,6 @@
 "✦ TIẾN HÓA: %s ✦": "✦ 進化：%s ✦",
 "✦ ĐÈN TRỜI HẠ XUỐNG! ✦": "✦ 天灯が降りてきた！✦",
 "✦ đã tiến hóa    ★ sẵn sàng": "✦ 進化済み    ★ 進化可能",
-"Ngôn ngữ / Language": "言語 / Ngôn ngữ",
 "Ngôn ngữ": "言語",
 "Tiếng Việt": "Tiếng Việt",
 "Đợt %d": "ウェーブ %d",
@@ -1057,5 +1056,7 @@
 "Đã xóa toàn bộ tiến trình": "進行状況をリセットしました",
 "Nét mực vẽ tay": "手描きの墨線",
 "Hồi máu bằng 0.2% sát thương gây ra (tổng tối đa 0.6%)": "与ダメージの 0.2% を回復（上限 0.6%）",
-"Được: +1% hút máu (vượt giới hạn)  •  Mất: Hồi phục về 0 vĩnh viễn, quái khỏe hơn 25%": "得る：吸血 +1%（上限突破）  •  失う：回復が永久にゼロ、敵が25%強くなる"
+"Được: +1% hút máu (vượt giới hạn)  •  Mất: Hồi phục về 0 vĩnh viễn, quái khỏe hơn 25%": "得る：吸血 +1%（上限突破）  •  失う：回復が永久にゼロ、敵が25%強くなる",
+"Ăn hồn": "魂喰い",
+"Cứ 30 lần hạ quái thì hồi 3 máu": "敵を30体倒すごとにHPを3回復"
 }

@@ -1036,7 +1036,6 @@
 "✦ TIẾN HÓA: %s ✦": "✦ 진화: %s ✦",
 "✦ ĐÈN TRỜI HẠ XUỐNG! ✦": "✦ 풍등이 내려왔다! ✦",
 "✦ đã tiến hóa    ★ sẵn sàng": "✦ 진화됨    ★ 진화 가능",
-"Ngôn ngữ / Language": "언어 / Ngôn ngữ",
 "Ngôn ngữ": "언어",
 "Tiếng Việt": "Tiếng Việt",
 "Đợt %d": "웨이브 %d",
@@ -1057,5 +1056,7 @@
 "Đã xóa toàn bộ tiến trình": "모든 진행 상황을 초기화했어요",
 "Nét mực vẽ tay": "손그림 먹선",
 "Hồi máu bằng 0.2% sát thương gây ra (tổng tối đa 0.6%)": "준 피해의 0.2% 회복 (상한 0.6%)",
-"Được: +1% hút máu (vượt giới hạn)  •  Mất: Hồi phục về 0 vĩnh viễn, quái khỏe hơn 25%": "얻음: 흡혈 +1% (상한 돌파)  •  잃음: 회복 영구 0, 적 25% 강해짐"
+"Được: +1% hút máu (vượt giới hạn)  •  Mất: Hồi phục về 0 vĩnh viễn, quái khỏe hơn 25%": "얻음: 흡혈 +1% (상한 돌파)  •  잃음: 회복 영구 0, 적 25% 강해짐",
+"Ăn hồn": "영혼 포식",
+"Cứ 30 lần hạ quái thì hồi 3 máu": "적 30마리 처치마다 체력 3 회복"
 }
